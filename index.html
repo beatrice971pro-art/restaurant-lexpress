@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Restaurant L'Express — Pointe-à-Pitre, depuis 1984</title>
+<meta name="description" content="Restaurant L'Express, Pointe-à-Pitre : 3 menus cuisinés le jour même du lundi au samedi, plat enfant, sur place ou à emporter. Menu de la semaine, réservation, commande et avis en ligne.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Kaushan+Script&display=swap" rel="stylesheet">
+<style>
+/* VOICE: chaleureux, généreux, familial — "nous vous recevons comme ami".
+   IDEA: l'enseigne peinte du restaurant : bleu doux, crème, orange vif ; une ardoise de bistrot.
+   LAYOUT: plusieurs onglets — Accueil (menu du jour + actualités), Menu de la semaine, Commander,
+   Réserver, Avis, Nous trouver. */
+:root{color-scheme:light;--blue:#4677a8;--blue2:#2f5479;--blue3:#3a5f86;--soft:#e8eff6;--cream:#fbf6ea;--cream2:#f2e8d0;--ink:#1d2532;--ink2:#566070;--orange:#e0582a;--line:#e3d8bd;--r:18px}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--cream);color:var(--ink);font:17px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip;display:flex;flex-direction:column;min-height:100vh}
+main{flex:1}
+h1,h2,h3{line-height:1.1;margin:0;text-wrap:balance}
+a{color:var(--blue)}
+button,input,select,textarea{font:inherit;color:inherit}
+.script{font-family:'Kaushan Script',cursive;font-weight:400}
+.wrap{max-width:1180px;margin:auto;padding:0 max(4vw,16px)}
+.demo{background:#fff4c2;color:#5b4a00;text-align:center;font-size:14px;padding:6px 12px}
+svg.i{width:1.15em;height:1.15em;fill:currentColor;flex:none;vertical-align:-.2em}
+
+/* ---------- en-tête + onglets ---------- */
+.top{position:sticky;top:0;z-index:30;background:rgba(255,255,255,.97);backdrop-filter:blur(8px);border-bottom:1px solid #e6e0d0}
+.top>.wrap{display:flex;align-items:center;gap:16px;min-height:66px}
+.brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--blue2)}
+.brand img{height:42px;width:auto;border-radius:8px;display:block}
+.brand b{font-family:'Kaushan Script',cursive;font-weight:400;font-size:26px;line-height:1;white-space:nowrap}
+.brand small{display:block;font:800 10px Nunito;letter-spacing:2px;color:var(--orange);margin-top:3px}
+.call{margin-left:auto;display:inline-flex;align-items:center;gap:8px;background:var(--orange);color:#fff;border-radius:999px;padding:10px 18px;font-weight:800;text-decoration:none;white-space:nowrap}
+.tabs{background:var(--soft);border-top:1px solid #dbe5ef}
+.tabs .wrap{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+.tabs .wrap::-webkit-scrollbar{display:none}
+.tabs a{flex:none;color:var(--blue2);text-decoration:none;font-weight:800;padding:12px 16px;border-bottom:4px solid transparent;white-space:nowrap}
+.tabs a:hover{background:rgba(255,255,255,.6)}
+.tabs a[aria-current=page]{border-bottom-color:var(--orange);color:var(--ink);background:#fff}
+
+/* ---------- pages ---------- */
+.page{display:none}
+.page.on{display:block;animation:fade .25s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.band{padding:clamp(34px,5vw,64px) 0}
+.band.tight{padding-top:16px}
+.alt{background:#fff}
+.sh{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+.sh h2,.ph h1{font-size:clamp(32px,4vw,46px);color:var(--blue2)}
+.sh h2 .script,.ph h1 .script{color:var(--orange)}
+.sh p,.ph p{margin:6px 0 0;color:var(--ink2);max-width:62ch}
+.ph{background:linear-gradient(180deg,#dfe9f3,var(--cream));padding:clamp(28px,4vw,48px) 0 clamp(10px,2vw,20px)}
+.more{font-weight:800;color:var(--blue2);text-decoration:none;white-space:nowrap}
+.more:hover{text-decoration:underline}
+
+/* ---------- accueil ---------- */
+.hero{background:linear-gradient(180deg,#dfe9f3 0%,#edf2f5 55%,var(--cream) 100%)}
+.hero .wrap{padding-top:clamp(26px,4vw,44px);padding-bottom:clamp(26px,4vw,44px)}
+.sign{position:relative;max-width:820px;margin:0 auto}
+.sign img{width:100%;height:auto;display:block;border-radius:16px;border:6px solid #fff;box-shadow:0 24px 44px -22px rgba(47,84,121,.55)}
+.sign .stamp{position:absolute;left:-22px;bottom:-26px;width:96px;height:96px;border-radius:50%;background:var(--orange);color:#fff;display:grid;place-items:center;text-align:center;font-weight:900;line-height:1;transform:rotate(-10deg);box-shadow:0 10px 20px rgba(224,88,42,.35);font-size:13px;border:3px solid #fff}
+.sign .stamp b{display:block;font-size:26px}
+.hgrid{display:grid;grid-template-columns:1.1fr .9fr;gap:clamp(24px,4vw,56px);align-items:center;margin-top:clamp(32px,4vw,48px)}
+.eyebrow{font-weight:900;letter-spacing:2px;text-transform:uppercase;font-size:13px;color:var(--orange);margin:0 0 8px}
+.hero h1{font-size:clamp(32px,4.2vw,48px);margin:0 0 14px;color:var(--blue2)}
+.hero h1 .script{color:var(--orange);font-size:1.1em}
+.lead{font-size:19px;color:var(--ink2);max-width:50ch;margin:0 0 22px}
+.lead i{display:block;margin-top:8px;color:var(--blue2);font-weight:700}
+.cta{display:flex;gap:10px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:12px 24px;border-radius:999px;border:2px solid transparent;font-weight:800;text-decoration:none;cursor:pointer;background:var(--orange);color:#fff;font-size:17px}
+.btn:hover{filter:brightness(.94)}
+.btn.line{background:#fff;border-color:var(--blue);color:var(--blue2)}
+.btn.blue{background:var(--blue)}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+:focus-visible{outline:3px solid #ffb38f;outline-offset:3px}
+.slate{background:#1e2a24;background-image:radial-gradient(rgba(255,255,255,.04) 1px,transparent 1px);background-size:6px 6px;border:10px solid #8a5a33;border-radius:14px;padding:22px 22px 18px;box-shadow:0 30px 50px -20px rgba(0,0,0,.6);color:#f4efe2;transform:rotate(1.5deg)}
+.slate h2{font-family:'Kaushan Script',cursive;font-weight:400;font-size:30px;color:#fff;margin-bottom:4px}
+.slate .d{font-size:14px;color:#c9d3c8;text-transform:capitalize;margin-bottom:10px}
+.slate ul{list-style:none;margin:0;padding:0}
+.slate li{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:9px 0;border-bottom:1px dashed rgba(255,255,255,.2);font-size:18px;line-height:1.3}
+.slate li small{display:block;font-size:15px;color:#c9d3c8}
+.slate li .sp{font-family:'Kaushan Script',cursive;color:#ffc6a8;white-space:nowrap}
+.slate .cc{margin-top:12px;font-family:'Kaushan Script',cursive;color:#ffd9a0;font-size:19px}
+.slate a{color:#fff;font-weight:800;display:inline-block;margin-top:8px}
+
+/* actualités */
+.ngrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:18px}
+.news{background:var(--cream);border-radius:var(--r);overflow:hidden;box-shadow:0 1px 0 var(--line),0 18px 30px -24px rgba(12,61,112,.35);display:flex;flex-direction:column}
+.news img{width:100%;aspect-ratio:16/10;object-fit:cover;display:block}
+.news .nb{padding:18px 20px 20px}
+.news time{font-size:13px;font-weight:800;color:var(--orange);text-transform:uppercase;letter-spacing:1px}
+.news h3{font-size:21px;color:var(--blue2);margin:4px 0 6px}
+.news p{margin:0;color:var(--ink2);white-space:pre-line}
+.news.noimg{border-top:6px solid var(--orange)}
+
+/* raccourcis */
+.quick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.qk{display:flex;flex-direction:column;gap:6px;background:#fff;border-radius:var(--r);padding:20px;text-decoration:none;color:var(--ink);border:2px solid transparent;box-shadow:0 1px 0 var(--line)}
+.qk:hover{border-color:var(--blue)}
+.qk b{font-size:19px;color:var(--blue2)}
+.qk span{color:var(--ink2);font-size:15px}
+.qk .em{font-size:30px;line-height:1}
+
+/* ---------- menus ---------- */
+.daytabs{display:flex;gap:8px;overflow-x:auto;padding:12px 2px 4px;scroll-snap-type:x mandatory}
+.daytabs button{flex:none;scroll-snap-align:start;border:2px solid var(--line);background:#fff;border-radius:14px;padding:8px 16px;cursor:pointer;font-weight:800;min-height:56px;text-align:center;line-height:1.15}
+.daytabs button small{display:block;font-weight:600;font-size:13px;color:var(--ink2)}
+.daytabs button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.daytabs button[aria-pressed=true] small{color:#e3edf7}
+.daytabs button.closed{border-style:dashed;color:#8a8577}.daytabs button.closed small{color:#b03a2e;font-weight:800}
+.daytabs .today{position:relative}
+.daytabs .today::after{content:"aujourd'hui";position:absolute;top:-9px;right:6px;background:var(--orange);color:#fff;font-size:10px;padding:1px 6px;border-radius:6px}
+.mgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:22px}
+.mc{background:#fff;border-radius:var(--r);padding:24px 22px 18px;position:relative;box-shadow:0 1px 0 var(--line),0 18px 30px -24px rgba(12,61,112,.35);display:flex;flex-direction:column}
+.mc h3{font-family:'Kaushan Script',cursive;font-weight:400;font-size:28px;color:var(--blue);margin-bottom:6px}
+.mc .pr{position:absolute;top:-14px;right:14px;width:78px;height:78px;border-radius:50%;background:var(--orange);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:900;font-size:21px;line-height:1;transform:rotate(8deg);box-shadow:0 8px 16px rgba(224,88,42,.35)}
+.mc .pr small{font-size:10px;font-weight:700;margin-top:2px}
+/* entrée, plat, accompagnement, dessert : même taille, même style */
+.mc .ln{font-size:17px;font-weight:600;color:var(--ink);margin:3px 0;line-height:1.35}
+.mc .px{margin-top:auto;padding-top:14px;border-top:2px dashed var(--line);display:grid;grid-template-columns:1fr auto;gap:2px 10px;font-size:15px}
+.mc .ln:last-of-type{margin-bottom:16px}
+.mc .px b{white-space:nowrap;text-align:right}
+.below{display:grid;grid-template-columns:1.2fr 1fr;gap:18px;margin-top:18px}
+.cons{background:#fff;border:3px solid var(--orange);border-radius:var(--r);padding:16px 22px;display:flex;gap:16px;align-items:center}
+.cons .st{font-size:40px;color:var(--orange);line-height:1}
+.cons .lab{display:block;font-weight:900;color:var(--orange);font-size:13px;letter-spacing:1px;text-transform:uppercase}
+.cons .dish{font-family:'Kaushan Script',cursive;font-size:28px;color:var(--blue2);line-height:1.2}
+.kid{background:#fff;border:3px dashed var(--blue);border-radius:var(--r);padding:16px 22px}
+.kid h3{color:var(--blue);font-size:20px}
+.kid .pz{font-weight:900;color:var(--orange)}
+.small{font-size:14px;color:var(--ink2)}
+.empty{background:#fff;border-radius:var(--r);padding:36px;text-align:center;color:var(--ink2);margin-top:22px}
+
+/* ---------- formulaires ---------- */
+.two{display:grid;grid-template-columns:1fr 1fr;gap:clamp(24px,4vw,48px);align-items:start}
+.panel{background:#fff;border-radius:var(--r);padding:clamp(18px,3vw,30px);box-shadow:0 1px 0 var(--line)}
+label{display:block;font-weight:800;font-size:15px;margin-bottom:4px;color:var(--blue2)}
+input,select,textarea{width:100%;min-height:50px;border:2px solid var(--line);border-radius:12px;padding:10px 14px;background:#fff;font-size:16px}
+textarea{min-height:90px;resize:vertical}
+input:focus,select:focus,textarea:focus{border-color:var(--blue);outline:none}
+.fr{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:12px;margin-bottom:12px}
+.ol{list-style:none;padding:0;margin:0 0 14px}
+.ol li{display:grid;grid-template-columns:1fr auto auto;gap:12px;align-items:center;background:var(--cream);border-radius:14px;padding:12px 14px;margin-bottom:8px}
+.ol li small{display:block;color:var(--ink2)}
+.ol .pz{font-weight:900;color:var(--orange);white-space:nowrap}
+.qty{display:flex;align-items:center;gap:4px}
+.qty button{width:44px;height:44px;border-radius:50%;border:2px solid var(--blue);background:#fff;color:var(--blue);font-weight:900;font-size:20px;cursor:pointer}
+.qty span{min-width:28px;text-align:center;font-weight:900;font-size:18px}
+.total{display:flex;justify-content:space-between;align-items:center;font-size:22px;font-weight:900;color:var(--blue2);padding:12px 4px;border-top:2px solid var(--line);margin-bottom:12px}
+.ok{background:#e3f4e9;border:2px solid #9fd3b2;color:#185c35;border-radius:14px;padding:16px;font-weight:700}
+.err{color:#b3261e;font-weight:700;font-size:15px;min-height:1.2em;margin:6px 0}
+.side{display:flex;flex-direction:column;gap:14px}
+.side p{color:var(--ink2);margin:0}
+.friend{background:var(--blue2);color:#fff;border-radius:var(--r);padding:22px 24px;font-size:18px}
+.consent{display:flex;gap:10px;align-items:flex-start;font-weight:600;font-size:15px;color:var(--ink);margin:4px 0 8px;cursor:pointer}
+.consent input{width:24px;height:24px;min-height:0;flex:none;margin-top:2px;accent-color:var(--orange)}
+.perks{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.perks li{background:#fff;border-radius:14px;padding:14px 16px;font-weight:700;color:var(--blue2);box-shadow:0 1px 0 var(--line)}
+.club{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;background:var(--blue2);color:#fff;border-radius:var(--r);padding:24px 28px}
+.club h2{font-size:clamp(24px,3vw,32px)}
+.club h2 .script{color:#ffd9a0}
+.club p{margin:6px 0 0;color:#dbe5ef}
+.friend .script{font-size:30px;color:#ffd9a0;display:block;margin-bottom:4px}
+
+/* ---------- avis ---------- */
+.rgrid{display:grid;grid-template-columns:.9fr 1.1fr;gap:clamp(24px,4vw,48px);align-items:start}
+.score{display:flex;align-items:baseline;gap:12px}
+.score b{font-size:64px;color:var(--blue2);line-height:1}
+.stars{color:#f2a33a;letter-spacing:2px}
+.rv{background:#fff;border-radius:var(--r);padding:16px 18px;margin-bottom:12px;box-shadow:0 1px 0 var(--line)}
+.rv p{margin:6px 0 0}
+.rv small{color:var(--ink2)}
+.starpick{display:flex;flex-direction:row-reverse;justify-content:flex-end;gap:4px;margin-bottom:12px}
+.starpick input{position:absolute;opacity:0;width:1px;height:1px}
+.starpick label{font-size:38px;color:#d8ccb0;cursor:pointer;margin:0;line-height:1}
+.starpick input:checked~label,.starpick label:hover,.starpick label:hover~label{color:#f2a33a}
+.starpick input:focus-visible+label{outline:3px solid var(--blue);border-radius:6px}
+
+/* ---------- nous trouver ---------- */
+.find{display:grid;grid-template-columns:.95fr 1.05fr;background:#fff;border-radius:26px;overflow:hidden;box-shadow:0 30px 60px -34px rgba(47,84,121,.55)}
+.card-info{background:linear-gradient(160deg,var(--blue2),var(--blue3));color:#fff;padding:clamp(24px,4vw,44px);position:relative;overflow:hidden}
+.card-info::after{content:"";position:absolute;right:-60px;bottom:-60px;width:220px;height:220px;border-radius:50%;border:30px solid rgba(255,255,255,.06)}
+.card-info .script{font-size:clamp(34px,4vw,46px);color:#ffd9a0;line-height:1}
+.card-info .tag{font-weight:800;letter-spacing:2px;text-transform:uppercase;font-size:12px;color:#c9d9ea;margin:8px 0 22px}
+.rows{list-style:none;margin:0 0 24px;padding:0;display:grid;gap:14px;position:relative;z-index:1}
+.rows li{display:flex;gap:14px;align-items:flex-start}
+.rows .bub{width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,.12);display:grid;place-items:center;flex:none}
+.rows .bub svg{width:22px;height:22px;fill:#ffd9a0}
+.rows b{display:block;font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:#c9d9ea}
+.rows span,.rows a{color:#fff;font-weight:700;font-size:18px;text-decoration:none;overflow-wrap:anywhere}
+.rows a:hover{text-decoration:underline}
+.card-info .cta{position:relative;z-index:1}
+.card-info .btn.line{background:transparent;border-color:#fff;color:#fff}
+.mapbox{position:relative;min-height:420px;background:#dfe9f3}
+.mapbox iframe{position:absolute;inset:0;width:100%;height:100%;border:0;filter:saturate(.85)}
+.mapbox .plan{position:absolute;inset:0;width:100%;height:100%}
+.pinlab{position:absolute;left:50%;top:50%;transform:translate(-50%,-125%);background:var(--orange);color:#fff;font-weight:900;padding:8px 14px;border-radius:12px;white-space:nowrap;box-shadow:0 10px 20px rgba(0,0,0,.2)}
+.pinlab::after{content:"";position:absolute;left:50%;bottom:-8px;margin-left:-8px;border:8px solid transparent;border-bottom:0;border-top-color:var(--orange)}
+.hours{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin-top:22px}
+.hours div{background:#fff;border-radius:14px;padding:12px 6px;text-align:center;font-weight:800;color:var(--blue2);box-shadow:0 1px 0 var(--line)}
+.hours div small{display:block;font-weight:700;color:#2a8a4a;font-size:13px}
+.hours div.off{color:#9a9384;background:transparent;border:2px dashed var(--line);box-shadow:none}.hours div.off small{color:#b03a2e}
+
+footer{background:#33577c;color:#dbe5ef;padding:30px 16px;font-size:15px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center;justify-content:center;text-align:center}
+footer .script{color:#fff;font-size:26px;width:100%}
+footer span{display:inline-flex;gap:8px;align-items:center}
+footer a{color:#fff}
+@media(max-width:900px){.hgrid,.two,.rgrid,.below,.find{grid-template-columns:1fr}.mgrid{grid-template-columns:1fr}.quick{grid-template-columns:1fr 1fr}.sign .stamp{width:72px;height:72px;font-size:10px;left:-8px;bottom:-22px}.sign .stamp b{font-size:20px}.mapbox{min-height:320px}.hours{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:560px){.brand small{display:none}.brand b{font-size:21px}.brand img{height:34px}.call .t{display:none}.call{padding:10px 14px}.tabs a{padding:11px 12px;font-size:15px}}
+@media(max-width:430px){.brand img{display:none}}
+@media(prefers-reduced-motion:reduce){.page.on{animation:none}}
+</style>
+</head>
+<body>
+<div class="demo" id="demo" hidden>Aperçu en mode démonstration — les envois restent sur cet appareil tant que la base de données n'est pas configurée.</div>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#accueil"><img src="assets/logo.jpg" alt="" width="1100" height="289"><span><b>Restaurant L'Express</b><small>POINTE-À-PITRE · DEPUIS 1984</small></span></a>
+    <a class="call" id="nav-tel" href="#contact"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path data-ico="phone"/></svg><span class="t" id="nav-tel-t">Appeler</span></a>
+  </div>
+  <nav class="tabs" aria-label="Pages du site"><div class="wrap">
+    <a href="#accueil">Accueil</a><a href="#menu">Menu de la semaine</a><a href="#commander">Commander</a><a href="#reserver">Réserver</a><a href="#avis">Avis</a><a href="#club">Club clients</a><a href="#contact">Nous trouver</a>
+  </div></nav>
+</header>
+
+<main>
+<!-- ================= ACCUEIL ================= -->
+<div class="page" id="pg-accueil">
+  <section class="hero"><div class="wrap">
+    <div class="sign"><img src="assets/logo.jpg" alt="L'enseigne du Restaurant L'Express" width="1100" height="289"><div class="stamp"><div><b>100%</b>fait maison</div></div></div>
+    <div class="hgrid">
+      <div>
+        <p class="eyebrow">Restaurant L'Express · Pointe-à-Pitre</p>
+        <h1>La cuisine du jour, <span class="script">depuis 1984</span></h1>
+        <p class="lead">Trois menus cuisinés le jour même, un plat pour les enfants, sur place ou à emporter, au cœur de Pointe-à-Pitre.<i id="accueil-txt"></i></p>
+        <div class="cta"><a class="btn" href="#commander">Commander à emporter</a><a class="btn line" href="#reserver">Réserver une table</a></div>
+      </div>
+      <aside class="slate" aria-live="polite"><h2>Aujourd'hui</h2><div class="d" id="slate-d"></div><ul id="slate-l"><li><span>Chargement du menu…</span></li></ul><div id="slate-c"></div></aside>
+    </div>
+  </div></section>
+
+  <section class="band"><div class="wrap">
+    <div class="sh"><div><h2>Le menu <span class="script" id="home-when">du jour</span></h2><p id="home-sub"></p></div><a class="more" href="#menu">Toute la semaine →</a></div>
+    <div id="home-menu"></div>
+  </div></section>
+
+  <section class="band alt"><div class="wrap">
+    <div class="sh"><div><h2>Les <span class="script">actualités</span></h2><p>Les nouvelles du restaurant : plats spéciaux, fermetures, évènements…</p></div></div>
+    <div class="ngrid" id="news"></div>
+  </div></section>
+
+  <section class="band" style="padding-bottom:0"><div class="wrap">
+    <div class="club"><div><h2>Faites partie de <span class="script">notre clientèle</span></h2><p>Recevez nos offres et nos nouveautés en avant-première.</p></div><a class="btn" href="#club">Je m'inscris</a></div>
+  </div></section>
+
+  <section class="band"><div class="wrap">
+    <div class="quick">
+      <a class="qk" href="#menu"><span class="em" aria-hidden="true">📋</span><b>Menu de la semaine</b><span>Du lundi au samedi</span></a>
+      <a class="qk" href="#commander"><span class="em" aria-hidden="true">🥡</span><b>Commander</b><span>À emporter, prêt à l'heure</span></a>
+      <a class="qk" href="#reserver"><span class="em" aria-hidden="true">🍽️</span><b>Réserver</b><span>Une table pour vous et vos amis</span></a>
+      <a class="qk" href="#contact"><span class="em" aria-hidden="true">📍</span><b>Nous trouver</b><span id="qk-adr"></span></a>
+    </div>
+  </div></section>
+</div>
+
+<!-- ================= MENU DE LA SEMAINE ================= -->
+<div class="page" id="pg-menu">
+  <div class="ph"><div class="wrap"><h1>Le menu <span class="script">de la semaine</span></h1><p>Du lundi au samedi, le chef vous propose 3 menus et 1 plat spécial pour enfant, confectionnés et cuisinés le jour même.</p></div></div>
+  <section class="band tight"><div class="wrap">
+    <div class="daytabs" id="daytabs" role="group" aria-label="Choisir le jour"></div>
+    <div id="menu-day"></div>
+  </div></section>
+</div>
+
+<!-- ================= COMMANDER ================= -->
+<div class="page" id="pg-commander">
+  <div class="ph"><div class="wrap"><h1>Commander <span class="script">à emporter</span></h1><p>Choisissez vos plats et l'heure de retrait : on vous prépare tout. Paiement au comptoir.</p></div></div>
+  <section class="band tight"><div class="wrap">
+    <div class="two">
+      <form class="panel" id="f-cmd" novalidate>
+        <div class="fr"><div><label for="c-jour">Pour quel jour ?</label><select id="c-jour"></select></div><div><label for="c-heure">Heure de retrait</label><select id="c-heure"></select></div></div>
+        <ul class="ol" id="c-list"></ul>
+        <div class="total"><span>Total</span><span id="c-tot">0,00 €</span></div>
+        <div class="fr"><div><label for="c-nom">Votre nom</label><input id="c-nom" autocomplete="name" maxlength="80"></div><div><label for="c-tel">Téléphone</label><input id="c-tel" type="tel" autocomplete="tel" maxlength="30"></div></div>
+        <label for="c-msg">Une précision ? (accompagnement, allergie…)</label><textarea id="c-msg" maxlength="500"></textarea>
+        <div class="err" id="c-err"></div>
+        <button class="btn" type="submit" id="c-go">Envoyer ma commande</button>
+      </form>
+      <div class="side">
+        <div class="kid"><h3>Bon à savoir</h3><p style="margin:4px 0 0">Les accompagnements peuvent être modifiés dans les menus et plats sans modification du prix : indiquez-le dans « précision ».</p></div>
+        <p>Votre commande arrive directement au restaurant. Une question ou une grosse commande ? Appelez-nous au <b class="tel-txt"></b>.</p>
+      </div>
+    </div>
+  </div></section>
+</div>
+
+<!-- ================= RÉSERVER ================= -->
+<div class="page" id="pg-reserver">
+  <div class="ph"><div class="wrap"><h1>Réserver <span class="script">une table</span></h1><p>Envoyez votre demande : elle arrive directement au restaurant, qui vous rappelle pour la confirmer.</p></div></div>
+  <section class="band tight"><div class="wrap">
+    <div class="two">
+      <form class="panel" id="f-resa" novalidate>
+        <div class="fr"><div><label for="r-date">Date</label><input type="date" id="r-date"></div><div><label for="r-heure">Heure</label><select id="r-heure"></select></div><div><label for="r-nb">Personnes</label><select id="r-nb"></select></div></div>
+        <div class="fr"><div><label for="r-nom">Nom</label><input id="r-nom" autocomplete="name" maxlength="80"></div><div><label for="r-tel">Téléphone</label><input id="r-tel" type="tel" autocomplete="tel" maxlength="30"></div></div>
+        <div class="fr"><div><label for="r-mail">E-mail (facultatif)</label><input id="r-mail" type="email" autocomplete="email" maxlength="120"></div></div>
+        <label for="r-msg">Message (anniversaire, chaise bébé…)</label><textarea id="r-msg" maxlength="500"></textarea>
+        <div class="err" id="r-err"></div>
+        <button class="btn blue" type="submit">Envoyer ma demande</button>
+      </form>
+      <div class="side">
+        <div class="friend"><span class="script">Comme des amis</span>« Vous qui venez comme client,<br>nous vous recevons comme ami ! »</div>
+        <p id="r-jours"></p>
+      </div>
+    </div>
+  </div></section>
+</div>
+
+<!-- ================= AVIS ================= -->
+<div class="page" id="pg-avis">
+  <div class="ph"><div class="wrap"><h1>Vos <span class="script">avis</span></h1><p>Vous êtes venu manger chez nous ? Dites-nous ce que vous en avez pensé.</p></div></div>
+  <section class="band tight"><div class="wrap">
+    <div class="rgrid">
+      <div><div class="score" id="score"></div><div id="rv-list" style="margin-top:16px"></div></div>
+      <form class="panel" id="f-avis" novalidate>
+        <label id="lbl-note">Votre note</label>
+        <div class="starpick" role="radiogroup" aria-labelledby="lbl-note">
+          <input type="radio" name="note" id="s5" value="5"><label for="s5" aria-label="5 étoiles">★</label>
+          <input type="radio" name="note" id="s4" value="4"><label for="s4" aria-label="4 étoiles">★</label>
+          <input type="radio" name="note" id="s3" value="3"><label for="s3" aria-label="3 étoiles">★</label>
+          <input type="radio" name="note" id="s2" value="2"><label for="s2" aria-label="2 étoiles">★</label>
+          <input type="radio" name="note" id="s1" value="1"><label for="s1" aria-label="1 étoile">★</label>
+        </div>
+        <div class="fr"><div><label for="a-nom">Votre prénom</label><input id="a-nom" maxlength="60"></div></div>
+        <label for="a-txt">Votre avis</label><textarea id="a-txt" maxlength="1000"></textarea>
+        <div class="err" id="a-err"></div>
+        <button class="btn blue" type="submit">Publier mon avis</button>
+        <p class="small">Les avis sont publiés après relecture par le restaurant.</p>
+      </form>
+    </div>
+  </div></section>
+</div>
+
+<!-- ================= CLUB CLIENTS ================= -->
+<div class="page" id="pg-club">
+  <div class="ph"><div class="wrap"><h1>Faites partie de <span class="script">notre clientèle</span></h1><p>Inscrivez-vous pour recevoir nos offres, nos plats spéciaux et nos nouvelles, par e-mail ou par SMS.</p></div></div>
+  <section class="band tight"><div class="wrap">
+    <div class="two">
+      <form class="panel" id="f-club" novalidate>
+        <div class="fr"><div><label for="k-prenom">Prénom</label><input id="k-prenom" autocomplete="given-name" maxlength="60"></div><div><label for="k-nom">Nom</label><input id="k-nom" autocomplete="family-name" maxlength="60"></div></div>
+        <div class="fr"><div><label for="k-naiss">Date de naissance</label><input id="k-naiss" type="date" autocomplete="bday"></div><div><label for="k-tel">Téléphone</label><input id="k-tel" type="tel" autocomplete="tel" maxlength="30"></div></div>
+        <div class="fr"><div><label for="k-mail">E-mail</label><input id="k-mail" type="email" autocomplete="email" maxlength="120"></div></div>
+        <label class="consent"><input type="checkbox" id="k-ok"> <span>J'accepte de recevoir les offres du Restaurant L'Express par e-mail et/ou SMS. Je peux me désinscrire à tout moment.</span></label>
+        <div class="err" id="k-err"></div>
+        <button class="btn" type="submit">Je m'inscris</button>
+        <p class="small">Vos informations servent uniquement au Restaurant L'Express pour vous envoyer ses offres ; elles ne sont jamais transmises à d'autres. Pour les modifier ou les effacer, écrivez-nous à <a class="mail-txt" href="#"></a>.</p>
+      </form>
+      <div class="side">
+        <div class="friend"><span class="script">Entre amis</span>Les bons plans du restaurant en avant-première : menus spéciaux, offres de la semaine, petites attentions…</div>
+        <ul class="perks"><li>🎁 Des offres réservées aux clients inscrits</li><li>📣 Les nouveautés et les fermetures exceptionnelles</li></ul>
+      </div>
+    </div>
+  </div></section>
+</div>
+
+<!-- ================= NOUS TROUVER ================= -->
+<div class="page" id="pg-contact">
+  <div class="ph"><div class="wrap"><h1>Nous <span class="script">trouver</span></h1><p>En plein cœur de Pointe-à-Pitre — passez nous voir, appelez-nous ou écrivez-nous.</p></div></div>
+  <section class="band tight"><div class="wrap">
+    <div class="find">
+      <div class="card-info">
+        <div class="script">Restaurant L'Express</div>
+        <div class="tag">Snack · Bar · Restaurant — depuis 1984</div>
+        <ul class="rows" id="rows"></ul>
+        <div class="cta"><a class="btn" id="i-map" href="#" target="_blank" rel="noopener">Itinéraire</a><a class="btn line" id="i-call" href="#">Appeler</a></div>
+      </div>
+      <div class="mapbox" id="mapbox"></div>
+    </div>
+    <div class="hours" id="hours" aria-label="Jours d'ouverture"></div>
+  </div></section>
+</div>
+</main>
+
+<footer><div class="wrap" id="ft"></div></footer>
+
+<script src="config.js"></script>
+<script src="lib/supabase.js"></script>
+<script src="store.js"></script>
+<script>
+{
+const C=window.LEXPRESS;
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const MOIS=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const pd=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const num=v=>{const n=parseFloat(String(v??'').replace(/\s|€/g,'').replace(',','.'));return isFinite(n)?n:0};
+const eur=n=>n.toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2})+' €';
+const shortP=p=>esc(String(p).replace(/,00/,'').replace(/\s*€/,''))+' €';
+const today=iso(new Date());
+const telHref='tel:'+C.telephone.replace(/\s/g,'').replace(/^0/,'+590');
+const ICO={pin:'M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z',
+  phone:'M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z',
+  mail:'M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 4-8 5-8-5V6l8 5 8-5z',
+  fb:'M22 12a10 10 0 1 0-11.56 9.88v-6.99H7.9V12h2.54V9.8c0-2.5 1.49-3.89 3.78-3.89 1.09 0 2.24.2 2.24.2v2.46h-1.26c-1.24 0-1.63.77-1.63 1.56V12h2.78l-.44 2.89h-2.34v6.99A10 10 0 0 0 22 12z',
+  clock:'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 10.4 3.5 2.1-.9 1.5L11 13V7h2z'};
+const ic=k=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICO[k]}"/></svg>`;
+$$('path[data-ico]').forEach(p=>p.setAttribute('d',ICO[p.dataset.ico]));
+const fbLink=C.facebookUrl&&/^https:\/\//.test(C.facebookUrl)?C.facebookUrl:'';
+const mapUrl='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent("Restaurant L'Express "+C.adresse+' '+C.ville);
+
+/* ---- onglets (adresses #accueil, #menu, #commander…) ---- */
+const PAGES=['accueil','menu','commander','reserver','avis','club','contact'];
+function route(){
+  let h=location.hash.slice(1);if(!PAGES.includes(h))h='accueil';
+  PAGES.forEach(p=>$('#pg-'+p).classList.toggle('on',p===h));
+  $$('.tabs a').forEach(a=>{if(a.getAttribute('href')==='#'+h)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  const cur=$('.tabs a[aria-current]'),bar=$('.tabs .wrap');if(cur&&bar)bar.scrollLeft=Math.max(0,cur.offsetLeft-bar.clientWidth/2+cur.clientWidth/2);
+  window.scrollTo(0,0);
+}
+addEventListener('hashchange',route);route();
+
+/* ---- infos fixes ---- */
+if(!Store.online)$('#demo').hidden=false;
+$("#accueil-txt").textContent=C.accueil;
+$('#nav-tel').href=telHref;$('#nav-tel-t').textContent=C.telephone;
+$$('.tel-txt').forEach(e=>e.textContent=C.telephone);
+$$('.mail-txt').forEach(e=>{e.textContent=C.email;e.href='mailto:'+C.email});
+$('#qk-adr').textContent=C.adresse;
+$('#r-jours').textContent=C.jours+(C.horaires?' · '+C.horaires:'')+' · '+C.telephone;
+$('#rows').innerHTML=
+  `<li><span class="bub">${ic('pin')}</span><div><b>Adresse</b><span>${esc(C.adresse)}<br>${esc(C.ville)}</span></div></li>
+   <li><span class="bub">${ic('phone')}</span><div><b>Téléphone</b><a href="${telHref}">${esc(C.telephone)}</a></div></li>
+   <li><span class="bub">${ic('mail')}</span><div><b>E-mail</b><a href="mailto:${esc(C.email)}">${esc(C.email)}</a></div></li>
+   <li><span class="bub">${ic('fb')}</span><div><b>Facebook</b>${fbLink?`<a href="${esc(fbLink)}" target="_blank" rel="noopener">${esc(C.facebook)}</a>`:`<span>${esc(C.facebook)}</span>`}</div></li>
+   <li><span class="bub">${ic('clock')}</span><div><b>Ouverture</b><span>${esc(C.jours)}${C.horaires?'<br>'+esc(C.horaires):''}</span></div></li>`;
+$('#i-map').href=mapUrl;$('#i-call').href=telHref;
+$('#mapbox').innerHTML=C.carteGoogle
+  ?`<iframe title="Plan d'accès au Restaurant L'Express" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://maps.google.com/maps?q=${encodeURIComponent("Restaurant L'Express, "+C.adresse+', '+C.ville)}&z=16&output=embed"></iframe>`
+  :`<svg class="plan" viewBox="0 0 600 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="600" height="420" fill="#e3ecf4"/><g stroke="#fff" stroke-width="26" fill="none" stroke-linecap="round"><path d="M-20 300 L620 220"/><path d="M180 -20 L260 440"/><path d="M420 -20 L380 440"/></g><g stroke="#fff" stroke-width="10" fill="none"><path d="M-20 90 L620 140"/><path d="M40 440 L120 -20"/></g><circle cx="300" cy="215" r="60" fill="rgba(224,88,42,.15)"/><circle cx="300" cy="215" r="12" fill="#e0582a" stroke="#fff" stroke-width="4"/></svg><div class="pinlab">Restaurant L'Express</div>`;
+{const J=['Lun','Mar','Mer','Jeu','Ven','Sam','Dim'];$('#hours').innerHTML=J.map((j,i)=>i<6?`<div>${j}<small>ouvert</small></div>`:`<div class="off">${j}<small>fermé</small></div>`).join('')}
+$('#ft').innerHTML=`<span class="script">Restaurant L'Express</span><span>${esc(C.slogan)}</span>
+  <span>${ic('pin')}${esc(C.adresse)}, ${esc(C.ville)}</span><span>${ic('phone')}<a href="${telHref}">${esc(C.telephone)}</a></span>
+  <span>${ic('mail')}<a href="mailto:${esc(C.email)}">${esc(C.email)}</a></span><span>${ic('fb')}${fbLink?`<a href="${esc(fbLink)}" target="_blank" rel="noopener">${esc(C.facebook)}</a>`:esc(C.facebook)}</span>`;
+const slots=C.creneaux.map(h=>`<option>${esc(h)}</option>`).join('');
+$('#c-heure').innerHTML=slots;$('#r-heure').innerHTML=slots;
+$('#r-nb').innerHTML=Array.from({length:12},(_,i)=>`<option value="${i+1}">${i+1}</option>`).join('')+'<option value="15">Plus de 12</option>';
+$('#r-date').min=today;$('#r-date').value=new Date().getDay()===0?iso(new Date(Date.now()+864e5)):today;
+
+/* ---- menus ---- */
+let M=null,sel=null;
+const longD=s=>pd(s).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
+function dayHTML(j){
+  const E=M.enfant||{};
+  if(j.ferme)return`<div class="empty">Le restaurant est fermé ce ${esc(j.jour.toLowerCase())}${j.raison?' ('+esc(j.raison)+')':''}. À bientôt !</div>`;
+  return`<div class="mgrid">${j.menus.map(m=>`<article class="mc"><div class="pr">${shortP(m.prix_menu)}<small>le menu</small></div><h3>Menu ${esc(m.num)}</h3>
+    ${[m.entree,m.plat,m.accomp,m.fruit].filter(Boolean).map(x=>`<div class="ln">${esc(x)}</div>`).join('')}
+    <div class="px"><span>Menu complet sur place</span><b>${esc(m.prix_menu)}</b><span>Plat seul sur place</span><b>${esc(m.prix_sp)}</b><span>Plat à emporter</span><b>${esc(m.prix_ep)}</b></div></article>`).join('')}</div>
+    <div class="below">${j.conseil?`<div class="cons"><span class="st" aria-hidden="true">★</span><div><span class="lab">Le conseil du chef</span><span class="dish">${esc(j.conseil)}</span></div></div>`:'<div></div>'}
+    ${E.compo?`<div class="kid"><h3>Plat spécial « Enfant » (jusqu'à 12 ans)</h3><p style="margin:4px 0">${esc(E.compo)}</p><span class="pz">${esc(E.sp)}</span> sur place · <span class="pz">${esc(E.ae)}</span> à emporter</div>`:''}</div>
+    <p class="small" style="margin-top:14px">Les accompagnements peuvent être modifiés dans les menus et plats sans modification du prix. Équilibrez votre repas avec un fruit et des légumes.</p>`;
+}
+function renderSlate(){
+  const j=M?.jours.find(x=>x.date===today);
+  $('#slate-d').textContent=longD(today);
+  if(!j||j.ferme){const msg=j?.ferme?'Fermé aujourd\'hui'+(j.raison?' — '+esc(j.raison):''):(new Date().getDay()===0?'Fermé le dimanche — à demain !':'Le menu du jour arrive bientôt');$('#slate-l').innerHTML=`<li><span>${msg}</span></li>`;$('#slate-c').innerHTML=M?'<a href="#menu">Voir les autres jours →</a>':'';return}
+  $('#slate-l').innerHTML=j.menus.map(m=>`<li><span>${esc(m.plat)}${m.accomp?`<small>${esc(m.accomp)}</small>`:''}</span><span class="sp">${shortP(m.prix_menu)}</span></li>`).join('');
+  $('#slate-c').innerHTML=(j.conseil?`<div class="cc">★ Conseil du chef : ${esc(j.conseil)}</div>`:'')+'<a href="#menu">Toute la semaine →</a>';
+}
+function renderHome(){
+  const ok=x=>!x.ferme&&x.menus.length;
+  const j=M&&(M.jours.find(x=>x.date===today&&ok(x))||M.jours.find(x=>x.date>today&&ok(x)));
+  if(!j){$('#home-when').textContent='du jour';$('#home-sub').textContent='';$('#home-menu').innerHTML='<div class="empty">Le menu sera bientôt en ligne. Appelez-nous au '+esc(C.telephone)+' pour connaître les plats du jour !</div>';return}
+  $('#home-when').textContent=j.date===today?'du jour':'de '+j.jour.toLowerCase();
+  $('#home-sub').textContent=(j.date===today?"Aujourd'hui, ":'')+longD(j.date)+' — sur place ou à emporter.';
+  $('#home-menu').innerHTML=dayHTML(j);
+}
+function renderTabs(){
+  if(!M||!M.jours.length){$('#daytabs').innerHTML='';$('#menu-day').innerHTML='<div class="empty">Le menu de la semaine sera bientôt en ligne. Appelez-nous pour connaître les plats du jour !</div>';return}
+  $('#daytabs').innerHTML=M.jours.map(j=>{const d=pd(j.date);return`<button data-d="${esc(j.date)}" aria-pressed="${j.date===sel}" class="${j.date===today?'today':''} ${j.ferme?'closed':''}">${esc(j.jour)}<small>${j.ferme?'fermé':d.getDate()+' '+MOIS[d.getMonth()]}</small></button>`}).join('');
+  renderDay();
+}
+function renderDay(){const j=M.jours.find(x=>x.date===sel);if(j)$('#menu-day').innerHTML=dayHTML(j)}
+$('#daytabs').onclick=e=>{const b=e.target.closest('[data-d]');if(!b)return;sel=b.dataset.d;[...$('#daytabs').children].forEach(x=>x.setAttribute('aria-pressed',x===b));renderDay()};
+
+/* ---- actualités ---- */
+async function loadNews(){
+  let L=[];try{L=await Store.actualites.list({publishedOnly:true})}catch(e){}
+  if(!L.length){$('#news').innerHTML='<div class="empty" style="grid-column:1/-1;margin:0;background:var(--cream)">Pas de nouvelle pour le moment — revenez bientôt !</div>';return}
+  $('#news').innerHTML=L.slice(0,6).map(n=>{const img=/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(n.image||'')?n.image:'';
+    return`<article class="news ${img?'':'noimg'}">${img?`<img src="${img}" alt="">`:''}<div class="nb"><time>${esc(new Date(n.created_at).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'}))}</time><h3>${esc(n.titre)}</h3><p>${esc(n.texte)}</p></div></article>`}).join('');
+}
+
+/* ---- commande ---- */
+let qty={};
+function orderDays(){return M?M.jours.filter(j=>j.date>=today&&!j.ferme&&j.menus.length):[]}
+function renderOrder(){
+  const D=orderDays();
+  if(!D.length){$('#c-jour').innerHTML='<option>—</option>';$('#c-list').innerHTML='<li><span>Les commandes rouvrent dès que le menu de la semaine est en ligne. Vous pouvez aussi appeler le '+esc(C.telephone)+'.</span></li>';$('#c-go').disabled=true;calcOrder();return}
+  const cur=$('#c-jour').value;
+  $('#c-jour').innerHTML=D.map(j=>{const d=pd(j.date);return`<option value="${esc(j.date)}">${j.date===today?"Aujourd'hui":esc(j.jour)} ${d.getDate()} ${MOIS[d.getMonth()]}</option>`}).join('');
+  if(D.some(j=>j.date===cur))$('#c-jour').value=cur;
+  $('#c-go').disabled=false;renderItems();
+}
+function items(){const j=M?.jours.find(x=>x.date===$('#c-jour').value);if(!j)return[];const L=j.menus.map((m,i)=>({k:'p'+i,nom:m.plat,sub:m.accomp,prix:num(m.prix_ep)}));if(M.enfant?.compo)L.push({k:'enf',nom:'Plat enfant',sub:M.enfant.compo,prix:num(M.enfant.ae)});return L}
+function renderItems(){
+  $('#c-list').innerHTML=items().map(it=>`<li data-k="${it.k}"><div><b>${esc(it.nom)}</b><small>${esc(it.sub)}</small></div><span class="pz">${eur(it.prix)}</span>
+  <div class="qty"><button type="button" data-q="-1" aria-label="Retirer un ${esc(it.nom)}">−</button><span>${qty[it.k]||0}</span><button type="button" data-q="1" aria-label="Ajouter un ${esc(it.nom)}">+</button></div></li>`).join('');calcOrder();
+}
+function calcOrder(){const t=items().reduce((s,it)=>s+(qty[it.k]||0)*it.prix,0);$('#c-tot').textContent=eur(t);return t}
+$('#c-list').onclick=e=>{const b=e.target.closest('[data-q]');if(!b)return;const li=b.closest('li'),k=li.dataset.k;qty[k]=Math.max(0,Math.min(30,(qty[k]||0)+ +b.dataset.q));li.querySelector('.qty span').textContent=qty[k];calcOrder()};
+$('#c-jour').onchange=()=>{qty={};renderItems()};
+const telOk=t=>t.replace(/[^\d+]/g,'').length>=10;
+$('#f-cmd').onsubmit=async e=>{e.preventDefault();const err=$('#c-err');err.textContent='';
+  const L=items().filter(it=>qty[it.k]).map(it=>({nom:it.nom,qte:qty[it.k],prix:it.prix}));
+  const nom=$('#c-nom').value.trim(),tel=$('#c-tel').value.trim();
+  if(!L.length)return err.textContent='Ajoutez au moins un plat avec le bouton +.';
+  if(!nom)return err.textContent='Indiquez votre nom.';
+  if(!telOk(tel))return err.textContent='Indiquez un numéro de téléphone valide.';
+  const jl=$('#c-jour').selectedOptions[0].textContent;
+  $('#c-go').disabled=true;
+  try{await Store.commandes.add({nom,tel,jour:jl,heure:$('#c-heure').value,lignes:L,total:+calcOrder().toFixed(2),message:$('#c-msg').value.trim()||null});
+    $('#f-cmd').innerHTML=`<div class="ok">Merci ${esc(nom)} ! Votre commande a bien été transmise au restaurant pour ${esc(jl.toLowerCase())} à ${esc($('#c-heure').value)}.<br>Total : ${eur(L.reduce((s,l)=>s+l.qte*l.prix,0))} — à régler au retrait. En cas de souci, nous vous appelons au ${esc(tel)}.</div>`;
+  }catch(x){err.textContent="L'envoi n'a pas fonctionné. Réessayez ou appelez le "+C.telephone+'.';$('#c-go').disabled=false}};
+
+/* ---- réservation ---- */
+$('#f-resa').onsubmit=async e=>{e.preventDefault();const err=$('#r-err');err.textContent='';
+  const r={date:$('#r-date').value,heure:$('#r-heure').value,couverts:+$('#r-nb').value,nom:$('#r-nom').value.trim(),tel:$('#r-tel').value.trim(),email:$('#r-mail').value.trim()||null,message:$('#r-msg').value.trim()||null};
+  if(!r.date||r.date<today)return err.textContent='Choisissez une date à venir.';
+  {const pj=M?.jours.find(x=>x.date===r.date);if(pj?.ferme)return err.textContent='Le restaurant est fermé ce jour-là'+(pj.raison?' ('+pj.raison+')':'')+'.';if(!pj&&pd(r.date).getDay()===0)return err.textContent='Le restaurant est fermé le dimanche.';}
+  if(!r.nom)return err.textContent='Indiquez votre nom.';
+  if(!telOk(r.tel))return err.textContent='Indiquez un numéro de téléphone valide.';
+  try{await Store.reservations.add(r);
+    $('#f-resa').innerHTML=`<div class="ok">Merci ${esc(r.nom)} ! Votre demande pour ${r.couverts} personne${r.couverts>1?'s':''} le ${longD(r.date)} à ${esc(r.heure)} a bien été transmise au restaurant. Nous vous rappelons au ${esc(r.tel)} pour la confirmer.</div>`;
+  }catch(x){err.textContent="L'envoi n'a pas fonctionné. Réessayez ou appelez le "+C.telephone+'.'}};
+
+/* ---- club clients ---- */
+$('#k-naiss').max=today;
+$('#f-club').onsubmit=async e=>{e.preventDefault();const err=$('#k-err');err.textContent='';
+  const c={prenom:$('#k-prenom').value.trim(),nom:$('#k-nom').value.trim(),naissance:$('#k-naiss').value||null,tel:$('#k-tel').value.trim()||null,email:$('#k-mail').value.trim()||null};
+  if(!c.prenom||!c.nom)return err.textContent='Indiquez votre prénom et votre nom.';
+  if(!c.tel&&!c.email)return err.textContent='Indiquez au moins un téléphone ou un e-mail.';
+  if(c.tel&&!telOk(c.tel))return err.textContent='Le numéro de téléphone semble incomplet.';
+  if(c.email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c.email))return err.textContent="L'adresse e-mail semble incorrecte.";
+  if(c.naissance&&(c.naissance>today||c.naissance<'1900-01-01'))return err.textContent='Vérifiez la date de naissance.';
+  if(!$('#k-ok').checked)return err.textContent='Cochez la case pour accepter de recevoir nos offres.';
+  try{await Store.clients.add({...c,consentement:true});
+    $('#f-club').innerHTML=`<div class="ok">Merci ${esc(c.prenom)} ! Votre demande a bien été transmise au restaurant. Bienvenue parmi nos clients !</div>`;
+  }catch(x){err.textContent="L'envoi n'a pas fonctionné. Réessayez ou appelez le "+C.telephone+'.'}};
+
+/* ---- avis ---- */
+const starTxt=n=>'★'.repeat(n)+'☆'.repeat(5-n);
+async function loadAvis(){
+  let L=[];try{L=await Store.avis.list({approvedOnly:true})}catch(e){}
+  if(!L.length){$('#score').innerHTML='<p style="margin:0;color:var(--ink2)">Pas encore d\'avis en ligne : soyez le premier !</p>';$('#rv-list').innerHTML='';return}
+  const avg=L.reduce((s,a)=>s+(+a.note||0),0)/L.length;
+  $('#score').innerHTML=`<b>${avg.toLocaleString('fr-FR',{maximumFractionDigits:1})}</b><div><div class="stars" style="font-size:24px">${starTxt(Math.round(avg))}</div><span class="small">${L.length} avis</span></div>`;
+  $('#rv-list').innerHTML=L.slice(0,10).map(a=>`<div class="rv"><span class="stars">${starTxt(Math.max(1,Math.min(5,+a.note||0)))}</span> <b>${esc(a.nom)}</b> <small>· ${esc(new Date(a.created_at).toLocaleDateString('fr-FR',{month:'long',year:'numeric'}))}</small><p>${esc(a.texte)}</p></div>`).join('');
+}
+$('#f-avis').onsubmit=async e=>{e.preventDefault();const err=$('#a-err');err.textContent='';
+  const note=+(document.querySelector('input[name=note]:checked')?.value||0),nom=$('#a-nom').value.trim(),texte=$('#a-txt').value.trim();
+  if(!note)return err.textContent='Choisissez une note (cliquez sur les étoiles).';
+  if(!nom)return err.textContent='Indiquez votre prénom.';
+  if(texte.length<3)return err.textContent='Écrivez quelques mots.';
+  try{await Store.avis.add({nom,note,texte});$('#f-avis').innerHTML=`<div class="ok">Merci ${esc(nom)} pour votre avis ! Il sera publié après relecture.</div>`}
+  catch(x){err.textContent="L'envoi n'a pas fonctionné. Réessayez plus tard."}};
+
+/* ---- chargement ---- */
+async function load(){
+  try{M=await Store.getMenu()}catch(e){M=null}
+  if(M&&!Array.isArray(M.jours))M=null;
+  if(M){sel=(M.jours.find(j=>j.date===today)||M.jours.find(j=>j.date>today)||M.jours[0]).date}
+  renderSlate();renderHome();renderTabs();renderOrder();
+}
+load();loadAvis();loadNews();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,41 @@
+/* ============================================================
+   CONFIGURATION — Restaurant L'Express
+   C'est le SEUL fichier à modifier pour mettre le site en ligne.
+   ============================================================ */
+window.LEXPRESS = {
+
+  /* 1) Base de données Supabase (gratuite) — voir LISEZMOI.md, étape 2.
+        Tant que ces deux lignes sont vides, tout fonctionne en « mode démo »
+        (les données restent dans le navigateur de cet ordinateur). */
+  supabaseUrl: "",          // ex : "https://abcdefgh.supabase.co"
+  supabaseKey: "",          // la clé « anon public » (elle peut être publique)
+
+  /* 2) Informations du restaurant (affichées sur le site et les documents) */
+  nom: "Restaurant L'Express",
+  slogan: "Depuis 1984, c'est la qualité au meilleur prix",
+  accueil: "Vous qui venez comme client, nous vous recevons comme ami !!!",
+  adresse: "21 résidence Vitaline Boisneuf",
+  ville: "97110 Pointe-à-Pitre",
+  telephone: "0590 91 25 08",
+  email: "restaurant.lexpress97110@gmail.com",
+  facebook: "Restaurant L'Express",
+  facebookUrl: "",          // ex : "https://www.facebook.com/..." (laisser vide si inconnu)
+
+  /* Carte Google Maps sur la page « Nous trouver » (true = affichée) */
+  carteGoogle: true,
+
+  /* Jours et horaires — à compléter (ex : "11h30 – 14h30") */
+  jours: "Du lundi au samedi",
+  horaires: "",
+
+  /* Heures proposées pour réserver et pour retirer une commande — à ajuster */
+  creneaux: ["11:30", "11:45", "12:00", "12:15", "12:30", "12:45", "13:00", "13:15", "13:30", "13:45", "14:00"],
+
+  /* Prix par défaut des nouveaux menus */
+  prixDefaut: [
+    { prix_menu: "18,00 €", prix_sp: "15,00 €", prix_ep: "13,00 €" },
+    { prix_menu: "18,00 €", prix_sp: "15,00 €", prix_ep: "13,00 €" },
+    { prix_menu: "19,00 €", prix_sp: "16,00 €", prix_ep: "14,00 €" }
+  ],
+  enfantDefaut: { compo: "Steack haché / Frites / Haricots verts", sp: "8,00 €", ae: "7,00 €" }
+};
