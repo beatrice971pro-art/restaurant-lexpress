@@ -228,14 +228,6 @@ input:focus,select:focus,textarea:focus{border-color:var(--blue);outline:none}
 .tbl .chk{margin:0;font-size:16px;white-space:nowrap}
 .tag-ok{color:var(--green);font-weight:800}.tag-du{color:var(--red);font-weight:800}
 details.card summary{cursor:pointer;font-size:18px;min-height:40px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-.steps{margin:0 0 16px;padding-left:24px;font-size:17px}.steps li{margin:4px 0}
-.filebtn{position:relative;overflow:hidden;cursor:pointer}.filebtn input{position:absolute;inset:0;opacity:0;cursor:pointer;min-height:0}
-.thumbs{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}
-.thumbs figure{margin:0;position:relative;width:110px;height:140px;border:2px solid var(--line);border-radius:10px;overflow:hidden;background:#fff}
-.thumbs img{width:100%;height:100%;object-fit:cover}
-.thumbs figcaption{position:absolute;left:4px;top:4px;background:var(--blue2);color:#fff;border-radius:8px;padding:0 7px;font-weight:800}
-.thumbs button{position:absolute;right:4px;top:4px;width:36px;height:36px;border-radius:50%;border:0;background:#fff;color:var(--red);font-weight:900;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.3)}
-.wait{font-weight:700;color:var(--blue2)}
 /* documents : impression (facture, courrier) */
 .doc{font-family:Arial,Helvetica,sans-serif;font-size:10.5pt;line-height:1.45;padding:14mm 18mm}
 .fa-top{display:flex;justify-content:space-between;gap:8mm;align-items:flex-start}
@@ -395,8 +387,8 @@ details.card summary{cursor:pointer;font-size:18px;min-height:40px;display:flex;
 
 <!-- ========== DOCUMENTS ========== -->
 <section class="page" id="p-docs">
-  <div class="h"><div><h1>Factures et courriers</h1><p>Faire une facture à un client, écrire un courrier, ou transformer une page écrite à la main en texte.</p></div><span class="saved" id="sv-docs"></span></div>
-  <div class="subtabs" id="d-tabs"><button class="subtab" data-v="fac">Factures clients</button><button class="subtab" data-v="let">Courriers</button><button class="subtab" data-v="ocr">Écrit à la main → texte</button></div>
+  <div class="h"><div><h1>Factures et courriers</h1><p>Faire une facture à un client ou écrire un courrier.</p></div><span class="saved" id="sv-docs"></span></div>
+  <div class="subtabs" id="d-tabs"><button class="subtab" data-v="fac">Factures clients</button><button class="subtab" data-v="let">Courriers</button></div>
 
   <div class="dpanel" id="d-fac">
   <div class="card">
@@ -462,22 +454,6 @@ details.card summary{cursor:pointer;font-size:18px;min-height:40px;display:flex;
   <div class="card"><h2>Courriers enregistrés</h2><div class="scroll" id="l-list"></div></div>
   </div>
 
-  <div class="dpanel" id="d-ocr" hidden>
-  <div class="card">
-    <h2>Transformer un écrit à la main en texte</h2>
-    <div class="note" id="ms-demo" hidden>Cette fonction marchera une fois l'outil relié à Internet (base Supabase et clé Claude installées, voir LISEZMOI). En attendant, vous pouvez essayer tout le reste.</div>
-    <ol class="steps"><li>Prenez la page en photo, bien à plat et avec de la lumière (jusqu'à 6 pages, dans l'ordre).</li><li>Appuyez sur « Lire le texte » et patientez un peu.</li><li>Relisez le texte et corrigez si besoin, puis faites-en un courrier ou un fichier Word.</li></ol>
-    <div style="display:flex;gap:10px;flex-wrap:wrap">
-      <label class="btn main filebtn">📷 Prendre une photo<input type="file" id="ms-cam" accept="image/*" capture="environment"></label>
-      <label class="btn filebtn">🖼️ Choisir des photos<input type="file" id="ms-file" accept="image/*" multiple></label>
-    </div>
-    <div class="thumbs" id="ms-thumbs"></div>
-    <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:6px 0 16px"><button class="btn hot" id="ms-go">Lire le texte</button><span id="ms-wait" class="wait"></span></div>
-    <label for="ms-txt">Texte obtenu (vous pouvez le corriger)</label><textarea id="ms-txt" rows="14"></textarea>
-    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px"><button class="btn main" id="ms-let">En faire un courrier</button><button class="btn" id="ms-copy">Copier le texte</button><button class="btn" id="ms-word">Fichier Word</button><button class="btn ghost" id="ms-clear">Tout effacer</button></div>
-    <p style="font-size:15px;color:var(--ink2);margin-top:14px">La photo est lue par l'intelligence artificielle Claude, puis oubliée : elle n'est pas conservée. Relisez toujours le texte, surtout les montants et les noms.</p>
-  </div>
-  </div>
 </section>
 
 <!-- ========== SITE ========== -->
@@ -510,10 +486,14 @@ details.card summary{cursor:pointer;font-size:18px;min-height:40px;display:flex;
           <div class="row"><div><label for="o-cible">À qui ?</label><select id="o-cible"><option value="tous">Tous les clients inscrits</option><option value="anniv">Les clients dont c'est l'anniversaire ce mois-ci</option></select></div>
           <div><label for="o-sujet">Objet</label><input id="o-sujet" maxlength="120" placeholder="ex : -10 % sur le menu du vendredi"></div></div>
           <div><label for="o-msg">Message</label><textarea id="o-msg" rows="5" maxlength="1500" placeholder="ex : Cette semaine, présentez ce message et profitez d'un dessert offert avec votre menu !"></textarea>
-            <p class="hint" style="margin:4px 0 0;color:var(--ink2)">Le message commence automatiquement par « Bonjour <i>prénom</i>, ».</p></div>
-          <label style="display:flex;gap:10px;align-items:center;font-weight:600"><input type="checkbox" id="o-sms" style="width:24px;height:24px;min-height:0"> Envoyer aussi par SMS (payant : quelques centimes par SMS ; les 160 premiers caractères)</label>
+            <p style="margin:4px 0 0;color:var(--ink2);font-size:15px">La signature du restaurant et la phrase « Pour ne plus recevoir nos offres, répondez STOP » sont ajoutées à la fin.</p></div>
           <p id="o-info" style="margin:0;font-weight:700;color:var(--blue2)"></p>
-          <div><button class="btn hot" id="o-go">Envoyer l'offre</button></div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn hot" id="o-gmail">✉️ Préparer l'e-mail dans Gmail</button><button class="btn" id="o-cpmail">Copier les adresses e-mail</button><button class="btn" id="o-cptel">Copier les numéros de portable</button><button class="btn" id="o-cpmsg">Copier le message</button></div>
+          <details><summary style="cursor:pointer;font-weight:700;color:var(--blue2);min-height:40px">Comment ça marche ?</summary>
+            <p><b>Par e-mail :</b> « Préparer l'e-mail dans Gmail » ouvre un nouvel e-mail dans la boîte Gmail <b>du restaurant</b> (soyez connecté à <span class="o-mail-resto"></span>) : les clients sont en <b>copie cachée</b>, personne ne voit les adresses des autres. Vérifiez, puis cliquez « Envoyer » dans Gmail. Gmail accepte environ 500 destinataires par jour.</p>
+            <p><b>Par SMS :</b> « Copier les numéros de portable », puis sur le téléphone du restaurant, nouveau message groupé : collez les numéros ; puis « Copier le message » et collez le texte. Pas de SMS publicitaires le dimanche, les jours fériés, avant 8 h et après 20 h.</p>
+            <p><b>Désinscription :</b> si un client répond STOP, cliquez « Désinscrire » à côté de son nom dans la liste : il ne sera plus dans les envois.</p></details>
+          <div><button class="btn small ghost" id="o-hist">C'est envoyé : garder dans l'historique</button></div>
         </div></div>
       <div class="card"><h2>Ajouter un client (au comptoir)</h2>
         <div class="row"><div><label for="k-prenom">Prénom</label><input id="k-prenom" maxlength="60"></div><div><label for="k-nom">Nom</label><input id="k-nom" maxlength="60"></div><div><label for="k-naiss">Date de naissance</label><input id="k-naiss" type="date"></div></div>
@@ -660,8 +640,7 @@ function renderBar(){
   else if(page==='achats')b.innerHTML=achView==='liste'?`<button class="btn" data-a="a-blank">Imprimer une liste vierge</button><span class="sp"></span><button class="btn main" data-a="a-new">+ Nouveau bon</button>`:`<button class="btn hot" data-a="a-save">Enregistrer le bon</button><button class="btn" data-a="a-new">+ Nouveau bon</button><button class="btn" data-a="a-print">Imprimer ce bon</button><button class="btn ghost" data-a="a-blank">Liste vierge</button><button class="btn ghost" data-a="a-xls">Excel</button>`;
   else if(page==='factures')b.innerHTML=fView==='saisie'?`<button class="btn" data-a="f-golist">Voir les factures enregistrées</button>`:`<button class="btn main" data-a="f-print">Imprimer le relevé du mois</button><button class="btn" data-a="f-xls">Excel pour le comptable</button><button class="btn ghost" data-a="f-csv">Fichier CSV</button><button class="btn ghost" data-a="f-year">Excel de l'année</button>`;
   else if(page==='docs'&&dView==='fac')b.innerHTML=`<button class="btn main" data-a="v-new">+ Nouvelle facture</button><button class="btn" data-a="v-print">Aperçu et impression</button><button class="btn ghost" data-a="v-xls">Excel de l'année</button><span class="sp"></span><button class="btn hot" data-a="v-save">Enregistrer la facture</button>`;
-  else if(page==='docs'&&dView==='let')b.innerHTML=`<button class="btn main" data-a="l-new">+ Nouveau courrier</button><button class="btn" data-a="l-print">Aperçu et impression</button><button class="btn" data-a="l-word">Fichier Word</button><span class="sp"></span><button class="btn hot" data-a="l-save">Enregistrer le courrier</button>`;
-  else if(page==='docs')b.innerHTML=`<span style="color:var(--ink2);font-size:16px">Photo → « Lire le texte » → relire → courrier ou fichier Word.</span>`;
+  else if(page==='docs')b.innerHTML=`<button class="btn main" data-a="l-new">+ Nouveau courrier</button><button class="btn" data-a="l-print">Aperçu et impression</button><button class="btn" data-a="l-word">Fichier Word</button><span class="sp"></span><button class="btn hot" data-a="l-save">Enregistrer le courrier</button>`;
   else b.innerHTML=`<span style="color:var(--ink2);font-size:16px">Les données sont enregistrées automatiquement sur cet ordinateur.</span>`;
 }
 $('#bar').onclick=e=>{const s=e.target.closest('[data-s]');if(s){S.style=s.dataset.s;save();renderBar();return}const a=e.target.closest('[data-a]');if(a&&ACT[a.dataset.a])ACT[a.dataset.a]()};
@@ -959,7 +938,7 @@ $('#s-tabs').onclick=e=>{const b=e.target.closest('[data-v]');if(b)sShow(b.datas
 var CL=[];
 const cnt=n=>n?`<span class="badge">${n}</span>`:'';
 async function loadSite(){
-  $('#s-mode').innerHTML=Store.online?'':`<div class="note"><b>Mode démonstration.</b> Le site n'est pas encore relié à la base de données : seules les demandes faites sur le site <b>depuis cet ordinateur</b> apparaissent ici. Pour recevoir celles des clients (avec e-mail et SMS), suivez le fichier LISEZMOI.</div>`;
+  $('#s-mode').innerHTML=Store.online?'':`<div class="note"><b>Mode démonstration.</b> Le site n'est pas encore relié à la base de données : seules les demandes faites sur le site <b>depuis cet ordinateur</b> apparaissent ici. Pour recevoir celles des clients, suivez le fichier LISEZMOI.</div>`;
   const ses=await Store.session().catch(()=>null);
   $('#s-login').hidden=!!ses;$('#s-lists').hidden=!ses;
   if(!ses)return;
@@ -985,7 +964,7 @@ async function loadSite(){
       <div class="acts"><button class="btn small" data-t="actualites" data-id="${esc(n.id)}" data-v="${n.publie?'hide':'show'}">${n.publie?'Masquer':'Remettre en ligne'}</button><button class="btn small danger" data-t="actualites" data-id="${esc(n.id)}" data-v="del">Supprimer</button></div></div>`).join('')+'</div>':'<div class="empty">Aucune actualité publiée.</div>';
     const nR=R.filter(r=>r.statut==='nouvelle').length,nC=Cm.filter(c=>c.statut==='nouvelle').length,nA=Av.filter(a=>!a.approuve).length,nK=Cl.filter(c=>c.statut==='nouvelle').length;$('#c-cli').innerHTML=cnt(nK);
     $('#c-resa').innerHTML=cnt(nR);$('#c-cmd').innerHTML=cnt(nC);$('#c-avis').innerHTML=cnt(nA);
-    const n=nR+nC+nA+nK;$('#b-site').hidden=!n;$('#b-site').textContent=n;
+    const n=nR+nC+nA+nK;document.title=(n?'('+n+') ':'')+"Restaurant L'Express — Gestion";$('#b-site').hidden=!n;$('#b-site').textContent=n;
   }catch(e){$('#s-resa').innerHTML=`<div class="note">Impossible de charger : ${esc(e.message)}</div>`}
 }
 $('#s-lists').onclick=async e=>{const b=e.target.closest('[data-t]');if(!b)return;const t=b.dataset.t,id=b.dataset.id,v=b.dataset.v;
@@ -993,14 +972,28 @@ $('#s-lists').onclick=async e=>{const b=e.target.closest('[data-t]');if(!b)retur
   try{if(v==='del'){if(!await ask(Q[t]))return;await Store[t].remove(id)}
     else if(t==='avis')await Store.avis.update(id,{approuve:true});
     else if(t==='actualites')await Store.actualites.update(id,{publie:v==='show'});
+    else if(t==='clients'&&(v==='stop'||v==='abo'))await Store.clients.update(id,{abonne:v==='abo'});
     else await Store[t].update(id,{statut:v});loadSite()}catch(err){toast(err.message,1)}};
 /* ---- base clients ---- */
 const anniv=c=>c.naissance&&+c.naissance.slice(5,7)===new Date().getMonth()+1;
 const mobile=t=>/^(0[67]|\+|00)/.test(String(t||'').replace(/[^\d+]/g,''));
 const cibles=()=>CL.filter(c=>c.statut==='membre'&&c.abonne!==false&&($('#o-cible').value!=='anniv'||anniv(c)));
-function offInfo(){const L=cibles(),e=L.filter(c=>c.email).length,t=L.filter(c=>mobile(c.tel)).length;
-  $('#o-info').textContent=L.length?`Sera envoyé à ${L.length} client${L.length>1?'s':''} : ${e} par e-mail${$('#o-sms').checked?`, ${t} par SMS (portables uniquement)`:''}.`:'Aucun client inscrit pour ce choix.'}
-$('#o-cible').onchange=offInfo;$('#o-sms').onchange=offInfo;
+const oDest=()=>{const L=cibles();return{mails:[...new Set(L.map(c=>(c.email||'').trim()).filter(Boolean))],tels:[...new Set(L.filter(c=>mobile(c.tel)).map(c=>c.tel.trim()))]}};
+const oTexte=()=>`${$('#o-msg').value.trim()}\n\n${C.nom} – ${C.adresse}, ${C.ville} – ${C.telephone}\nPour ne plus recevoir nos offres, répondez STOP.`;
+function offInfo(){const L=cibles(),{mails,tels}=oDest();
+  $('#o-info').textContent=L.length?`${L.length} client${L.length>1?'s':''} inscrit${L.length>1?'s':''} : ${mails.length} adresse${mails.length>1?'s':''} e-mail, ${tels.length} portable${tels.length>1?'s':''}.`:'Aucun client inscrit pour ce choix.';
+  $$('.o-mail-resto').forEach(e=>e.textContent=C.email)}
+$('#o-cible').onchange=offInfo;
+async function copier(t,ok){try{await navigator.clipboard.writeText(t);toast(ok)}catch(e){prompt('Copiez ce texte (Ctrl+C) :',t)}}
+const oPret=()=>{if(!$('#o-sujet').value.trim()||!$('#o-msg').value.trim()){toast("Écrivez l'objet et le message",1);return false}return true};
+$('#o-gmail').onclick=()=>{if(!oPret())return;const{mails}=oDest();if(!mails.length){toast('Aucune adresse e-mail pour ce choix',1);return}
+  const u='https://mail.google.com/mail/?view=cm&fs=1&to='+encodeURIComponent(C.email)+'&bcc='+encodeURIComponent(mails.join(','))+'&su='+encodeURIComponent($('#o-sujet').value.trim())+'&body='+encodeURIComponent('Bonjour,\n\n'+oTexte());
+  window.open(u,'_blank','noopener')};
+$('#o-cpmail').onclick=()=>{const{mails}=oDest();if(!mails.length){toast('Aucune adresse e-mail pour ce choix',1);return}copier(mails.join(', '),`✓ ${mails.length} adresse(s) copiée(s) : collez-les dans « Cci »`)};
+$('#o-cptel').onclick=()=>{const{tels}=oDest();if(!tels.length){toast('Aucun portable pour ce choix',1);return}copier(tels.join(', '),`✓ ${tels.length} numéro(s) copié(s)`)};
+$('#o-cpmsg').onclick=()=>{if(!oPret())return;copier($('#o-sujet').value.trim()+'\n'+oTexte(),'✓ Message copié')};
+$('#o-hist').onclick=async()=>{if(!oPret())return;const{mails,tels}=oDest();
+  try{await Store.offres.add({sujet:$('#o-sujet').value.trim(),message:$('#o-msg').value.trim(),cible:$('#o-cible').value,nb_email:mails.length,nb_sms:tels.length});$('#o-sujet').value='';$('#o-msg').value='';toast("✓ Gardé dans l'historique");loadSite()}catch(e){toast('Échec : '+e.message,1)}};
 function renderClients(Of){
   const L=[...CL].sort((a,b)=>(a.statut==='nouvelle'?0:1)-(b.statut==='nouvelle'?0:1)||(a.nom+a.prenom).localeCompare(b.nom+b.prenom,'fr'));
   const ins=CL.filter(c=>c.statut==='membre'&&c.abonne!==false).length;
@@ -1008,20 +1001,11 @@ function renderClients(Of){
   $('#s-cli-list').innerHTML=L.length?`<table class="tbl"><thead><tr><th>Nom</th><th>Né(e) le</th><th>Téléphone</th><th>E-mail</th><th>État</th><th></th></tr></thead><tbody>${L.map(c=>`<tr>
     <td><b>${esc(c.nom)}</b> ${esc(c.prenom)}</td><td>${c.naissance?esc(frDate(c.naissance)):'—'}${anniv(c)?' 🎂':''}</td><td>${c.tel?`<a href="tel:${esc(c.tel)}">${esc(c.tel)}</a>`:'—'}</td><td>${esc(c.email)||'—'}</td>
     <td>${c.statut==='nouvelle'?'<span class="st">demande</span>':c.abonne===false?'<span class="st">désinscrit</span>':'<span class="st ok">inscrit</span>'}</td>
-    <td style="white-space:nowrap">${c.statut==='nouvelle'?`<button class="btn small main" data-t="clients" data-id="${esc(c.id)}" data-v="membre">Accepter</button> `:''}<button class="btn small danger" data-t="clients" data-id="${esc(c.id)}" data-v="del" aria-label="Supprimer ${esc(c.prenom)} ${esc(c.nom)}">✕</button></td></tr>`).join('')}</tbody></table>
+    <td style="white-space:nowrap">${c.statut==='nouvelle'?`<button class="btn small main" data-t="clients" data-id="${esc(c.id)}" data-v="membre">Accepter</button> `:`<button class="btn small ghost" data-t="clients" data-id="${esc(c.id)}" data-v="${c.abonne===false?'abo':'stop'}">${c.abonne===false?'Réinscrire':'Désinscrire'}</button> `}<button class="btn small danger" data-t="clients" data-id="${esc(c.id)}" data-v="del" aria-label="Supprimer ${esc(c.prenom)} ${esc(c.nom)}">✕</button></td></tr>`).join('')}</tbody></table>
     <p style="color:var(--ink2);font-size:15px">🎂 = anniversaire ce mois-ci. Les demandes faites sur le site sont à « Accepter ». Un client « désinscrit » ne reçoit plus rien.</p>`:'<div class="empty">Aucun client pour l\'instant. Les clients s\'inscrivent depuis le site (onglet « Club clients ») ou vous les ajoutez ci-dessus.</div>';
-  $('#s-off-list').innerHTML=Of.length?`<table class="tbl"><tbody>${Of.slice(0,20).map(o=>`<tr><td>${esc(when(o.created_at))}</td><td><b>${esc(o.sujet)}</b><br><span style="color:var(--ink2)">${esc(String(o.message||'').slice(0,140))}</span></td><td class="num">${+o.nb_email||0} e-mail · ${+o.nb_sms||0} SMS</td></tr>`).join('')}</tbody></table>`:'<div class="empty">Aucune offre envoyée.</div>';
+  $('#s-off-list').innerHTML=Of.length?`<table class="tbl"><tbody>${Of.slice(0,20).map(o=>`<tr><td>${esc(when(o.created_at))}</td><td><b>${esc(o.sujet)}</b><br><span style="color:var(--ink2)">${esc(String(o.message||'').slice(0,140))}</span></td><td class="num">${+o.nb_email||0} e-mail · ${+o.nb_sms||0} portable(s)</td></tr>`).join('')}</tbody></table>`:'<div class="empty">Aucune offre dans l\'historique.</div>';
   offInfo();
 }
-$('#o-go').onclick=async()=>{const sujet=$('#o-sujet').value.trim(),message=$('#o-msg').value.trim(),sms=$('#o-sms').checked,cible=$('#o-cible').value;
-  if(!sujet||!message){toast("Écrivez l'objet et le message",1);return}
-  const n=cibles().length;if(!n){toast('Aucun client inscrit pour ce choix',1);return}
-  if(!await ask(`Envoyer cette offre à ${n} client${n>1?'s':''}${sms?' (e-mail et SMS)':' (e-mail)'} ?`))return;
-  $('#o-go').disabled=true;
-  try{const r=await Store.sendOffer({sujet,message,sms,cible});
-    toast(r.demo?`Mode démonstration : rien n'est envoyé (${r.email} e-mail, ${r.sms} SMS prévus)`:`✓ Offre envoyée : ${r.email} e-mail, ${r.sms} SMS`);
-    $('#o-sujet').value='';$('#o-msg').value='';$('#o-sms').checked=false;loadSite()}catch(e){toast("Échec de l'envoi : "+e.message,1)}
-  $('#o-go').disabled=false};
 $('#k-go').onclick=async()=>{const c={prenom:$('#k-prenom').value.trim(),nom:$('#k-nom').value.trim(),naissance:$('#k-naiss').value||null,tel:$('#k-tel').value.trim()||null,email:$('#k-mail').value.trim()||null};
   if(!c.prenom||!c.nom){toast('Indiquez le prénom et le nom',1);return}
   if(!c.tel&&!c.email){toast('Indiquez au moins un téléphone ou un e-mail',1);return}
@@ -1209,33 +1193,7 @@ function wordLettre(l){
     if(l.sig)h+=wP('',{after:480})+wLines(l.sig,{ind:5200});
     return h},l.entete==='logo')}
 
-/* ---------- écrit à la main -> texte ---------- */
-let OI=[];
-function shrink(f){return new Promise((res,rej)=>{const u=URL.createObjectURL(f),im=new Image();
-  im.onload=()=>{const k=Math.min(1,2000/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);
-    const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);const d=c.toDataURL('image/jpeg',.85);res({media_type:'image/jpeg',data:d.split(',')[1],url:d})};
-  im.onerror=()=>{URL.revokeObjectURL(u);rej()};im.src=u})}
-async function addPhotos(e){for(const f of e.target.files){if(OI.length>=6){toast('6 photos au maximum',1);break}try{OI.push(await shrink(f))}catch(x){toast('Cette photo ne peut pas être ouverte : '+f.name,1)}}e.target.value='';renderThumbs()}
-$('#ms-cam').onchange=addPhotos;$('#ms-file').onchange=addPhotos;
-function renderThumbs(){$('#ms-thumbs').innerHTML=OI.map((o,i)=>`<figure><img src="${o.url}" alt="Page ${i+1}"><figcaption>${i+1}</figcaption><button data-oi="${i}" aria-label="Retirer la photo ${i+1}">✕</button></figure>`).join('')}
-$('#ms-thumbs').onclick=e=>{const b=e.target.closest('[data-oi]');if(b){OI.splice(+b.dataset.oi,1);renderThumbs()}};
-$('#ms-txt').value=draftGet('manuscrit')||'';
-$('#ms-txt').addEventListener('input',e=>draftSet('manuscrit',e.target.value));
-$('#ms-go').onclick=async()=>{
-  if(!OI.length){toast("Prenez d'abord la page en photo",1);return}
-  if($('#ms-txt').value.trim()&&!await ask('Remplacer le texte déjà présent par la lecture des photos ?'))return;
-  $('#ms-go').disabled=true;let s=0;const t=setInterval(()=>{s++;$('#ms-wait').textContent=`Lecture en cours… ${s} s (souvent entre 20 secondes et 1 minute)`},1000);$('#ms-wait').textContent='Lecture en cours…';
-  try{const r=await Store.transcrire(OI.map(({media_type,data})=>({media_type,data})));
-    $('#ms-txt').value=r.texte+(r.coupe?'\n\n[La fin du document manque : faites une lecture à part pour les dernières pages]':'');draftSet('manuscrit',$('#ms-txt').value);
-    $('#ms-wait').textContent='✓ Texte prêt : relisez-le ci-dessous';}
-  catch(e){$('#ms-wait').textContent='';toast('Lecture impossible : '+e.message,1)}
-  clearInterval(t);$('#ms-go').disabled=false};
-$('#ms-copy').onclick=async()=>{const t=$('#ms-txt').value;if(!t.trim())return;try{await navigator.clipboard.writeText(t);toast('✓ Texte copié')}catch(e){$('#ms-txt').select();toast('Sélectionné : faites Ctrl+C pour copier')}};
-$('#ms-let').onclick=async()=>{const t=$('#ms-txt').value.trim();if(!t){toast('Pas encore de texte',1);return}if(await openL({...newL(),corps:t})){dShow('let');toast('Le texte est dans un nouveau courrier : complétez le destinataire et l’objet')}};
-$('#ms-word').onclick=()=>{const t=$('#ms-txt').value.trim();if(!t){toast('Pas encore de texte',1);return}makeDocx(`Texte_${iso(new Date())}.docx`,wLines(t,{line:300,after:60}),false)};
-$('#ms-clear').onclick=async()=>{if(!await ask('Effacer les photos et le texte ?'))return;OI=[];renderThumbs();$('#ms-txt').value='';draftSet('manuscrit','');$('#ms-wait').textContent=''};
-
-function renderDocs(){renderVForm();renderVList();renderLForm();renderLList();renderEnt();$('#ms-demo').hidden=Store.online}
+function renderDocs(){renderVForm();renderVList();renderLForm();renderLList();renderEnt()}
 
 /* ================= actions barre ================= */
 const ACT={

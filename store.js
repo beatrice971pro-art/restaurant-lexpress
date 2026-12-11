@@ -64,22 +64,7 @@
     avis:         { list: o => list('avis', o),         add: r => add('avis', r),         update: (i, p) => upd('avis', i, p),         remove: i => del('avis', i) },
     actualites:   { list: o => list('actualites', o),   add: r => add('actualites', r),   update: (i, p) => upd('actualites', i, p),   remove: i => del('actualites', i) },
     clients:      { list: o => list('clients', o),      add: r => add('clients', r),      update: (i, p) => upd('clients', i, p),      remove: i => del('clients', i) },
-    offres:       { list: o => list('offres', o) },
-
-    /* Envoi d'une offre aux clients inscrits (fonction serveur « offre » ; rien n'est envoyé en mode démo) */
-    async sendOffer(p) {
-      if (!online) {
-        const m = new Date().getMonth() + 1;
-        const L = demoList('clients').filter(c => c.statut === 'membre' && c.abonne !== false &&
-          (p.cible !== 'anniv' || (c.naissance && +c.naissance.slice(5, 7) === m)));
-        const nb_email = L.filter(c => c.email).length, nb_sms = p.sms ? L.filter(c => /^(0[67]|\+|00)/.test(String(c.tel || '').replace(/[^\d+]/g, ''))).length : 0;
-        demoAdd('offres', { sujet: p.sujet, message: p.message, cible: p.cible, nb_email, nb_sms });
-        return { demo: true, email: nb_email, sms: nb_sms };
-      }
-      const { data, error } = await sb.functions.invoke('offre', { body: p });
-      if (error) throw new Error(error.message);
-      return data;
-    },
+    offres:       { list: o => list('offres', o),       add: r => add('offres', r) },
 
     /* Données de l'outil partagées entre les comptes (table « gestion ») */
     gestion: {
@@ -116,14 +101,6 @@
     async comptes(action, p = {}) {
       if (!online) throw new Error('indisponible en mode démonstration');
       const { data, error } = await sb.functions.invoke('comptes', { body: { action, ...p } });
-      if (error) { let m = error.message; try { m = (await error.context.json()).error || m; } catch (e) {} throw new Error(m); }
-      return data;
-    },
-
-    /* Photo d'un document manuscrit -> texte (fonction « transcrire », lecture par Claude) */
-    async transcrire(images) {
-      if (!online) throw new Error('disponible une fois la base de données reliée (voir LISEZMOI)');
-      const { data, error } = await sb.functions.invoke('transcrire', { body: { images } });
       if (error) { let m = error.message; try { m = (await error.context.json()).error || m; } catch (e) {} throw new Error(m); }
       return data;
     },
