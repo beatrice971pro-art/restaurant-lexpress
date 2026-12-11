@@ -159,7 +159,7 @@ create table if not exists clients (
   consentement boolean not null default false,
   statut text not null default 'nouvelle',      -- nouvelle (demande) | membre
   abonne boolean not null default true,         -- false = s'est désinscrit
-  token uuid not null unique default gen_random_uuid(),  -- lien de désinscription
+  token uuid not null unique default gen_random_uuid(),  -- identifiant interne
   check (coalesce(tel,'') <> '' or coalesce(email,'') <> '')
 );
 alter table clients enable row level security;
@@ -176,7 +176,7 @@ create policy "client gerant u" on clients for update to authenticated using (es
 drop policy if exists "client gerant d" on clients;
 create policy "client gerant d" on clients for delete to authenticated using (est_membre());
 
--- Historique des offres envoyées (écrit par la fonction « offre »)
+-- Historique des offres envoyées (noté depuis l'outil de gestion)
 create table if not exists offres (
   id uuid primary key default gen_random_uuid(),
   created_at timestamptz default now(),
@@ -186,3 +186,5 @@ create table if not exists offres (
 alter table offres enable row level security;
 drop policy if exists "offres gerant" on offres;
 create policy "offres gerant" on offres for select to authenticated using (est_membre());
+drop policy if exists "offres gerant i" on offres;
+create policy "offres gerant i" on offres for insert to authenticated with check (est_membre());

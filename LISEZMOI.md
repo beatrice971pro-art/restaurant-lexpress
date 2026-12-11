@@ -5,19 +5,20 @@
 | Fichier | À quoi il sert |
 |---|---|
 | `index.html` | **Le site internet** : Accueil, Menu de la semaine, Commander, Réserver, Avis, Club clients, Nous trouver |
-| `gestion.html` | **L'outil de gestion** : menus, courses du marché, factures reçues, factures clients et courriers, écrit à la main → texte, site internet, clients, comptes |
+| `gestion.html` | **L'outil de gestion** : menus, courses du marché, factures reçues, factures clients et courriers, site internet, clients, comptes |
 | `config.js` | Le seul fichier à modifier : adresse, horaires, connexion à Supabase |
 | `supabase.sql` | La base de données : à coller dans Supabase (on peut le relancer après chaque mise à jour) |
-| `supabase/functions/` | Les 4 fonctions serveur : `notifier` (e-mail + SMS au restaurant), `offre` (offres aux clients), `comptes` (gestion des comptes), `transcrire` (photo d'un écrit à la main → texte) |
-| `.github/workflows/` | Mise à jour automatique des fonctions Supabase depuis GitHub (facultatif) |
+| `supabase/functions/` | La fonction serveur `comptes` (créer et gérer les comptes de l'outil) |
+| `CNAME` | Le nom de domaine du site pour GitHub (ne pas supprimer) |
+| `.github/workflows/` | Installation automatique de la fonction `comptes` depuis GitHub (facultatif) |
 | `assets/`, `lib/`, `store.js` | Ne pas toucher (images, modèle Word, programmes) |
 
 ## Qui accède à quoi
 
 | | Adresse | Accès |
 |---|---|---|
-| **Le site** | `https://restaurant-lexpress.fr` | public, sans code |
-| **L'outil** | `https://restaurant-lexpress.fr/gestion.html` (depuis n'importe quel ordinateur, tablette ou téléphone) | e-mail + mot de passe |
+| **Le site** | `https://restaurant-lexpress97110.fr` | public, sans code |
+| **L'outil** | `https://restaurant-lexpress97110.fr/gestion.html` (depuis n'importe quel ordinateur, tablette ou téléphone) | e-mail + mot de passe |
 
 Deux comptes :
 - **Papa** : rôle *Gérant* — tout l'outil (menus, courses, factures, réservations, commandes, avis, actualités, clients, offres).
@@ -27,7 +28,7 @@ Les données (menus, courses, factures…) sont **en ligne** : vous voyez la mê
 Si deux personnes modifient en même temps, les modifications sont fusionnées (une facture ajoutée de chaque côté = les deux sont gardées).
 Sans connexion internet, la saisie continue et s'envoie dès que la connexion revient (indicateur en haut à droite).
 
-> Le domaine `restaurant-lexpress.fr` est pris comme exemple : remplacez-le partout par celui que vous achetez.
+> Le domaine du restaurant est `restaurant-lexpress97110.fr` (acheté chez OVH).
 
 ---
 
@@ -37,7 +38,7 @@ Sans connexion internet, la saisie continue et s'envoie dès que la connexion re
 2. *New project* : nom `restaurant-lexpress`, un mot de passe de base de données (à garder), région **West EU (Paris)** → *Create*.
 3. **SQL Editor** → *New query* → coller tout le contenu de `supabase.sql` → **Run** (doit finir par *Success*).
 4. **Authentication → Sign In / Providers** : désactiver **Allow new users to sign up** (personne ne pourra se créer un compte seul).
-5. **Authentication → URL Configuration** : *Site URL* = `https://restaurant-lexpress.fr`.
+5. **Authentication → URL Configuration** : *Site URL* = `https://restaurant-lexpress97110.fr`.
 6. **Authentication → Users → Add user → Create new user**, deux fois (cocher *Auto Confirm User*) :
    - votre e-mail + un mot de passe solide ;
    - l'e-mail de papa + un mot de passe simple à retenir (au moins 8 caractères).
@@ -56,7 +57,7 @@ Sans connexion internet, la saisie continue et s'envoie dès que la connexion re
    supabaseKey: "eyJhbGciOi...",
    ```
    Cette clé est faite pour être publique : la sécurité vient des règles de `supabase.sql`.
-   **Ne mettez jamais** la clé *service_role* ni la clé Brevo dans `config.js` ou sur GitHub.
+   **Ne mettez jamais** la clé *service_role* dans `config.js` ou sur GitHub.
 
 Dans `config.js`, compléter aussi les **horaires**, les **heures de réservation** et le lien **Facebook**.
 
@@ -79,7 +80,7 @@ Le dépôt `restaurant-lexpress` est déjà créé et **contient déjà tous les
 
 ## Étape 3 — Nom de domaine OVH (15 minutes + attente)
 
-1. Acheter le domaine sur **ovhcloud.com** (ex. `restaurant-lexpress.fr`). Pas besoin d'hébergement OVH.
+1. Le domaine `restaurant-lexpress97110.fr` est acheté chez OVH ✓ (pas besoin d'hébergement OVH).
 2. **Sécuriser le domaine côté GitHub** (recommandé) : sur GitHub, photo de profil → **Settings → Pages → Add a domain** → taper le domaine →
    GitHub affiche un enregistrement **TXT** (`_github-pages-challenge-VOTRE-COMPTE`) à ajouter chez OVH (point 3), puis *Verify*.
 3. Chez OVH : **Web Cloud → Noms de domaine → votre domaine → Zone DNS** :
@@ -89,90 +90,43 @@ Le dépôt `restaurant-lexpress` est déjà créé et **contient déjà tous les
    - (facultatif) **4 enregistrements AAAA** : `2606:50c0:8000::153` · `2606:50c0:8001::153` · `2606:50c0:8002::153` · `2606:50c0:8003::153`
    - **ajouter 1 enregistrement CNAME** : sous-domaine `www` → cible `VOTRE-COMPTE.github.io.` (avec le point final)
    - le cas échéant, l'enregistrement **TXT** du point 2.
-4. Sur GitHub, dans le dépôt : **Settings → Pages → Custom domain** = `restaurant-lexpress.fr` → *Save*
-   (GitHub ajoute un fichier `CNAME` dans le dépôt : c'est normal, ne pas le supprimer).
+4. Sur GitHub, dans le dépôt : **Settings → Pages → Custom domain** = `restaurant-lexpress97110.fr` → *Save*
+   (le fichier `CNAME` avec ce domaine est déjà dans le dépôt : ne pas le supprimer).
 5. Attendre que le contrôle DNS soit vert (de quelques minutes à 24 h), puis cocher **Enforce HTTPS**.
-6. Dans Supabase, vérifier *Authentication → URL Configuration → Site URL* = `https://restaurant-lexpress.fr`.
+6. Dans Supabase, vérifier *Authentication → URL Configuration → Site URL* = `https://restaurant-lexpress97110.fr`.
 
-Le site : `https://restaurant-lexpress.fr` — l'outil : `https://restaurant-lexpress.fr/gestion.html`
+Le site : `https://restaurant-lexpress97110.fr` — l'outil : `https://restaurant-lexpress97110.fr/gestion.html`
 (à mettre en favori / sur l'écran d'accueil de la tablette de papa : dans le navigateur, *Partager → Sur l'écran d'accueil*).
 
 ---
 
-## Étape 4 — E-mails et SMS (Brevo) et fonctions Supabase (30 minutes)
+## Étape 4 — Fonction « comptes » (10 minutes)
 
-Ce qui sera envoyé :
-- au restaurant, à chaque **réservation / commande** : un e-mail sur `restaurant.lexpress97110@gmail.com` **et** un SMS au **0690 48 94 43** ;
-- au restaurant, à chaque **avis** ou **demande d'inscription client** : un e-mail ;
-- aux **clients inscrits**, quand vous envoyez une **offre** depuis l'outil : un e-mail (et un SMS si coché), avec un lien de désinscription.
+Cette petite fonction serveur permet au super admin de créer des comptes et de changer les mots de passe depuis l'outil
+(Compte et sauvegarde → Comptes). Sans elle, tout le reste marche ; les comptes se gèrent alors dans Supabase (*Authentication → Users*).
 
-**Brevo** (service français) : e-mails gratuits (300 par jour), SMS payants à l'unité (quelques centimes, crédits achetés d'avance).
+Pour l'installer, au choix :
+- **Automatique avec GitHub** : Supabase → photo de profil → *Account → Access Tokens → Generate new token* ;
+  GitHub → dépôt → *Settings → Secrets and variables → Actions → New repository secret* :
+  `SUPABASE_ACCESS_TOKEN` (le jeton) et `SUPABASE_PROJECT_ID` (*Project Settings → General → Project ID*).
+  Puis onglet **Actions** → « Fonctions Supabase » → **Run workflow**. Les fois suivantes, c'est automatique.
+- **Ou à la main** avec l'outil Supabase (https://supabase.com/docs/guides/cli), dans le dossier :
+  ```bash
+  supabase login
+  supabase link --project-ref VOTRE-PROJECT-ID
+  supabase functions deploy comptes --no-verify-jwt
+  ```
+  (*--no-verify-jwt* est voulu : la fonction vérifie elle-même que c'est le super admin qui l'appelle.)
 
-1. Créer un compte sur **brevo.com**.
-2. **Authentifier le domaine** (indispensable pour que les e-mails n'arrivent pas en spam) : Brevo → *Expéditeurs, domaines et IP dédiées → Domaines → Ajouter un domaine* →
-   Brevo affiche des enregistrements (TXT « brevo-code », DKIM, DMARC) à ajouter dans la **Zone DNS OVH** → revenir dans Brevo → *Vérifier*.
-   Puis *Expéditeurs → Ajouter* : par exemple `contact@restaurant-lexpress.fr` (nom : Restaurant L'Express).
-   Les réponses des clients arriveront sur la boîte Gmail du restaurant.
-3. SMS : Brevo → *Campagnes → SMS* → acheter un petit pack de crédits.
-4. Brevo → *SMTP & API → Clés API → Générer une nouvelle clé* : la copier (elle reste **secrète**).
-5. Dans Supabase : **Edge Functions → Secrets** (ou *Project Settings → Edge Functions*) → ajouter :
-
-   | Nom | Valeur |
-   |---|---|
-   | `BREVO_API_KEY` | la clé Brevo |
-   | `NOTIF_EMAIL` | `restaurant.lexpress97110@gmail.com` |
-   | `NOTIF_SENDER_EMAIL` | `contact@restaurant-lexpress.fr` (l'expéditeur validé dans Brevo) |
-   | `NOTIF_SMS` | `590690489443` |
-   | `WEBHOOK_SECRET` | un mot de passe inventé (ex. 30 lettres et chiffres au hasard) |
-   | `SITE_URL` | `https://restaurant-lexpress.fr` |
-   | `ANTHROPIC_API_KEY` | la clé Claude (voir l'étape 4 bis) |
-
-6. **Installer les 4 fonctions** — au choix :
-   - **Automatique avec GitHub** : Supabase → photo de profil → *Account → Access Tokens → Generate new token* ;
-     GitHub → dépôt → *Settings → Secrets and variables → Actions → New repository secret* :
-     `SUPABASE_ACCESS_TOKEN` (le jeton) et `SUPABASE_PROJECT_ID` (*Project Settings → General → Project ID*).
-     Puis onglet **Actions** → « Fonctions Supabase » → **Run workflow**. Les fois suivantes, c'est automatique.
-   - **Ou à la main** avec l'outil Supabase (https://supabase.com/docs/guides/cli), dans le dossier :
-     ```bash
-     supabase login
-     supabase link --project-ref VOTRE-PROJECT-ID
-     supabase functions deploy notifier --no-verify-jwt
-     supabase functions deploy offre    --no-verify-jwt
-     supabase functions deploy comptes  --no-verify-jwt
-     supabase functions deploy transcrire --no-verify-jwt
-     ```
-   (*--no-verify-jwt* est voulu : chaque fonction vérifie elle-même qui l'appelle.)
-7. **Database → Webhooks** (ou *Integrations → Database Webhooks*) → *Create a new hook*, **4 fois** — tables `reservations`, `commandes`, `avis`, `clients` :
-   événement **Insert** ; type **Supabase Edge Functions** → `notifier`, méthode POST ;
-   *HTTP Headers* : ajouter `x-webhook-secret` = la même valeur que `WEBHOOK_SECRET`.
-8. **Tester** : faire une réservation sur le site → e-mail et SMS en quelques secondes. En cas de souci :
-   Supabase → *Edge Functions → notifier → Logs*.
-
-Règles pour les offres (déjà prévues dans l'outil) : seuls les clients qui ont coché l'accord reçoivent les offres ; chaque e-mail a un lien « Se désinscrire » ;
-Brevo ajoute normalement la mention STOP aux SMS publicitaires (à vérifier sur un premier SMS de test envoyé à votre propre numéro). Évitez les SMS publicitaires le dimanche, les jours fériés, avant 8 h et après 20 h.
-
----
-
-## Étape 4 bis — Lecture des écrits à la main (Claude, 10 minutes)
-
-L'onglet **Factures et courriers → Écrit à la main → texte** envoie la photo à **Claude** (l'intelligence artificielle d'Anthropic), qui renvoie le texte.
-La photo n'est pas conservée par l'outil.
-
-1. Créer un compte sur **console.anthropic.com** (c'est un compte différent de claude.ai) et ajouter un petit crédit
-   (*Billing* : 5 € suffisent pour des centaines de pages ; une page coûte environ 2 à 5 centimes).
-2. *API Keys → Create Key* (nom : « Restaurant L'Express »). Copier la clé (elle commence par `sk-ant-`) : elle reste **secrète**,
-   elle ne va ni dans `config.js` ni sur GitHub.
-3. Supabase → **Edge Functions → Secrets** → ajouter `ANTHROPIC_API_KEY` = la clé.
-4. La fonction `transcrire` est installée avec les autres (étape 4, point 6).
-5. Tester : photographier une page manuscrite → « Lire le texte ». En cas de souci : Supabase → *Edge Functions → transcrire → Logs*.
-
-Conseil : fixer une limite de dépense mensuelle dans la console Anthropic (*Limits*), par exemple 10 €.
+**Être prévenu des réservations et commandes** : il n'y a pas d'e-mail ni de SMS automatique. Gardez l'outil ouvert
+(ordinateur ou tablette du restaurant) : toutes les minutes, il regarde s'il y a du nouveau et affiche le nombre
+sur l'onglet **Site internet** et dans le titre de l'onglet du navigateur, par exemple « (2) Restaurant L'Express — Gestion ».
 
 ---
 
 ## Étape 5 — Premier lancement
 
-1. Ouvrir `https://restaurant-lexpress.fr/gestion.html` sur l'ordinateur de papa, se connecter avec **son** compte.
+1. Ouvrir `https://restaurant-lexpress97110.fr/gestion.html` sur l'ordinateur de papa, se connecter avec **son** compte.
    S'il avait déjà saisi des menus/factures sur cet ordinateur en mode démonstration, ils sont **envoyés automatiquement** en ligne.
 2. Ouvrir la même adresse chez vous et vous connecter avec **votre** compte : vous voyez les mêmes données ; l'onglet
    **Compte et sauvegarde** affiche en plus la liste des comptes.
@@ -198,8 +152,7 @@ S'il est en pause : supabase.com → le projet → *Restore*.
     « Enregistrer la facture » lui donne le **numéro suivant** (2026-001, 2026-002…). « Aperçu et impression » → imprimer ou PDF. Dans la liste : cocher « payée », Ouvrir, Imprimer, Copier (refaire la même facture pour un autre jour), Excel de l'année pour le comptable.
     **À faire une fois** : en bas de la page, remplir SIRET, forme de l'entreprise, n° de TVA, IBAN (mentions obligatoires). Faire valider le modèle et les taux de TVA par le comptable.
   - **Courriers** : avec l'en-tête du restaurant, avec l'adresse en texte simple, ou sans en-tête ; destinataire, objet, texte, signature. Enregistrer, imprimer (PDF) ou « Fichier Word » pour le retoucher.
-  - **Écrit à la main → texte** : photo de la page (ou plusieurs) → « Lire le texte » → relire → « En faire un courrier », « Fichier Word » ou « Copier le texte ».
-- **Site internet** : réservations (Confirmer / Annuler), commandes à emporter (Prête / Retirée), avis (Publier / Supprimer), **actualités** (titre, texte, photo facultative → page d'accueil du site), **clients** (accepter les demandes, ajouter au comptoir, Excel, envoyer une offre à tous ou aux anniversaires du mois).
+- **Site internet** : réservations (Confirmer / Annuler), commandes à emporter (Prête / Retirée), avis (Publier / Supprimer), **actualités** (titre, texte, photo facultative → page d'accueil du site), **clients** (accepter les demandes, ajouter au comptoir, Excel, Désinscrire). **Offres** : écrire l'objet et le message, puis « Préparer l'e-mail dans Gmail » (s'ouvre dans la boîte Gmail du restaurant, clients en copie cachée : vérifier puis Envoyer) ; pour les SMS, « Copier les numéros de portable » et « Copier le message », puis envoi groupé depuis le téléphone du restaurant. Si un client répond STOP : « Désinscrire ».
 - **Compte et sauvegarde** : changer son mot de passe ; télécharger une copie de sécurité (conseillé une fois par mois) ; pour le super admin : comptes et restauration.
 
 ## Essayer sans rien installer
