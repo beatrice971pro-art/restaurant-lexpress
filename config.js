@@ -18,6 +18,7 @@ window.LEXPRESS = {
   adresse: "21 résidence Vitaline Boisneuf",
   ville: "97110 Pointe-à-Pitre",
   telephone: "0590 91 25 08",
+  whatsapp: "0690 48 94 43",   // numéro WhatsApp pour commander / réserver (vide = boutons masqués)
   email: "contact@restaurant-lexpress97110.fr",
   facebook: "Restaurant L'Express",
   facebookUrl: "",          // ex : "https://www.facebook.com/..." (laisser vide si inconnu)
@@ -25,9 +26,9 @@ window.LEXPRESS = {
   /* Carte Google Maps sur la page « Nous trouver » (true = affichée) */
   carteGoogle: true,
 
-  /* Jours et horaires — à compléter (ex : "11h30 – 14h30") */
+  /* Jours et horaires d'ouverture */
   jours: "Du lundi au samedi",
-  horaires: "",
+  horaires: "8h – 16h",
 
   /* Heures proposées pour réserver et pour retirer une commande — à ajuster */
   creneaux: ["11:30", "11:45", "12:00", "12:15", "12:30", "12:45", "13:00", "13:15", "13:30", "13:45", "14:00"],

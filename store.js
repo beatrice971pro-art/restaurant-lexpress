@@ -60,6 +60,17 @@
       if (!online) { sv('menu', data); return; }
       chk(await sb.from('menu_publie').upsert({ id: 1, data, updated_at: new Date().toISOString() }));
     },
+    /* Carte des boissons publiée (même table, id = 2) */
+    async getCarte() {
+      if (!online) return ld('carte', null);
+      const d = chk(await sb.from('menu_publie').select('data').eq('id', 2).maybeSingle());
+      return d ? d.data : null;
+    },
+    async publishCarte(data) {
+      data = data ? { ...data, publie_le: new Date().toISOString() } : { categories: [] };
+      if (!online) { sv('carte', data); return; }
+      chk(await sb.from('menu_publie').upsert({ id: 2, data, updated_at: new Date().toISOString() }));
+    },
     reservations: { list: o => list('reservations', o), add: r => add('reservations', r), update: (i, p) => upd('reservations', i, p), remove: i => del('reservations', i) },
     commandes:    { list: o => list('commandes', o),    add: r => add('commandes', r),    update: (i, p) => upd('commandes', i, p),    remove: i => del('commandes', i) },
     avis:         { list: o => list('avis', o),         add: r => add('avis', r),         update: (i, p) => upd('avis', i, p),         remove: i => del('avis', i) },
