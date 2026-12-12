@@ -474,8 +474,8 @@ $('#mapbox').innerHTML=C.carteGoogle
 $('#ft').innerHTML=`<div class="script">Restaurant L'Express</div><span>${esc(C.slogan)}</span>
   <span>${ic('pin')}<span>${esc(C.adresse)}<br>${esc(C.ville)}</span></span><span>${ic('clock')}${esc(C.jours)}${C.horaires?' · '+esc(C.horaires):''}</span><span>${ic('phone')}<a href="${telHref}">${esc(C.telephone)}</a></span>${waNum?`<span>${ic('wa')}<a href="${waLink('Bonjour, ')}" target="_blank" rel="noopener">WhatsApp ${esc(C.whatsapp)}</a></span>`:''}
   <span>${ic('mail')}<a href="mailto:${esc(C.email)}">${esc(C.email)}</a></span><span>${ic('fb')}${fbLink?`<a href="${esc(fbLink)}" target="_blank" rel="noopener">${esc(C.facebook)}</a>`:esc(C.facebook)}</span>`;
-const slots=C.creneaux.map(h=>`<option>${esc(h)}</option>`).join('');
-$('#c-heure').innerHTML=slots;$('#r-heure').innerHTML=slots;
+const opts=L=>(L||[]).map(h=>`<option>${esc(h)}</option>`).join('');
+$('#c-heure').innerHTML=opts(C.creneaux);$('#r-heure').innerHTML=opts(C.creneauxReservation||C.creneaux);
 $('#r-nb').innerHTML=Array.from({length:12},(_,i)=>`<option value="${i+1}">${i+1}</option>`).join('')+'<option value="15">Plus de 12</option>';
 $('#r-date').min=today;$('#r-date').value=new Date().getDay()===0?iso(new Date(Date.now()+864e5)):today;
 
