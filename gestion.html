@@ -513,11 +513,11 @@ details.card summary{cursor:pointer;font-size:18px;min-height:40px;display:flex;
   <div class="card" id="moncompte"><h2>Mon compte</h2><p id="mc-info"></p>
     <div class="row" id="mc-pw"><div><label for="pw1">Nouveau mot de passe</label><input id="pw1" type="password" autocomplete="new-password" minlength="8"></div><div><label for="pw2">Le retaper</label><input id="pw2" type="password" autocomplete="new-password"></div><div style="align-self:end"><button class="btn main" id="pw-go">Changer mon mot de passe</button></div></div></div>
   <div class="card" id="adm" hidden><h2>Comptes (super administrateur)</h2>
-    <p>Les personnes qui peuvent entrer dans l'outil. « Gérant » : utilisation normale. « Super admin » : en plus, gère les comptes et peut remettre une sauvegarde.</p>
+    <p>Les personnes qui peuvent entrer dans l'outil. « Gérant » : utilisation normale. « Super admin » : en plus, gère les comptes et peut remettre une sauvegarde. Si la personne a déjà un identifiant (pour un autre site du même projet), laissez le mot de passe vide : elle garde le sien.</p>
     <div id="adm-list"></div>
     <h3 style="margin:18px 0 8px">Ajouter un compte</h3>
     <div class="row"><div><label for="ad-nom">Nom affiché</label><input id="ad-nom" placeholder="ex : Papa"></div><div><label for="ad-mail">E-mail</label><input id="ad-mail" type="email" autocomplete="off"></div>
-      <div><label for="ad-pw">Mot de passe provisoire</label><input id="ad-pw" type="text" autocomplete="off" placeholder="8 caractères minimum"></div>
+      <div><label for="ad-pw">Mot de passe provisoire</label><input id="ad-pw" type="text" autocomplete="off" placeholder="8 caractères (nouvelle personne)"></div>
       <div><label for="ad-role">Rôle</label><select id="ad-role"><option value="gerant">Gérant</option><option value="admin">Super admin</option></select></div></div>
     <button class="btn main" id="ad-go" style="margin-top:12px">Créer le compte</button></div>
   <div class="card"><h2>Faire une copie de sécurité</h2><p>Crée un fichier avec tous les menus, courses, factures et courriers.</p><button class="btn main" id="bk-save">Télécharger la sauvegarde</button></div>
@@ -1261,16 +1261,16 @@ $('#pw-go').onclick=async()=>{const a=$('#pw1').value,b=$('#pw2').value;
 async function loadComptes(){
   try{const L=(await Store.comptes('list')).comptes||[];
     $('#adm-list').innerHTML=`<table class="tbl"><thead><tr><th>Nom</th><th>E-mail</th><th>Rôle</th><th>Dernière connexion</th><th></th></tr></thead><tbody>${L.map(c=>`<tr><td><b>${esc(c.nom)}</b></td><td>${esc(c.email)}</td><td>${esc(ROLE[c.role]||'sans accès')}</td><td>${c.last_sign_in_at?esc(when(c.last_sign_in_at)):'jamais'}</td>
-      <td style="white-space:nowrap"><button class="btn small" data-cp="${esc(c.id)}" data-em="${esc(c.email)}">Nouveau mot de passe</button> ${c.id===ME.id?'':`<button class="btn small danger" data-cd="${esc(c.id)}" data-em="${esc(c.email)}">Supprimer</button>`}</td></tr>`).join('')}</tbody></table>`}
-  catch(e){$('#adm-list').innerHTML=`<div class="note">Liste des comptes indisponible : ${esc(e.message)}. (La fonction « comptes » est-elle installée ? Voir LISEZMOI.)</div>`}}
+      <td style="white-space:nowrap"><button class="btn small" data-cp="${esc(c.id)}" data-em="${esc(c.email)}">Nouveau mot de passe</button> ${c.id===ME.id?'':`<button class="btn small danger" data-cd="${esc(c.id)}" data-em="${esc(c.email)}">Retirer l'accès</button>`}</td></tr>`).join('')}</tbody></table>`}
+  catch(e){$('#adm-list').innerHTML=`<div class="note">Liste des comptes indisponible : ${esc(e.message)}. (La fonction « lexpress-comptes » est-elle installée ? Voir LISEZMOI.)</div>`}}
 $('#adm-list').onclick=async e=>{const p=e.target.closest('[data-cp]'),d=e.target.closest('[data-cd]');
   try{if(p){const pw=prompt('Nouveau mot de passe pour '+p.dataset.em+' (8 caractères minimum) :');if(!pw)return;if(pw.length<8){toast('8 caractères minimum',1);return}
       await Store.comptes('password',{user_id:p.dataset.cp,password:pw});toast('✓ Mot de passe changé pour '+p.dataset.em)}
-    if(d){if(!await ask('Supprimer le compte '+d.dataset.em+' ? Cette personne ne pourra plus entrer.'))return;await Store.comptes('delete',{user_id:d.dataset.cd});toast('Compte supprimé');loadComptes()}}
+    if(d){if(!await ask('Retirer l’accès de '+d.dataset.em+' ? Cette personne ne pourra plus entrer dans l’outil du restaurant.'))return;await Store.comptes('delete',{user_id:d.dataset.cd});toast('Accès retiré');loadComptes()}}
   catch(x){toast('Échec : '+x.message,1)}};
 $('#ad-go').onclick=async()=>{const c={nom:$('#ad-nom').value.trim(),email:$('#ad-mail').value.trim(),password:$('#ad-pw').value,role:$('#ad-role').value};
-  if(!c.nom||!c.email){toast("Indiquez le nom et l'e-mail",1);return}if(c.password.length<8){toast('Mot de passe : 8 caractères minimum',1);return}
-  try{await Store.comptes('create',c);['ad-nom','ad-mail','ad-pw'].forEach(i=>$('#'+i).value='');toast('✓ Compte créé : '+c.email);loadComptes()}catch(e){toast('Échec : '+e.message,1)}};
+  if(!c.nom||!c.email){toast("Indiquez le nom et l'e-mail",1);return}if(c.password&&c.password.length<8){toast('Mot de passe : 8 caractères minimum',1);return}
+  try{const r=await Store.comptes('create',c);['ad-nom','ad-mail','ad-pw'].forEach(i=>$('#'+i).value='');toast(r&&r.existant?'✓ Accès donné à '+c.email+' (identifiant déjà existant : son mot de passe ne change pas)':'✓ Compte créé : '+c.email);loadComptes()}catch(e){toast('Échec : '+e.message,1)}};
 boot();
 }
 </script>
