@@ -906,7 +906,7 @@ function pageAppro(vierge){
   <div class="ad">${esc(C.adresse)} – ${esc(C.ville)}<br>☎ ${esc(C.telephone)}${C.email?' – ✉ '+esc(C.email):''}${C.facebook?' – Facebook : '+esc(C.facebook):''}</div>
   <h2>${titre}</h2>
   <table><thead><tr>${JOURS.slice(0,6).map(j=>`<th>${j.toUpperCase()}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>
-  <div class="ft"><b>L'express, depuis 1988, c'est la qualité au meilleur prix</b><br><i>Vous qui venez comme client, nous vous recevons comme ami !!!</i><br><span class="r">MERCI DE VOTRE PRÉSENCE ET À TRÈS BIENTÔT</span></div></div>`;
+  <div class="ft"><b>L'express, depuis 1984, c'est la qualité au meilleur prix</b><br><i>Vous qui venez comme client, nous vous recevons comme ami !!!</i><br><span class="r">MERCI DE VOTRE PRÉSENCE ET À TRÈS BIENTÔT</span></div></div>`;
 }
 function achShow(v){achView=v;$$('#a-tabs .subtab').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));$('#a-saisie').hidden=v!=='saisie';$('#a-liste').hidden=v!=='liste';renderBar()}
 $('#a-tabs').onclick=e=>{const b=e.target.closest('[data-v]');if(b)achShow(b.dataset.v)};
