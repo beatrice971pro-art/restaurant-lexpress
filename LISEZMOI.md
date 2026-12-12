@@ -34,22 +34,8 @@ Sans connexion internet, la saisie continue et s'envoie dès que la connexion re
 
 ## Étape 1 — Supabase : le projet « sites-clients » et l'espace du restaurant (25 minutes)
 
-### Le principe : un projet, un espace séparé par site
-
-Le projet Supabase **sites-clients** peut héberger plusieurs sites (Restaurant L'Express, Women Business, d'autres plus tard).
-Chaque site a son **espace** à lui (un « schéma » dans la base) :
-
-| Site | Espace | Fonction serveur |
-|---|---|---|
-| Restaurant L'Express | `lexpress` | `lexpress-comptes` |
-| Women Business (quand il sera relié) | `wb` | noms commençant par `wb-` |
-
-- Les tables d'un site ne voient pas celles d'un autre : le restaurant a ses `clients`, Women Business aura les siens.
-- Les **identifiants de connexion** (e-mail + mot de passe) sont communs au projet, mais **l'accès** est donné site par site.
-  Une personne qui a un compte Women Business n'entre **pas** dans l'outil du restaurant, et inversement, sauf si on lui donne l'accès aux deux.
-- Le compte gratuit Supabase permet 2 projets actifs (vous en avez déjà un pour l'église) : un projet partagé permet de rester gratuit.
-  Les limites gratuites (500 Mo de base, etc.) sont partagées : largement assez pour deux petits sites.
-- Règle d'or : ne **jamais** créer une table de site dans l'espace `public` ; chaque site garde son préfixe (`lexpress`, `wb`…).
+Toutes les données du restaurant sont rangées dans un espace à part de la base, nommé **`lexpress`**.
+Le mode opératoire détaillé, étape par étape, est aussi fourni à part : **Mode opératoire – configuration**.
 
 ### Créer le projet (une seule fois)
 
@@ -58,10 +44,9 @@ Chaque site a son **espace** à lui (un « schéma » dans la base) :
    **Project Settings → General → Delete project** (définitif). Ne pas toucher au projet de l'église.
 3. **New project** : nom **`sites-clients`**, un mot de passe de base de données (à garder), région **West EU (Paris)** → *Create*.
 4. **Authentication → URL Configuration** : *Site URL* = `https://restaurant-lexpress97110.fr`.
-   Dans *Redirect URLs*, ajouter aussi l'adresse de chaque site du projet (ex. celle de Women Business).
-5. **Authentication → Sign In / Providers** : **Allow new users to sign up** → **désactivé** tant que Women Business n'est pas relié.
-   Quand Women Business sera relié (ses membres créent leur compte sur leur site), on l'**activera** : sans risque pour
-   le restaurant, car un compte créé ainsi n'a aucun accès à l'outil du restaurant.
+   Dans *Redirect URLs*, ajouter `https://restaurant-lexpress97110.fr/**`.
+5. **Authentication → Sign In / Providers** : **Allow new users to sign up** → **désactivé**
+   (les comptes de l'outil sont créés par vous, personne ne s'inscrit seul).
 
 ### Créer l'espace du restaurant
 
@@ -93,14 +78,6 @@ Chaque site a son **espace** à lui (un « schéma » dans la base) :
     **Ne mettez jamais** la clé *service_role* dans `config.js` ou sur GitHub.
 
 Dans `config.js`, compléter aussi les **horaires**, les **heures de réservation** et le lien **Facebook**.
-
-### Relier Women Business au même projet
-
-C'est prêt dans le dépôt **womenbusiness971** : fichier `supabase-wb.sql` (crée l'espace `wb`) et son propre **LISEZMOI.md**
-(mode opératoire complet : espace `wb`, *Exposed schemas*, ouverture des inscriptions, e-mails, clés, espace bureau).
-Points communs avec le restaurant : **même** Project URL et **même** clé anon ; *Site URL* inchangé (celui du restaurant) ;
-on ajoute seulement l'adresse de Women Business dans les *Redirect URLs*. Règle pour l'avenir : chaque site a son espace
-(`lexpress`, `wb`…) et ses fonctions serveur commencent par son préfixe (`lexpress-…`, `wb-…`).
 
 ---
 
@@ -159,9 +136,8 @@ Pour l'installer, au choix :
   ```
   (*--no-verify-jwt* est voulu : la fonction vérifie elle-même que c'est le super admin du restaurant qui l'appelle.)
 
-Dans le projet partagé, cette fonction ne voit **que** les personnes qui ont accès au restaurant. « Retirer l'accès » enlève l'accès
-à l'outil du restaurant mais garde l'identifiant (il peut servir pour un autre site). Pour ajouter quelqu'un qui a déjà un identifiant
-(ex. un compte Women Business), indiquer son e-mail et laisser le mot de passe vide : il garde le sien.
+Cette fonction ne voit **que** les personnes qui ont accès au restaurant. « Retirer l'accès » enlève l'accès à l'outil.
+Pour ajouter quelqu'un qui a déjà un identifiant dans le projet, indiquer son e-mail et laisser le mot de passe vide : il garde le sien.
 
 **Être prévenu des réservations et commandes** : il n'y a pas d'e-mail ni de SMS automatique. Gardez l'outil ouvert
 (ordinateur ou tablette du restaurant) : toutes les minutes, il regarde s'il y a du nouveau et affiche le nombre
