@@ -25,5 +25,5 @@ jobs:
             exit 0
           fi
           for f in lexpress-comptes; do
-            supabase functions deploy "$f" --no-verify-jwt --project-ref "${{ secrets.SUPABASE_PROJECT_ID }}"
+            supabase functions deploy "$f" --no-verify-jwt --project-ref "${{ secrets.SUPABASE_PROJECT_ID }}" --yes
           done
