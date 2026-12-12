@@ -1,0 +1,22 @@
+{
+  "menu": {
+    "date": "2026-12-12",
+    "menus": [
+      { "entree": "Accras « Morue »", "plat": "Colombo de cabri", "accomp": "Riz blanc (basmati)", "fruit": "Ananas",
+        "prix_menu": "18,00 €", "prix_sp": "15,00 €", "prix_ep": "13,00 €" },
+      { "entree": "Boudin créole (noir ou blanc)", "plat": "Vivaneau (entier) grillé (local)", "accomp": "Gratin d'igname (local)", "fruit": "Glace au choix (Paradis)",
+        "prix_menu": "19,00 €", "prix_sp": "16,00 €", "prix_ep": "14,00 €" },
+      { "entree": "Jambon de Noël", "plat": "Entrecôte large grillée (sauce poivrée)", "accomp": "Frites / haricots verts / salade", "fruit": "Melon",
+        "prix_menu": "20,00 €", "prix_sp": "17,00 €", "prix_ep": "15,00 €" }
+    ],
+    "conseil": "En extra sur commande : cuisse de poulet rôtie au four avec frites / salade",
+    "enfant": { "compo": "Steack haché / Frites / Haricots verts", "sp": "8,00 €", "ae": "7,00 €" }
+  },
+  "actualite": {
+    "titre": "42 ans que ça mijote ! Samedi 19 décembre",
+    "texte": "Joyeux anniversaire L'Express ! Samedi 19 décembre 2026, de 11h00 à 18h00 :\n• animation musicale avec l'orchestre Mélodie Caraïbe ;\n• -10 % sur tout le restaurant (uniquement le samedi 19 décembre) ;\n• et toujours notre plat phare, le bébélé marie-galantais, préparé dans les règles de l'art.\nMenus 100 % locaux, ambiance festive et amicale. Rien que pour vous !",
+    "image": "assets/affiche-2026-12-19.jpg",
+    "debut": null,
+    "fin": "2026-12-20T00:00:00-04:00"
+  }
+}

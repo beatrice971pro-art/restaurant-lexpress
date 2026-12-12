@@ -1419,7 +1419,40 @@ async function boot(){
   $('#adm').hidden=!(Store.online&&ME.role==='admin');$('#restore').hidden=Store.online&&ME.role!=='admin';
   if(!$('#adm').hidden)loadComptes();
   loadSite();
+  runImport();
 }
+/* ---- import préparé : gestion.html#import=AAAA-MM-JJ lit import/AAAA-MM-JJ.json (fichier du site) ---- */
+let importing=false;
+async function runImport(){
+  const m=/^#import=(\d{4}-\d{2}-\d{2})$/.exec(location.hash);if(!m||!ME||importing)return;
+  importing=true;history.replaceState(null,'',location.pathname+location.search);
+  try{
+    const r=await fetch('import/'+m[1]+'.json',{cache:'no-store'});if(!r.ok)throw new Error('fichier introuvable');
+    const d=await r.json(),M=d.menu,A=d.actualite;
+    if(M&&/^\d{4}-\d{2}-\d{2}$/.test(M.date)&&Array.isArray(M.menus)){
+      const dt=pd(M.date),i=(dt.getDay()+6)%7,txt=v=>String(v??'').slice(0,200);
+      if(await ask(`Remplir le menu du ${JOURS[i].toLowerCase()} ${longDate(dt)} avec les menus reçus ? (Ce qui est déjà écrit ce jour-là sera remplacé.)`)){
+        wk=monday(dt);di=i;const D=week().days[i];
+        D.m=[0,1,2].map(k=>{const x=M.menus[k]||{},e=emptyMenu(k);return{entree:txt(x.entree),plat:txt(x.plat),accomp:txt(x.accomp),fruit:txt(x.fruit),prix_menu:txt(x.prix_menu||e.prix_menu),prix_sp:txt(x.prix_sp||e.prix_sp),prix_ep:txt(x.prix_ep||e.prix_ep)}});
+        D.conseil=txt(M.conseil);D.ferme=false;D.raison='';
+        if(M.enfant)S.enfant={compo:txt(M.enfant.compo),sp:txt(M.enfant.sp),ae:txt(M.enfant.ae)};
+        save('#sv-menus');show('menus');fillDatalists();renderWeek();
+        await publish();
+      }
+    }
+    if(A&&A.titre){
+      const deja=(await Store.actualites.list().catch(()=>[])).some(n=>n.titre===A.titre);
+      if(deja)toast('L’actualité « '+A.titre+' » est déjà sur le site');
+      else if(await ask(`Mettre sur le site l'actualité « ${A.titre} » ?`)){
+        let image=null;if(A.image&&/^assets\/[\w.-]+\.(jpe?g|png|webp)$/i.test(A.image)){try{image=await photoData(await (await fetch(A.image)).blob())}catch(e){}}
+        await Store.actualites.add({titre:String(A.titre).slice(0,100),texte:String(A.texte||'').slice(0,1500),image,publie:true,debut:A.debut||null,fin:A.fin||null});
+        toast('✓ Actualité publiée sur le site');loadSite();
+      }
+    }
+  }catch(e){toast('Import impossible : '+e.message,1)}
+  finally{importing=false}
+}
+window.addEventListener('hashchange',runImport);
 $('#pw-go').onclick=async()=>{const a=$('#pw1').value,b=$('#pw2').value;
   if(a.length<8){toast('8 caractères minimum',1);return}if(a!==b){toast('Les deux mots de passe sont différents',1);return}
   try{await Store.changePassword(a);$('#pw1').value=$('#pw2').value='';toast('✓ Mot de passe changé')}catch(e){toast('Échec : '+e.message,1)}};

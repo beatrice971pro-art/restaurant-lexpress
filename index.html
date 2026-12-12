@@ -89,6 +89,7 @@ svg.i{width:1.15em;height:1.15em;fill:currentColor;flex:none;vertical-align:-.2e
 .ngrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:18px}
 .news{background:var(--cream);border-radius:var(--r);overflow:hidden;box-shadow:0 1px 0 var(--line),0 18px 30px -24px rgba(12,61,112,.35);display:flex;flex-direction:column}
 .news img{width:100%;aspect-ratio:16/10;object-fit:cover;display:block}
+.news img.portrait{aspect-ratio:auto;object-fit:contain;background:#fff}
 .news .nb{padding:18px 20px 20px}
 .news time{font-size:13px;font-weight:800;color:var(--orange);text-transform:uppercase;letter-spacing:1px}
 .news h3{font-size:21px;color:var(--blue2);margin:4px 0 6px}
@@ -529,7 +530,7 @@ async function loadNews(){
   L=L.filter(n=>n.publie&&(!n.debut||new Date(n.debut)<=now)&&(!n.fin||new Date(n.fin)>now)).sort((a,b)=>String(quand(b)).localeCompare(String(quand(a))));
   if(!L.length){$('#news').innerHTML='<div class="empty" style="grid-column:1/-1;margin:0;background:var(--cream)">Pas de nouvelle pour le moment — revenez bientôt !</div>';return}
   $('#news').innerHTML=L.slice(0,6).map(n=>{const img=/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(n.image||'')?n.image:'';
-    return`<article class="news ${img?'':'noimg'}">${img?`<img src="${img}" alt="">`:''}<div class="nb"><time>${esc(new Date(n.debut||n.created_at).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'}))}</time><h3>${esc(n.titre)}</h3><p>${esc(n.texte)}</p></div></article>`}).join('');
+    return`<article class="news ${img?'':'noimg'}">${img?`<img src="${img}" alt="${esc(n.titre)}" onload="if(this.naturalHeight>this.naturalWidth)this.classList.add('portrait')">`:''}<div class="nb"><time>${esc(new Date(n.debut||n.created_at).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'}))}</time><h3>${esc(n.titre)}</h3><p>${esc(n.texte)}</p></div></article>`}).join('');
 }
 
 /* ---- commande ---- */
