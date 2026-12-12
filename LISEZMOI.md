@@ -59,9 +59,9 @@ Chaque site a son **espace** à lui (un « schéma » dans la base) :
 3. **New project** : nom **`sites-clients`**, un mot de passe de base de données (à garder), région **West EU (Paris)** → *Create*.
 4. **Authentication → URL Configuration** : *Site URL* = `https://restaurant-lexpress97110.fr`.
    Dans *Redirect URLs*, ajouter aussi l'adresse de chaque site du projet (ex. celle de Women Business).
-5. **Authentication → Sign In / Providers** : **Allow new users to sign up** → **désactivé** tant qu'aucun site n'a d'inscription publique.
-   (Si un jour Women Business propose aux adhérentes de créer leur compte, on l'activera : ce n'est pas un problème pour
-   le restaurant, car un compte créé ainsi n'a aucun accès à l'outil du restaurant.)
+5. **Authentication → Sign In / Providers** : **Allow new users to sign up** → **désactivé** tant que Women Business n'est pas relié.
+   Quand Women Business sera relié (ses membres créent leur compte sur leur site), on l'**activera** : sans risque pour
+   le restaurant, car un compte créé ainsi n'a aucun accès à l'outil du restaurant.
 
 ### Créer l'espace du restaurant
 
@@ -94,19 +94,13 @@ Chaque site a son **espace** à lui (un « schéma » dans la base) :
 
 Dans `config.js`, compléter aussi les **horaires**, les **heures de réservation** et le lien **Facebook**.
 
-### Plus tard : relier Women Business (ou un autre site) au même projet
+### Relier Women Business au même projet
 
-Women Business fonctionne aujourd'hui **sans base de données** (formulaires par e-mail / Formspree, comptes gardés dans le navigateur).
-Pour le relier à `sites-clients`, le jour venu :
-1. Écrire son propre fichier SQL qui commence par `create schema if not exists wb;` et crée **toutes** ses tables dans `wb`
-   (`wb.adherentes`, `wb.profils`…), avec ses propres règles d'accès (sa propre table `wb.profils` et ses fonctions `wb.est_membre()`…),
-   et les mêmes lignes de droits que la fin de `supabase.sql` en remplaçant `lexpress` par `wb`.
-2. **Data API → Exposed schemas** : ajouter `wb`.
-3. Dans le code du site : `createClient(URL, CLÉ, { db: { schema: "wb" } })`, avec la **même** Project URL et la **même** clé anon.
-4. Fonctions serveur éventuelles : les nommer `wb-…` (les noms sont communs à tout le projet).
-5. Ajouter l'adresse du site dans *Authentication → URL Configuration → Redirect URLs*.
-
-Ces étapes demandent de modifier le code de Women Business : à faire ensemble quand vous le souhaitez.
+C'est prêt dans le dépôt **womenbusiness971** : fichier `supabase-wb.sql` (crée l'espace `wb`) et son propre **LISEZMOI.md**
+(mode opératoire complet : espace `wb`, *Exposed schemas*, ouverture des inscriptions, e-mails, clés, espace bureau).
+Points communs avec le restaurant : **même** Project URL et **même** clé anon ; *Site URL* inchangé (celui du restaurant) ;
+on ajoute seulement l'adresse de Women Business dans les *Redirect URLs*. Règle pour l'avenir : chaque site a son espace
+(`lexpress`, `wb`…) et ses fonctions serveur commencent par son préfixe (`lexpress-…`, `wb-…`).
 
 ---
 
