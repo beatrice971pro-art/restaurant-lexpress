@@ -18,7 +18,7 @@ window.LEXPRESS = {
   adresse: "21 résidence Vitaline Boisneuf",
   ville: "97110 Pointe-à-Pitre",
   telephone: "0590 91 25 08",
-  email: "restaurant.lexpress97110@gmail.com",
+  email: "contact@restaurant-lexpress97110.fr",
   facebook: "Restaurant L'Express",
   facebookUrl: "",          // ex : "https://www.facebook.com/..." (laisser vide si inconnu)
 
