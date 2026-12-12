@@ -7,8 +7,8 @@ window.LEXPRESS = {
   /* 1) Base de données Supabase (gratuite) — voir LISEZMOI.md, étape 1.
         Tant que ces deux lignes sont vides, tout fonctionne en « mode démo »
         (les données restent dans le navigateur de cet ordinateur). */
-  supabaseUrl: "",          // ex : "https://abcdefgh.supabase.co"
-  supabaseKey: "",          // la clé « anon public » (elle peut être publique)
+  supabaseUrl: "https://oyrheihunysjkfgtisle.supabase.co",          // ex : "https://abcdefgh.supabase.co"
+  supabaseKey: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im95cmhlaWh1bnlzamtmZ3Rpc2xlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcwMjgyMDYsImV4cCI6MjExMjYwNDIwNn0.Ep2RmxtHUTrb2zoauZB_YF_QFx5ARuJZycIbFJLWm3Q",          // la clé « anon public » (elle peut être publique)
   schema: "lexpress",       // l'espace du restaurant dans le projet Supabase « sites-clients » (ne pas changer)
 
   /* 2) Informations du restaurant (affichées sur le site et les documents) */
