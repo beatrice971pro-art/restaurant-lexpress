@@ -4,7 +4,8 @@
 (function () {
   const C = window.LEXPRESS || {};
   const online = !!(C.supabaseUrl && C.supabaseKey && window.supabase);
-  const sb = online ? window.supabase.createClient(C.supabaseUrl, C.supabaseKey) : null;
+  /* chaque site a son propre espace (schéma) dans le projet Supabase partagé */
+  const sb = online ? window.supabase.createClient(C.supabaseUrl, C.supabaseKey, { db: { schema: C.schema || 'lexpress' } }) : null;
 
   /* ---------- mode démo ---------- */
   const K = 'lexpress_site_';
@@ -100,7 +101,7 @@
     /* Gestion des comptes (super admin) : list | create | password | delete */
     async comptes(action, p = {}) {
       if (!online) throw new Error('indisponible en mode démonstration');
-      const { data, error } = await sb.functions.invoke('comptes', { body: { action, ...p } });
+      const { data, error } = await sb.functions.invoke('lexpress-comptes', { body: { action, ...p } });
       if (error) { let m = error.message; try { m = (await error.context.json()).error || m; } catch (e) {} throw new Error(m); }
       return data;
     },

@@ -1,4 +1,4 @@
-# Met à jour automatiquement la fonction Supabase « comptes » (création des comptes de l'outil)
+# Met à jour automatiquement la fonction Supabase « lexpress-comptes » (création des comptes de l'outil)
 # à chaque modification du dossier supabase/functions sur la branche main.
 # Secrets GitHub à créer (Settings > Secrets and variables > Actions) :
 #   SUPABASE_ACCESS_TOKEN : supabase.com > Account > Access Tokens
@@ -24,6 +24,6 @@ jobs:
             echo "Secrets SUPABASE_ACCESS_TOKEN / SUPABASE_PROJECT_ID pas encore créés : rien à faire (voir LISEZMOI, étape 4)."
             exit 0
           fi
-          for f in comptes; do
+          for f in lexpress-comptes; do
             supabase functions deploy "$f" --no-verify-jwt --project-ref "${{ secrets.SUPABASE_PROJECT_ID }}"
           done

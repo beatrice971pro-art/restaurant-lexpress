@@ -4,11 +4,12 @@
    ============================================================ */
 window.LEXPRESS = {
 
-  /* 1) Base de données Supabase (gratuite) — voir LISEZMOI.md, étape 2.
+  /* 1) Base de données Supabase (gratuite) — voir LISEZMOI.md, étape 1.
         Tant que ces deux lignes sont vides, tout fonctionne en « mode démo »
         (les données restent dans le navigateur de cet ordinateur). */
   supabaseUrl: "",          // ex : "https://abcdefgh.supabase.co"
   supabaseKey: "",          // la clé « anon public » (elle peut être publique)
+  schema: "lexpress",       // l'espace du restaurant dans le projet Supabase « sites-clients » (ne pas changer)
 
   /* 2) Informations du restaurant (affichées sur le site et les documents) */
   nom: "Restaurant L'Express",

@@ -7,10 +7,10 @@
 | `index.html` | **Le site internet** : Accueil, Menu de la semaine, Commander, Réserver, Avis, Club clients, Nous trouver |
 | `gestion.html` | **L'outil de gestion** : menus, courses du marché, factures reçues, factures clients et courriers, site internet, clients, comptes |
 | `config.js` | Le seul fichier à modifier : adresse, horaires, connexion à Supabase |
-| `supabase.sql` | La base de données : à coller dans Supabase (on peut le relancer après chaque mise à jour) |
-| `supabase/functions/` | La fonction serveur `comptes` (créer et gérer les comptes de l'outil) |
+| `supabase.sql` | L'espace `lexpress` du restaurant dans la base : à coller dans Supabase (on peut le relancer après chaque mise à jour) |
+| `supabase/functions/` | La fonction serveur `lexpress-comptes` (créer et gérer les comptes de l'outil) |
 | `CNAME` | Le nom de domaine du site pour GitHub (ne pas supprimer) |
-| `.github/workflows/` | Installation automatique de la fonction `comptes` depuis GitHub (facultatif) |
+| `.github/workflows/` | Installation automatique de la fonction `lexpress-comptes` depuis GitHub (facultatif) |
 | `assets/`, `lib/`, `store.js` | Ne pas toucher (images, modèle Word, programmes) |
 
 ## Qui accède à quoi
@@ -32,34 +32,81 @@ Sans connexion internet, la saisie continue et s'envoie dès que la connexion re
 
 ---
 
-## Étape 1 — Supabase (base de données, 20 minutes)
+## Étape 1 — Supabase : le projet « sites-clients » et l'espace du restaurant (25 minutes)
 
-1. **supabase.com** → *Start your project* → se connecter (avec GitHub, c'est le plus simple).
-2. *New project* : nom `restaurant-lexpress`, un mot de passe de base de données (à garder), région **West EU (Paris)** → *Create*.
-3. **SQL Editor** → *New query* → coller tout le contenu de `supabase.sql` → **Run** (doit finir par *Success*).
-4. **Authentication → Sign In / Providers** : désactiver **Allow new users to sign up** (personne ne pourra se créer un compte seul).
-5. **Authentication → URL Configuration** : *Site URL* = `https://restaurant-lexpress97110.fr`.
-6. **Authentication → Users → Add user → Create new user**, deux fois (cocher *Auto Confirm User*) :
+### Le principe : un projet, un espace séparé par site
+
+Le projet Supabase **sites-clients** peut héberger plusieurs sites (Restaurant L'Express, Women Business, d'autres plus tard).
+Chaque site a son **espace** à lui (un « schéma » dans la base) :
+
+| Site | Espace | Fonction serveur |
+|---|---|---|
+| Restaurant L'Express | `lexpress` | `lexpress-comptes` |
+| Women Business (quand il sera relié) | `wb` | noms commençant par `wb-` |
+
+- Les tables d'un site ne voient pas celles d'un autre : le restaurant a ses `clients`, Women Business aura les siens.
+- Les **identifiants de connexion** (e-mail + mot de passe) sont communs au projet, mais **l'accès** est donné site par site.
+  Une personne qui a un compte Women Business n'entre **pas** dans l'outil du restaurant, et inversement, sauf si on lui donne l'accès aux deux.
+- Le compte gratuit Supabase permet 2 projets actifs (vous en avez déjà un pour l'église) : un projet partagé permet de rester gratuit.
+  Les limites gratuites (500 Mo de base, etc.) sont partagées : largement assez pour deux petits sites.
+- Règle d'or : ne **jamais** créer une table de site dans l'espace `public` ; chaque site garde son préfixe (`lexpress`, `wb`…).
+
+### Créer le projet (une seule fois)
+
+1. **supabase.com** → se connecter (avec GitHub, c'est le plus simple).
+2. Si l'ancien projet en pause **beatrice971pro-art's Project** ne contient rien d'utile : l'ouvrir → *Restore* si demandé →
+   **Project Settings → General → Delete project** (définitif). Ne pas toucher au projet de l'église.
+3. **New project** : nom **`sites-clients`**, un mot de passe de base de données (à garder), région **West EU (Paris)** → *Create*.
+4. **Authentication → URL Configuration** : *Site URL* = `https://restaurant-lexpress97110.fr`.
+   Dans *Redirect URLs*, ajouter aussi l'adresse de chaque site du projet (ex. celle de Women Business).
+5. **Authentication → Sign In / Providers** : **Allow new users to sign up** → **désactivé** tant qu'aucun site n'a d'inscription publique.
+   (Si un jour Women Business propose aux adhérentes de créer leur compte, on l'activera : ce n'est pas un problème pour
+   le restaurant, car un compte créé ainsi n'a aucun accès à l'outil du restaurant.)
+
+### Créer l'espace du restaurant
+
+6. **SQL Editor** → *New query* → coller **tout** le contenu de `supabase.sql` → **Run** (doit finir par *Success*).
+   Cela crée l'espace `lexpress` et toutes ses tables. On peut le relancer après une mise à jour : rien n'est effacé.
+7. **Rendre l'espace visible pour le site** : **Project Settings → Data API** (ou *Integrations → Data API → Settings*) →
+   *Exposed schemas* : ajouter **`lexpress`** (garder `public` et `graphql_public`) → *Save*.
+   **Sans cette étape, le site et l'outil affichent une erreur.**
+8. **Authentication → Users → Add user → Create new user**, deux fois (cocher *Auto Confirm User*) :
    - votre e-mail + un mot de passe solide ;
    - l'e-mail de papa + un mot de passe simple à retenir (au moins 8 caractères).
-7. Donner les rôles : **SQL Editor** → *New query* → coller (en mettant les vrais e-mails) → **Run** :
+9. Donner l'accès au restaurant : **SQL Editor** → *New query* → coller (en mettant les vrais e-mails) → **Run** :
    ```sql
-   insert into profils (user_id, nom, role)
+   insert into lexpress.profils (user_id, nom, role)
      select id, 'Béatrice', 'admin'  from auth.users where email = 'VOTRE-EMAIL'
    union all
      select id, 'Papa',     'gerant' from auth.users where email = 'EMAIL-DE-PAPA'
    on conflict (user_id) do update set nom = excluded.nom, role = excluded.role;
    ```
-   Ensuite, les autres comptes se créent directement depuis l'outil (Compte et sauvegarde → Comptes).
-8. **Project Settings → API** (ou *Data API*) : copier **Project URL** et la clé **anon public**, et les coller dans `config.js` :
-   ```js
-   supabaseUrl: "https://xxxxxxxx.supabase.co",
-   supabaseKey: "eyJhbGciOi...",
-   ```
-   Cette clé est faite pour être publique : la sécurité vient des règles de `supabase.sql`.
-   **Ne mettez jamais** la clé *service_role* dans `config.js` ou sur GitHub.
+   Ensuite, les autres comptes se créent depuis l'outil (Compte et sauvegarde → Comptes).
+10. **Project Settings → API Keys** (onglet *Legacy API keys* s'il existe) : copier la clé **anon public** ;
+    **Project Settings → Data API** : copier la **Project URL**. Sur GitHub, ouvrir `config.js` → crayon (*Edit*) → remplir → *Commit changes* :
+    ```js
+    supabaseUrl: "https://xxxxxxxx.supabase.co",
+    supabaseKey: "eyJhbGciOi...",
+    schema: "lexpress",          // déjà rempli : ne pas changer
+    ```
+    Cette clé est faite pour être publique : la sécurité vient des règles de `supabase.sql`.
+    **Ne mettez jamais** la clé *service_role* dans `config.js` ou sur GitHub.
 
 Dans `config.js`, compléter aussi les **horaires**, les **heures de réservation** et le lien **Facebook**.
+
+### Plus tard : relier Women Business (ou un autre site) au même projet
+
+Women Business fonctionne aujourd'hui **sans base de données** (formulaires par e-mail / Formspree, comptes gardés dans le navigateur).
+Pour le relier à `sites-clients`, le jour venu :
+1. Écrire son propre fichier SQL qui commence par `create schema if not exists wb;` et crée **toutes** ses tables dans `wb`
+   (`wb.adherentes`, `wb.profils`…), avec ses propres règles d'accès (sa propre table `wb.profils` et ses fonctions `wb.est_membre()`…),
+   et les mêmes lignes de droits que la fin de `supabase.sql` en remplaçant `lexpress` par `wb`.
+2. **Data API → Exposed schemas** : ajouter `wb`.
+3. Dans le code du site : `createClient(URL, CLÉ, { db: { schema: "wb" } })`, avec la **même** Project URL et la **même** clé anon.
+4. Fonctions serveur éventuelles : les nommer `wb-…` (les noms sont communs à tout le projet).
+5. Ajouter l'adresse du site dans *Authentication → URL Configuration → Redirect URLs*.
+
+Ces étapes demandent de modifier le code de Women Business : à faire ensemble quand vous le souhaitez.
 
 ---
 
@@ -100,10 +147,10 @@ Le site : `https://restaurant-lexpress97110.fr` — l'outil : `https://restauran
 
 ---
 
-## Étape 4 — Fonction « comptes » (10 minutes)
+## Étape 4 — Fonction « lexpress-comptes » (10 minutes)
 
 Cette petite fonction serveur permet au super admin de créer des comptes et de changer les mots de passe depuis l'outil
-(Compte et sauvegarde → Comptes). Sans elle, tout le reste marche ; les comptes se gèrent alors dans Supabase (*Authentication → Users*).
+(Compte et sauvegarde → Comptes). Sans elle, tout le reste marche ; les comptes se gèrent alors dans Supabase (*Authentication → Users*, puis l'accès avec la requête du point 9 de l'étape 1).
 
 Pour l'installer, au choix :
 - **Automatique avec GitHub** : Supabase → photo de profil → *Account → Access Tokens → Generate new token* ;
@@ -114,9 +161,13 @@ Pour l'installer, au choix :
   ```bash
   supabase login
   supabase link --project-ref VOTRE-PROJECT-ID
-  supabase functions deploy comptes --no-verify-jwt
+  supabase functions deploy lexpress-comptes --no-verify-jwt
   ```
-  (*--no-verify-jwt* est voulu : la fonction vérifie elle-même que c'est le super admin qui l'appelle.)
+  (*--no-verify-jwt* est voulu : la fonction vérifie elle-même que c'est le super admin du restaurant qui l'appelle.)
+
+Dans le projet partagé, cette fonction ne voit **que** les personnes qui ont accès au restaurant. « Retirer l'accès » enlève l'accès
+à l'outil du restaurant mais garde l'identifiant (il peut servir pour un autre site). Pour ajouter quelqu'un qui a déjà un identifiant
+(ex. un compte Women Business), indiquer son e-mail et laisser le mot de passe vide : il garde le sien.
 
 **Être prévenu des réservations et commandes** : il n'y a pas d'e-mail ni de SMS automatique. Gardez l'outil ouvert
 (ordinateur ou tablette du restaurant) : toutes les minutes, il regarde s'il y a du nouveau et affiche le nombre
