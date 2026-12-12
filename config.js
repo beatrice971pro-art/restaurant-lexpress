@@ -16,6 +16,7 @@ window.LEXPRESS = {
   slogan: "Depuis 1984, c'est la qualité au meilleur prix",
   accueil: "Vous qui venez comme client, nous vous recevons comme ami !!!",
   adresse: "21 résidence Vitaline Boisneuf",
+  repere: "En face de la Place de la Mairie",   // point de repère affiché après l'adresse (laisser vide si inutile)
   ville: "97110 Pointe-à-Pitre",
   telephone: "0590 91 25 08",
   whatsapp: "0690 48 94 43",   // numéro WhatsApp pour commander / réserver (vide = boutons masqués)

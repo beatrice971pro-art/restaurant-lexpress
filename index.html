@@ -419,6 +419,7 @@ footer a{color:#fff}
 <script>
 {
 const C=window.LEXPRESS;
+C.adresseVue=C.adresse+(C.repere?', '+C.repere.charAt(0).toLowerCase()+C.repere.slice(1):''); // adresse affichée, avec le point de repère
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const MOIS=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
@@ -460,11 +461,11 @@ $("#accueil-txt").textContent=C.accueil;
 $('#nav-tel').href=telHref;$('#nav-tel-t').textContent=C.telephone;
 $$('.tel-txt').forEach(e=>e.textContent=C.telephone);
 $$('.mail-txt').forEach(e=>{e.textContent=C.email;e.href='mailto:'+C.email});
-$('#qk-adr').textContent=C.adresse;
+$('#qk-adr').textContent=C.adresseVue;
 $('#r-jours').textContent=C.jours+(C.horaires?' · '+C.horaires:'')+' · '+C.telephone;
 if(!waNum)$$('#c-wa,#r-wa,#i-wa').forEach(e=>{e.hidden=true;if(e.previousElementSibling&&e.previousElementSibling.tagName==='P'&&e.id!=='i-wa')e.previousElementSibling.hidden=true});
 $('#rows').innerHTML=
-  `<li><span class="bub">${ic('pin')}</span><div><b>Adresse</b><span>${esc(C.adresse)}<br>${esc(C.ville)}</span></div></li>
+  `<li><span class="bub">${ic('pin')}</span><div><b>Adresse</b><span>${esc(C.adresseVue)}<br>${esc(C.ville)}</span></div></li>
    <li><span class="bub">${ic('phone')}</span><div><b>Téléphone</b><a href="${telHref}">${esc(C.telephone)}</a></div></li>
    ${waNum?`<li><span class="bub">${ic('wa')}</span><div><b>WhatsApp</b><a href="${waLink('Bonjour, ')}" target="_blank" rel="noopener">${esc(C.whatsapp)}</a></div></li>`:''}
    <li><span class="bub">${ic('mail')}</span><div><b>E-mail</b><a href="mailto:${esc(C.email)}">${esc(C.email)}</a></div></li>
@@ -476,7 +477,7 @@ $('#mapbox').innerHTML=C.carteGoogle
   :`<svg class="plan" viewBox="0 0 600 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="600" height="420" fill="#e3ecf4"/><g stroke="#fff" stroke-width="26" fill="none" stroke-linecap="round"><path d="M-20 300 L620 220"/><path d="M180 -20 L260 440"/><path d="M420 -20 L380 440"/></g><g stroke="#fff" stroke-width="10" fill="none"><path d="M-20 90 L620 140"/><path d="M40 440 L120 -20"/></g><circle cx="300" cy="215" r="60" fill="rgba(224,88,42,.15)"/><circle cx="300" cy="215" r="12" fill="#e0582a" stroke="#fff" stroke-width="4"/></svg><div class="pinlab">Restaurant L'Express</div>`;
 {const J=['Lun','Mar','Mer','Jeu','Ven','Sam','Dim'];$('#hours').innerHTML=J.map((j,i)=>i<6?`<div>${j}<small>${esc(C.horaires||'ouvert')}</small></div>`:`<div class="off">${j}<small>fermé</small></div>`).join('')}
 $('#ft').innerHTML=`<div class="script">Restaurant L'Express</div><span>${esc(C.slogan)}</span>
-  <span>${ic('pin')}<span>${esc(C.adresse)}<br>${esc(C.ville)}</span></span><span>${ic('clock')}${esc(C.jours)}${C.horaires?' · '+esc(C.horaires):''}</span><span>${ic('phone')}<a href="${telHref}">${esc(C.telephone)}</a></span>${waNum?`<span>${ic('wa')}<a href="${waLink('Bonjour, ')}" target="_blank" rel="noopener">WhatsApp ${esc(C.whatsapp)}</a></span>`:''}
+  <span>${ic('pin')}<span>${esc(C.adresseVue)}<br>${esc(C.ville)}</span></span><span>${ic('clock')}${esc(C.jours)}${C.horaires?' · '+esc(C.horaires):''}</span><span>${ic('phone')}<a href="${telHref}">${esc(C.telephone)}</a></span>${waNum?`<span>${ic('wa')}<a href="${waLink('Bonjour, ')}" target="_blank" rel="noopener">WhatsApp ${esc(C.whatsapp)}</a></span>`:''}
   <span>${ic('mail')}<a href="mailto:${esc(C.email)}">${esc(C.email)}</a></span><span>${ic('fb')}${fbLink?`<a href="${esc(fbLink)}" target="_blank" rel="noopener">${esc(C.facebook)}</a>`:esc(C.facebook)}</span>`;
 const opts=L=>(L||[]).map(h=>`<option>${esc(h)}</option>`).join('');
 $('#c-heure').innerHTML=opts(C.creneaux);$('#r-heure').innerHTML=opts(C.creneauxReservation||C.creneaux);
