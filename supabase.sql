@@ -148,7 +148,11 @@ create policy "avis gerant d"  on lexpress.avis for delete to authenticated usin
 
 -- Actualités : tout le monde lit celles qui sont en ligne ; seul le gérant écrit
 drop policy if exists "actu publiques" on lexpress.actualites;
-create policy "actu publiques" on lexpress.actualites for select using (publie = true);
+-- programmation : début (vide = tout de suite) et fin (vide = jamais)
+alter table lexpress.actualites add column if not exists debut timestamptz;
+alter table lexpress.actualites add column if not exists fin timestamptz;
+create policy "actu publiques" on lexpress.actualites for select
+  using (publie = true and (debut is null or debut <= now()) and (fin is null or fin > now()));
 drop policy if exists "actu gerant" on lexpress.actualites;
 create policy "actu gerant"    on lexpress.actualites for select to authenticated using (lexpress.est_membre());
 drop policy if exists "actu gerant i" on lexpress.actualites;
@@ -199,6 +203,44 @@ drop policy if exists "offres gerant" on lexpress.offres;
 create policy "offres gerant" on lexpress.offres for select to authenticated using (lexpress.est_membre());
 drop policy if exists "offres gerant i" on lexpress.offres;
 create policy "offres gerant i" on lexpress.offres for insert to authenticated with check (lexpress.est_membre());
+
+-- ============ Alerte par e-mail à chaque réservation, commande ou demande d'inscription ============
+-- La fonction « lexpress-notifier » envoie l'e-mail (voir le mode opératoire, étape G).
+-- Si elle n'est pas installée, rien ne bloque : les demandes arrivent quand même dans l'outil.
+alter table lexpress.reservations add column if not exists notifie boolean not null default false;
+alter table lexpress.commandes    add column if not exists notifie boolean not null default false;
+alter table lexpress.clients      add column if not exists notifie boolean not null default false;
+
+-- Réglages internes (jamais lisibles depuis le site)
+create table if not exists lexpress.parametres (cle text primary key, valeur text);
+alter table lexpress.parametres enable row level security;
+insert into lexpress.parametres (cle, valeur)
+  values ('notifier_url', 'https://oyrheihunysjkfgtisle.supabase.co/functions/v1/lexpress-notifier')
+  on conflict (cle) do nothing;
+
+create extension if not exists pg_net with schema extensions;
+
+create or replace function lexpress.alerter() returns trigger
+  language plpgsql security definer set search_path = lexpress, public as $$
+declare u text;
+begin
+  select valeur into u from lexpress.parametres where cle = 'notifier_url';
+  if coalesce(u, '') <> '' then
+    perform net.http_post(url := u,
+      body := jsonb_build_object('table', tg_table_name, 'id', new.id),
+      headers := '{"Content-Type": "application/json"}'::jsonb);
+  end if;
+  return new;
+exception when others then
+  return new;   -- une alerte ratée ne doit jamais empêcher la demande d'arriver
+end $$;
+
+drop trigger if exists alerte on lexpress.reservations;
+create trigger alerte after insert on lexpress.reservations for each row execute function lexpress.alerter();
+drop trigger if exists alerte on lexpress.commandes;
+create trigger alerte after insert on lexpress.commandes for each row execute function lexpress.alerter();
+drop trigger if exists alerte on lexpress.clients;
+create trigger alerte after insert on lexpress.clients for each row when (new.statut = 'nouvelle') execute function lexpress.alerter();
 
 -- ---------- Droits d'accès à l'espace « lexpress » (les règles RLS ci-dessus décident qui voit quoi) ----------
 grant all on all tables    in schema lexpress to anon, authenticated, service_role;

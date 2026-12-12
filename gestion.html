@@ -271,6 +271,34 @@ details.card summary{cursor:pointer;font-size:18px;min-height:40px;display:flex;
   .sheet.lt{height:auto;min-height:0;overflow:visible;padding-top:0;padding-bottom:0}
 }
 @page lettre{size:A4;margin:14mm 0}
+@page paysage{size:A4 landscape;margin:0}
+.sheet.land{width:297mm;min-height:210mm;padding:7mm 9mm;page:paysage}
+@media print{.sheet.land{width:297mm;height:210mm;min-height:0;overflow:hidden}}
+.mw{font-family:Arial,Helvetica,sans-serif;color:#222}
+.mw .lg{text-align:center}.mw .lg img{height:19mm}
+.mw .ad{text-align:center;font-size:8pt;line-height:1.35;margin-top:1mm}
+.mw h2{text-align:center;color:#234a8a;font-size:14pt;margin:3mm 0 2.5mm}
+.mw table{width:100%;border-collapse:collapse;table-layout:fixed;border:1.5px solid #3a68a8}
+.mw th{background:#3a68a8;color:#fff;font-size:9pt;padding:1.4mm 1mm;border-left:1px solid #fff}
+.mw td{border:1px solid #c9d3e3;font-size:8pt;height:6mm;padding:0 1.2mm;line-height:1.15;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.mw tr.sep td{background:#3a68a8;height:2.2mm;padding:0;border-color:#3a68a8}
+.mw tr.aph td{background:#dfe7f3;color:#234a8a;font-weight:700;text-align:center;font-size:8pt}
+.mw tr.ap td{background:#f2f2f2}
+.mw td.pl{font-weight:700}
+.mw .ft{text-align:center;font-size:7.5pt;margin-top:3mm;line-height:1.35;color:#234a8a}.mw .ft b{font-style:italic}.mw .ft .r{color:#b03a2e;font-weight:700}
+.apgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.apday{background:#fff;border:1px solid var(--line);border-top:6px solid var(--blue);border-radius:var(--r);padding:12px}
+.apday.closed{border-top-color:#999;opacity:.85}
+.apday h3{font-size:20px;color:var(--blue2);margin-bottom:4px}
+.apday .mn{font-size:15px;color:var(--ink2);margin-bottom:8px;line-height:1.35}
+.apday .ln{display:flex;gap:6px;margin-bottom:6px}.apday .ln input{flex:1;min-width:0}
+.bcat{background:#fff;border:1px solid var(--line);border-left:6px solid var(--orange);border-radius:var(--r);padding:12px;margin-bottom:12px}
+.bcat .hd{display:flex;gap:8px;align-items:center;margin-bottom:8px}.bcat .hd input{flex:1;font-weight:800}
+.bit{display:grid;grid-template-columns:2fr 2fr 110px auto;gap:6px;margin-bottom:6px}
+.sched{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px}
+.sched select{margin-bottom:6px}
+@media (max-width:900px){.apgrid{grid-template-columns:1fr 1fr}}
+@media (max-width:600px){.apgrid{grid-template-columns:1fr}.bit{grid-template-columns:1fr 1fr}}
 </style>
 </head>
 <body>
@@ -280,7 +308,7 @@ details.card summary{cursor:pointer;font-size:18px;min-height:40px;display:flex;
 </div>
 <nav class="tabs" role="tablist"><div class="tabs-in">
     <button class="tab" role="tab" data-p="menus">Menus de la semaine</button>
-    <button class="tab" role="tab" data-p="achats">Courses du marché</button>
+    <button class="tab" role="tab" data-p="achats">Achats</button>
     <button class="tab" role="tab" data-p="factures">Factures reçues</button>
     <button class="tab" role="tab" data-p="docs">Factures et courriers</button>
     <button class="tab" role="tab" data-p="site">Site internet<span class="badge" id="b-site" hidden></span></button>
@@ -328,7 +356,9 @@ details.card summary{cursor:pointer;font-size:18px;min-height:40px;display:flex;
 
 <!-- ========== ACHATS ========== -->
 <section class="page" id="p-achats">
-  <div class="h"><div><h1>Courses du marché</h1><p>Écrivez la quantité et le prix : le montant et le total se calculent seuls. Puis cliquez « Enregistrer le bon ».</p></div><span class="saved" id="sv-achats"></span></div>
+  <div class="h"><div><h1>Achats</h1><p id="ach-intro"></p></div><span class="saved" id="sv-achats"></span></div>
+  <div class="subtabs" id="ach-tabs"><button class="subtab" data-v="marche">Achats sur le marché</button><button class="subtab" data-v="appro">Approvisionnement</button></div>
+  <div id="ach-marche">
   <div class="subtabs" id="a-tabs"><button class="subtab" data-v="saisie">Saisir un bon</button><button class="subtab" data-v="liste">Bons enregistrés <span id="a-count"></span></button></div>
   <div id="a-saisie">
     <div class="note" id="a-state"></div>
@@ -345,6 +375,16 @@ details.card summary{cursor:pointer;font-size:18px;min-height:40px;display:flex;
     </div>
   </div>
   <div id="a-liste" hidden><div class="card scroll"><div id="a-hist"></div></div></div>
+  </div>
+  <div id="ach-appro" hidden>
+    <div class="weekbar">
+      <button class="btn small ghost" id="ap-prev">◀ Semaine d'avant</button>
+      <strong id="ap-title"></strong>
+      <button class="btn small ghost" id="ap-next">Semaine d'après ▶</button>
+    </div>
+    <div class="note">Pour chaque jour, les plats viennent de l'onglet « Menus de la semaine ». Écrivez dessous ce qu'il faut acheter ou préparer (produit et quantité). Tout s'enregistre seul.</div>
+    <div class="apgrid" id="ap-grid"></div>
+  </div>
 </section>
 
 
@@ -468,17 +508,30 @@ details.card summary{cursor:pointer;font-size:18px;min-height:40px;display:flex;
     <button class="btn main" id="s-go">Se connecter</button></div>
   </div>
   <div id="s-lists">
-    <div class="subtabs" id="s-tabs"><button class="subtab" data-v="resa">Réservations <span id="c-resa"></span></button><button class="subtab" data-v="cmd">Commandes <span id="c-cmd"></span></button><button class="subtab" data-v="avis">Avis <span id="c-avis"></span></button><button class="subtab" data-v="actu">Actualités</button><button class="subtab" data-v="cli">Clients <span id="c-cli"></span></button></div>
+    <div class="subtabs" id="s-tabs"><button class="subtab" data-v="resa">Réservations <span id="c-resa"></span></button><button class="subtab" data-v="cmd">Commandes <span id="c-cmd"></span></button><button class="subtab" data-v="avis">Avis <span id="c-avis"></span></button><button class="subtab" data-v="actu">Actualités</button><button class="subtab" data-v="boi">Boissons</button><button class="subtab" data-v="cli">Clients <span id="c-cli"></span></button></div>
     <div class="spanel" id="s-resa"></div>
     <div class="spanel" id="s-cmd"></div>
     <div class="spanel" id="s-avis"></div>
     <div class="spanel" id="s-actu">
-      <div class="card"><h2>Publier une actualité</h2>
+      <div class="card"><h2 id="n-h">Publier une actualité</h2>
         <div style="display:grid;gap:12px"><div><label for="n-titre">Titre</label><input id="n-titre" maxlength="100" placeholder="ex : Fermeture exceptionnelle le 24 décembre"></div>
         <div><label for="n-texte">Texte</label><textarea id="n-texte" rows="4" maxlength="1500" placeholder="Votre message aux clients"></textarea></div>
-        <div><label for="n-photo">Photo (facultatif)</label><input type="file" id="n-photo" accept="image/*"></div>
-        <div><button class="btn hot" id="n-go">Publier sur la page d'accueil</button></div></div></div>
+        <div><label for="n-photo">Photo (facultatif)</label><input type="file" id="n-photo" accept="image/*"><p id="n-photo-info" style="font-size:15px;color:var(--ink2)" hidden></p></div>
+        <div class="sched">
+          <div><label for="n-deb-m">Début de la publication</label><select id="n-deb-m"><option value="now">Tout de suite</option><option value="date">À partir d'une date</option></select><input type="datetime-local" id="n-deb" aria-label="Date et heure de début" hidden></div>
+          <div><label for="n-fin-m">Fin de la publication</label><select id="n-fin-m"><option value="never">Jamais (reste en ligne)</option><option value="date">Jusqu'à une date</option></select><input type="datetime-local" id="n-fin" aria-label="Date et heure de fin" hidden></div>
+        </div>
+        <label class="chk" style="margin-top:0"><input type="checkbox" id="n-pub" checked> Activée (visible sur le site pendant la période choisie)</label>
+        <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn hot" id="n-go">Publier sur la page d'accueil</button><button class="btn ghost" id="n-cancel" hidden>Annuler la modification</button></div></div></div>
       <div id="s-actu-list"></div>
+    </div>
+    <div class="spanel" id="s-boi">
+      <div class="card"><h2>La carte des boissons</h2>
+        <p>Rangez les boissons par catégorie. Le détail et le prix sont facultatifs : vous pourrez les compléter plus tard. Tout s'enregistre seul ; la carte n'apparaît sur le site qu'après « Publier la carte sur le site ».</p>
+        <div class="note" id="b-state"></div>
+        <div id="b-cats"></div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:6px"><button class="btn" id="b-addcat">+ Ajouter une catégorie</button><span style="flex:1"></span><button class="btn ghost danger" id="b-off">Retirer la carte du site</button><button class="btn hot" id="b-pub">Publier la carte sur le site</button></div>
+      </div>
     </div>
     <div class="spanel" id="s-cli">
       <div class="card"><h2>Envoyer une offre à nos clients</h2>
@@ -572,11 +625,11 @@ const eur=n=>n.toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDi
 const KEY='lexpress_gestion_v1';
 let S;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
-S=Object.assign({menus:{},achat:null,achatsHist:[],factures:[],style:'classique',enfant:null,ventes:[],courriers:[],entreprise:{}},S||{});
+S=Object.assign({menus:{},appro:{},boissons:null,achat:null,achatsHist:[],factures:[],style:'classique',enfant:null,ventes:[],courriers:[],entreprise:{}},S||{});
 let saveT;
 /* ---------- synchronisation en ligne (plusieurs comptes, plusieurs appareils) ---------- */
 let ME=null,syncT=null,syncing=false;const SY={};
-const PARTS={menus:['menus'],achats:['achat','achatsHist'],factures:['factures'],docs:['ventes','courriers'],reglages:['enfant','style','entreprise']};
+const PARTS={menus:['menus'],achats:['achat','achatsHist','appro'],carte:['boissons'],factures:['factures'],docs:['ventes','courriers'],reglages:['enfant','style','entreprise']};
 const part=k=>{const o={};PARTS[k].forEach(f=>o[f]=S[f]??null);return o};
 const J=JSON.stringify,isObj=v=>v&&typeof v==='object'&&!Array.isArray(v);
 const hasIds=a=>Array.isArray(a)&&a.every(x=>isObj(x)&&'id' in x);
@@ -591,7 +644,7 @@ function mergeVal(b,o,r,init){
     for(const x of r)if(!seen.has(x.id)&&!B.has(x.id))res.push(x);return res}
   if(isObj(o)&&isObj(r)){const bb=isObj(b)?b:{},out={};for(const k of new Set([...Object.keys(o),...Object.keys(r)])){const v=mergeVal(bb[k],o[k],r[k],false);if(v!==undefined)out[k]=v}return out}
   return o}
-const REND={menus:()=>renderWeek(),achats:()=>renderAchat(),factures:()=>renderF(),docs:()=>{renderVList();renderLList()},reglages:()=>{renderWeek();renderEnt();vTotals()}};
+const REND={menus:()=>{renderWeek();renderAppro()},carte:()=>renderBoissons(),achats:()=>{renderAchat();renderAppro()},factures:()=>renderF(),docs:()=>{renderVList();renderLList()},reglages:()=>{renderWeek();renderEnt();vTotals()}};
 async function pull(merge){
   const rows=await Store.gestion.load(),done=[];
   for(const r of rows){const k=r.cle;if(!PARTS[k]||(SY[k]&&SY[k].at===r.updated_at))continue;
@@ -637,6 +690,7 @@ function renderBar(){
   const b=$('#bar');
   if(page==='menus')b.innerHTML=`<button class="btn main" data-a="pr-day">Imprimer ce jour</button><button class="btn" data-a="pr-week">Imprimer plusieurs jours</button><button class="btn" data-a="pr-poster">Affiche de la semaine</button><button class="btn ghost" data-a="docx">Fichier Word</button>
    <span class="style-pick">Style : <button data-s="classique" aria-pressed="${S.style==='classique'}">Modèle habituel</button><button data-s="couleur" aria-pressed="${S.style==='couleur'}">Affiche couleur</button></span><span class="sp"></span><button class="btn hot" data-a="publish">Publier sur le site</button>`;
+  else if(page==='achats'&&achTop==='appro')b.innerHTML=`<button class="btn main" data-a="ap-print">Imprimer menu + approvisionnement</button><button class="btn" data-a="ap-blank">Feuille vierge à remplir</button><span class="sp"></span><button class="btn ghost" data-a="ap-today">Cette semaine</button>`;
   else if(page==='achats')b.innerHTML=achView==='liste'?`<button class="btn" data-a="a-blank">Imprimer une liste vierge</button><span class="sp"></span><button class="btn main" data-a="a-new">+ Nouveau bon</button>`:`<button class="btn hot" data-a="a-save">Enregistrer le bon</button><button class="btn" data-a="a-new">+ Nouveau bon</button><button class="btn" data-a="a-print">Imprimer ce bon</button><button class="btn ghost" data-a="a-blank">Liste vierge</button><button class="btn ghost" data-a="a-xls">Excel</button>`;
   else if(page==='factures')b.innerHTML=fView==='saisie'?`<button class="btn" data-a="f-golist">Voir les factures enregistrées</button>`:`<button class="btn main" data-a="f-print">Imprimer le relevé du mois</button><button class="btn" data-a="f-xls">Excel pour le comptable</button><button class="btn ghost" data-a="f-csv">Fichier CSV</button><button class="btn ghost" data-a="f-year">Excel de l'année</button>`;
   else if(page==='docs'&&dView==='fac')b.innerHTML=`<button class="btn main" data-a="v-new">+ Nouvelle facture</button><button class="btn" data-a="v-print">Aperçu et impression</button><button class="btn ghost" data-a="v-xls">Excel de l'année</button><span class="sp"></span><button class="btn hot" data-a="v-save">Enregistrer la facture</button>`;
@@ -805,7 +859,55 @@ S.achatsHist.forEach(a=>{if(!a.id)a.id=uid()});
 const A=()=>S.achat||(S.achat=newAchat());
 const mt=l=>num(l.qte)*num(l.pu);
 const totA=a=>a.lignes.reduce((s,l)=>s+mt(l),0);
-let achView='saisie';
+let achView='saisie',achTop='marche';
+function achTopShow(v){achTop=v;$$('#ach-tabs .subtab').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));$('#ach-marche').hidden=v!=='marche';$('#ach-appro').hidden=v!=='appro';
+  $('#ach-intro').textContent=v==='appro'?'Préparez les achats de la semaine jour par jour, à côté des plats prévus.':'Écrivez la quantité et le prix : le montant et le total se calculent seuls. Puis cliquez « Enregistrer le bon ».';
+  if(v==='appro')renderAppro();renderBar()}
+$('#ach-tabs').onclick=e=>{const b=e.target.closest('[data-v]');if(b)achTopShow(b.dataset.v)};
+/* ---- approvisionnement (rattaché à la semaine des menus) ---- */
+let awk=monday(new Date());
+const AP_N=5;
+function apWeek(k){if(!S.appro||typeof S.appro!=='object')S.appro={};const W=S.appro[k];if(W&&Array.isArray(W.days))return W;return{days:[0,1,2,3,4,5].map(()=>Array(AP_N).fill(''))}}
+function apSet(k,W){S.appro[k]=W}
+const menuOf=(k,i)=>{const W=S.menus[k];return W&&W.days&&W.days[i]?W.days[i]:null};
+const fin=d=>d.getDate()+' '+MOIS[d.getMonth()];
+function renderAppro(){
+  if(!$('#ap-grid'))return;
+  const k=iso(awk),W=apWeek(k);
+  $('#ap-title').textContent=`Semaine du ${fin(awk)} au ${longDate(addD(awk,5))}`;
+  $('#ap-grid').innerHTML=JOURS.slice(0,6).map((j,i)=>{const D=menuOf(k,i),L=W.days[i]||[];
+    const pl=D&&!D.ferme?D.m.filter(m=>m.plat.trim()).map((m,mi)=>`${NR[mi]} : ${esc(m.plat)}${m.accomp?' – '+esc(m.accomp):''}`).join('<br>'):'';
+    return `<div class="apday ${D&&D.ferme?'closed':''}" data-d="${i}"><h3>${j} ${addD(awk,i).getDate()}</h3>
+      <div class="mn">${D&&D.ferme?'Fermé'+(D.raison?' – '+esc(D.raison):''):pl||'<i>Menus pas encore remplis</i>'}</div>
+      ${L.map((v,li)=>`<div class="ln"><input data-l="${li}" value="${esc(v)}" placeholder="Produit et quantité" aria-label="${j} – ligne ${li+1}"><button class="btn small ghost" data-x="${li}" aria-label="Effacer la ligne ${li+1}" title="Effacer la ligne">✕</button></div>`).join('')}
+      <button class="btn small" data-plus>+ Ajouter une ligne</button></div>`}).join('');
+}
+$('#ap-grid').addEventListener('input',e=>{const t=e.target;if(!t.matches('[data-l]'))return;const k=iso(awk),W=apWeek(k),d=+t.closest('[data-d]').dataset.d;
+  while(W.days.length<6)W.days.push(Array(AP_N).fill(''));W.days[d][+t.dataset.l]=t.value;apSet(k,W);save('#sv-achats')});
+$('#ap-grid').addEventListener('click',e=>{const box=e.target.closest('[data-d]');if(!box)return;const k=iso(awk),W=apWeek(k),d=+box.dataset.d;
+  if(e.target.closest('[data-plus]')){W.days[d].push('');apSet(k,W);save('#sv-achats');renderAppro();const ins=$$(`#ap-grid [data-d="${d}"] input`);ins[ins.length-1].focus()}
+  const x=e.target.closest('[data-x]');if(x){const li=+x.dataset.x;if(W.days[d].length>AP_N)W.days[d].splice(li,1);else W.days[d][li]='';apSet(k,W);save('#sv-achats');renderAppro()}});
+$('#ap-prev').onclick=()=>{awk=addD(awk,-7);renderAppro()};
+$('#ap-next').onclick=()=>{awk=addD(awk,7);renderAppro()};
+function pageAppro(vierge){
+  const k=iso(awk),W=apWeek(k);
+  const days=[0,1,2,3,4,5].map(i=>{const D=vierge?null:menuOf(k,i);return{D,L:vierge?[]:(W.days[i]||[]).filter(v=>String(v).trim())}});
+  const cell=(i,f)=>{const D=days[i].D;if(!D)return'';if(D.ferme)return'';const m=D.m[f[0]];return m?esc(m[f[1]]||''):''};
+  let rows='';
+  for(let mi=0;mi<3;mi++){
+    ['entree','plat','accomp','fruit'].forEach((f,fi)=>{rows+='<tr>'+days.map((x,i)=>{const D=x.D;let v=cell(i,[mi,f]);if(D&&D.ferme&&mi===1&&fi===0)v='<b>FERMÉ</b>';return`<td class="${f==='plat'?'pl':''}">${v}</td>`}).join('')+'</tr>'});
+    rows+='<tr class="sep">'+days.map(()=>'<td></td>').join('')+'</tr>';
+  }
+  rows+='<tr class="aph">'+days.map(()=>'<td>Approvisionnement</td>').join('')+'</tr>';
+  const n=Math.max(AP_N,...days.map(x=>x.L.length));
+  for(let r=0;r<n;r++)rows+='<tr class="ap">'+days.map(x=>`<td>${esc(x.L[r]||'')}</td>`).join('')+'</tr>';
+  const titre=vierge?'MENU DE LA SEMAINE – Semaine du ............ au ............':`MENU DE LA SEMAINE – Semaine du ${fin(awk)} au ${longDate(addD(awk,5))}`;
+  return `<div class="sheet land mw"><div class="lg"><img src="assets/logo.jpg" alt="Restaurant L'Express"></div>
+  <div class="ad">${esc(C.adresse)} – ${esc(C.ville)}<br>☎ ${esc(C.telephone)}${C.email?' – ✉ '+esc(C.email):''}${C.facebook?' – Facebook : '+esc(C.facebook):''}</div>
+  <h2>${titre}</h2>
+  <table><thead><tr>${JOURS.slice(0,6).map(j=>`<th>${j.toUpperCase()}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>
+  <div class="ft"><b>L'express, depuis 1988, c'est la qualité au meilleur prix</b><br><i>Vous qui venez comme client, nous vous recevons comme ami !!!</i><br><span class="r">MERCI DE VOTRE PRÉSENCE ET À TRÈS BIENTÔT</span></div></div>`;
+}
 function achShow(v){achView=v;$$('#a-tabs .subtab').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));$('#a-saisie').hidden=v!=='saisie';$('#a-liste').hidden=v!=='liste';renderBar()}
 $('#a-tabs').onclick=e=>{const b=e.target.closest('[data-v]');if(b)achShow(b.dataset.v)};
 function achState(){const a=A();$('#a-state').innerHTML=a.id?(a.dirty?'<b>Modifications non enregistrées.</b> Cliquez « Enregistrer le bon ».':'✓ Ce bon est enregistré. Vous pouvez encore le modifier.'):'Nouveau bon, <b>pas encore enregistré</b>.';$('#a-state').className='note'+(a.id&&!a.dirty?' good':'')}
@@ -933,7 +1035,7 @@ function pageFact(){
 /* ================= SITE ================= */
 const when=s=>{const d=new Date(s);return d.toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short'})+' à '+d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})};
 let sView='resa';
-function sShow(v){sView=v;$$('#s-tabs .subtab').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));$$('.spanel').forEach(p=>p.hidden=p.id!=='s-'+v)}
+function sShow(v){sView=v;$$('#s-tabs .subtab').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));$$('.spanel').forEach(p=>p.hidden=p.id!=='s-'+v);if(v==='boi'){renderBoissons();bLoadPub()}}
 $('#s-tabs').onclick=e=>{const b=e.target.closest('[data-v]');if(b)sShow(b.dataset.v)};
 var CL=[];
 const cnt=n=>n?`<span class="badge">${n}</span>`:'';
@@ -959,15 +1061,16 @@ async function loadSite(){
     $('#s-avis').innerHTML=Av.length?'<div class="cards2">'+Av.map(a=>`<div class="item ${a.approuve?'done':''}"><span class="st ${a.approuve?'ok':''}">${a.approuve?'en ligne':'à valider'}</span>
       <p><b>${'★'.repeat(+a.note||0)}${'☆'.repeat(5-(+a.note||0))}</b> ${esc(a.nom)}</p><p>${esc(a.texte)}</p><p style="font-size:14px;color:var(--ink2)">${esc(when(a.created_at))}</p>
       <div class="acts">${a.approuve?'':`<button class="btn small main" data-t="avis" data-id="${esc(a.id)}" data-v="pub">Publier</button>`}<button class="btn small danger" data-t="avis" data-id="${esc(a.id)}" data-v="del">Supprimer</button></div></div>`).join('')+'</div>':'<div class="empty">Aucun avis pour l\'instant.</div>';
-    $('#s-actu-list').innerHTML=Ac.length?'<div class="cards2">'+Ac.map(n=>`<div class="item ${n.publie?'done':'cancel'}"><span class="st ${n.publie?'ok':''}">${n.publie?'en ligne':'masquée'}</span>
-      ${n.image&&/^data:image\//.test(n.image)?`<img src="${esc(n.image)}" alt="" style="width:100%;max-height:160px;object-fit:cover;border-radius:8px;margin:6px 0">`:''}<p><b>${esc(n.titre)}</b></p><p>${esc(n.texte)}</p><p style="font-size:14px;color:var(--ink2)">${esc(when(n.created_at))}</p>
-      <div class="acts"><button class="btn small" data-t="actualites" data-id="${esc(n.id)}" data-v="${n.publie?'hide':'show'}">${n.publie?'Masquer':'Remettre en ligne'}</button><button class="btn small danger" data-t="actualites" data-id="${esc(n.id)}" data-v="del">Supprimer</button></div></div>`).join('')+'</div>':'<div class="empty">Aucune actualité publiée.</div>';
+    AC=Ac;
+    $('#s-actu-list').innerHTML=Ac.length?'<div class="cards2">'+Ac.map(n=>{const st=actuEtat(n);return`<div class="item ${st.c}"><span class="st ${st.c==='done'?'ok':''}">${esc(st.t)}</span>
+      ${n.image&&/^data:image\//.test(n.image)?`<img src="${esc(n.image)}" alt="" style="width:100%;max-height:160px;object-fit:cover;border-radius:8px;margin:6px 0">`:''}<p><b>${esc(n.titre)}</b></p><p>${esc(n.texte)}</p><p style="font-size:14px;color:var(--ink2)">${esc(st.p)}</p>
+      <div class="acts"><button class="btn small main" data-edit="${esc(n.id)}">Modifier</button><button class="btn small" data-t="actualites" data-id="${esc(n.id)}" data-v="${n.publie?'hide':'show'}">${n.publie?'Désactiver':'Activer'}</button><button class="btn small danger" data-t="actualites" data-id="${esc(n.id)}" data-v="del">Supprimer</button></div></div>`}).join('')+'</div>':'<div class="empty">Aucune actualité publiée.</div>';
     const nR=R.filter(r=>r.statut==='nouvelle').length,nC=Cm.filter(c=>c.statut==='nouvelle').length,nA=Av.filter(a=>!a.approuve).length,nK=Cl.filter(c=>c.statut==='nouvelle').length;$('#c-cli').innerHTML=cnt(nK);
     $('#c-resa').innerHTML=cnt(nR);$('#c-cmd').innerHTML=cnt(nC);$('#c-avis').innerHTML=cnt(nA);
     const n=nR+nC+nA+nK;document.title=(n?'('+n+') ':'')+"Restaurant L'Express — Gestion";$('#b-site').hidden=!n;$('#b-site').textContent=n;
   }catch(e){$('#s-resa').innerHTML=`<div class="note">Impossible de charger : ${esc(e.message)}</div>`}
 }
-$('#s-lists').onclick=async e=>{const b=e.target.closest('[data-t]');if(!b)return;const t=b.dataset.t,id=b.dataset.id,v=b.dataset.v;
+$('#s-lists').onclick=async e=>{const ed=e.target.closest('[data-edit]');if(ed){actuEdit(ed.dataset.edit);return}const b=e.target.closest('[data-t]');if(!b)return;const t=b.dataset.t,id=b.dataset.id,v=b.dataset.v;
   const Q={avis:'Supprimer cet avis ?',actualites:'Supprimer cette actualité ?',clients:'Supprimer ce client ? Ses informations seront effacées.'};
   try{if(v==='del'){if(!await ask(Q[t]))return;await Store[t].remove(id)}
     else if(t==='avis')await Store.avis.update(id,{approuve:true});
@@ -1016,16 +1119,75 @@ $('#k-xls').onclick=()=>{if(!window.XLSX){toast("Export Excel indisponible ici",
   const ws=XLSX.utils.json_to_sheet(rows);ws['!cols']=[{wch:18},{wch:16},{wch:16},{wch:16},{wch:30},{wch:12},{wch:12}];
   const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Clients');XLSX.writeFile(wb,`Clients_LExpress_${iso(new Date())}.xlsx`);toast('Fichier Excel créé (Téléchargements)')};
 function photoData(file){return new Promise((res,rej)=>{const img=new Image();img.onload=()=>{const k=Math.min(1,1000/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(img.src);res(c.toDataURL('image/jpeg',.78))};img.onerror=rej;img.src=URL.createObjectURL(file)})}
+/* ---- actualités : activation et période de publication ---- */
+var AC=[];let nEdit=null;
+const dtl=s=>{if(!s)return'';const d=new Date(s);if(isNaN(d))return'';const p=n=>String(n).padStart(2,'0');return`${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`};
+const dtx=s=>{const d=new Date(s);return d.toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'})+' à '+d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})};
+function actuEtat(n){const now=Date.now(),deb=n.debut?new Date(n.debut).getTime():null,fn=n.fin?new Date(n.fin).getTime():null;
+  const per=(n.debut?'Du '+dtx(n.debut):'Créée le '+dtx(n.created_at))+(n.fin?' jusqu\'au '+dtx(n.fin):' · sans date de fin');
+  if(!n.publie)return{t:'désactivée',c:'cancel',p:per};
+  if(fn!==null&&fn<=now)return{t:'terminée',c:'cancel',p:per};
+  if(deb!==null&&deb>now)return{t:'programmée',c:'',p:per};
+  return{t:n.fin?'en ligne jusqu\'au '+new Date(n.fin).toLocaleDateString('fr-FR',{day:'numeric',month:'short'}):'en ligne',c:'done',p:per}}
+const nMode=()=>{$('#n-deb').hidden=$('#n-deb-m').value!=='date';$('#n-fin').hidden=$('#n-fin-m').value!=='date'};
+$('#n-deb-m').onchange=()=>{nMode();if(!$('#n-deb').hidden&&!$('#n-deb').value)$('#n-deb').value=dtl(new Date(Date.now()+864e5).setHours(8,0,0,0))};
+$('#n-fin-m').onchange=()=>{nMode();if(!$('#n-fin').hidden&&!$('#n-fin').value)$('#n-fin').value=dtl(new Date(Date.now()+7*864e5).setHours(16,0,0,0))};
+function actuReset(){nEdit=null;['n-titre','n-texte','n-photo','n-deb','n-fin'].forEach(i=>$('#'+i).value='');$('#n-deb-m').value='now';$('#n-fin-m').value='never';$('#n-pub').checked=true;nMode();
+  $('#n-h').textContent='Publier une actualité';$('#n-go').textContent="Publier sur la page d'accueil";$('#n-cancel').hidden=true;$('#n-photo-info').hidden=true}
+function actuEdit(id){const n=AC.find(x=>String(x.id)===String(id));if(!n)return;nEdit=n;
+  $('#n-titre').value=n.titre||'';$('#n-texte').value=n.texte||'';$('#n-photo').value='';
+  $('#n-deb-m').value=n.debut?'date':'now';$('#n-deb').value=dtl(n.debut);$('#n-fin-m').value=n.fin?'date':'never';$('#n-fin').value=dtl(n.fin);$('#n-pub').checked=!!n.publie;nMode();
+  $('#n-photo-info').hidden=!n.image;$('#n-photo-info').textContent='Une photo est déjà jointe : choisissez-en une autre seulement pour la remplacer.';
+  $('#n-h').textContent='Modifier l’actualité';$('#n-go').textContent='Enregistrer les modifications';$('#n-cancel').hidden=false;$('#n-titre').focus();$('#n-titre').scrollIntoView({block:'center'})}
+$('#n-cancel').onclick=actuReset;
 $('#n-go').onclick=async()=>{const titre=$('#n-titre').value.trim(),texte=$('#n-texte').value.trim();if(!titre||!texte){toast('Indiquez un titre et un texte',1);return}
-  let image=null;const f=$('#n-photo').files[0];if(f){try{image=await photoData(f)}catch(e){toast('Photo illisible, publiée sans photo',1)}}
-  try{await Store.actualites.add({titre,texte,image,publie:true});$('#n-titre').value='';$('#n-texte').value='';$('#n-photo').value='';toast('✓ Actualité publiée sur le site');loadSite()}catch(e){toast('Échec : '+e.message,1)}};
+  const vd=$('#n-deb-m').value==='date'?$('#n-deb').value:'',vf=$('#n-fin-m').value==='date'?$('#n-fin').value:'';
+  if($('#n-deb-m').value==='date'&&!vd){toast('Indiquez la date de début',1);return}
+  if($('#n-fin-m').value==='date'&&!vf){toast('Indiquez la date de fin',1);return}
+  const debut=vd?new Date(vd).toISOString():null,fin=vf?new Date(vf).toISOString():null;
+  if(debut&&fin&&fin<=debut){toast('La date de fin doit être après la date de début',1);return}
+  if(fin&&new Date(fin)<=new Date()&&!await ask('La date de fin est déjà passée : l’actualité ne sera pas visible. Continuer ?'))return;
+  const publie=$('#n-pub').checked;
+  let image;const f=$('#n-photo').files[0];if(f){try{image=await photoData(f)}catch(e){toast('Photo illisible, ignorée',1)}}
+  const row={titre,texte,publie,debut,fin};if(image!==undefined)row.image=image;
+  try{if(nEdit){await Store.actualites.update(nEdit.id,row)}else{await Store.actualites.add({image:null,...row})}
+    const st=actuEtat({...row,created_at:new Date().toISOString()});
+    toast(nEdit?'✓ Actualité modifiée ('+st.t+')':st.t==='programmée'?'✓ Actualité programmée : elle apparaîtra le '+dtx(debut):publie?'✓ Actualité publiée sur le site':'✓ Actualité enregistrée (désactivée)');
+    actuReset();loadSite()}catch(e){toast('Échec : '+e.message,1)}};
+/* ---- carte des boissons ---- */
+const BCATS=['Boissons fraîches','Jus de fruits','Boissons chaudes','Apéritifs et rhums','Vins','Bières'];
+function bois(){if(!S.boissons||!Array.isArray(S.boissons.categories))S.boissons={categories:BCATS.map(n=>({id:uid(),nom:n,items:[]}))};return S.boissons}
+let bPub=null;
+async function bLoadPub(){try{bPub=await Store.getCarte()}catch(e){bPub=null}bState()}
+const bClean=()=>({categories:bois().categories.map(c=>({nom:c.nom.trim(),items:c.items.filter(i=>i.nom.trim()).map(i=>({nom:i.nom.trim(),detail:(i.detail||'').trim(),prix:(i.prix||'').trim()}))})).filter(c=>c.nom&&c.items.length)});
+function bState(){const e=$('#b-state');if(!e)return;const on=bPub&&Array.isArray(bPub.categories)&&bPub.categories.length;
+  const same=on&&J(bPub.categories)===J(bClean().categories);
+  e.innerHTML=!on?'La carte des boissons <b>n’est pas sur le site</b>.':same?'✓ La carte des boissons est <b>en ligne</b> sur le site (page « Menu de la semaine »).':'La carte est en ligne, mais <b>vos dernières modifications ne sont pas encore publiées</b>.';
+  e.className='note'+(same?' good':'')}
+function renderBoissons(){if(!$('#b-cats'))return;const B=bois();
+  $('#b-cats').innerHTML=B.categories.map((c,ci)=>`<div class="bcat" data-c="${ci}"><div class="hd"><input data-cf="nom" value="${esc(c.nom)}" aria-label="Nom de la catégorie" placeholder="Nom de la catégorie"><button class="btn small ghost danger" data-cdel aria-label="Supprimer la catégorie ${esc(c.nom)}">Supprimer</button></div>
+    ${c.items.map((it,ii)=>`<div class="bit" data-i="${ii}"><input data-f="nom" value="${esc(it.nom)}" placeholder="Boisson (ex : Jus de goyave)" aria-label="Nom de la boisson"><input data-f="detail" value="${esc(it.detail)}" placeholder="Détail (ex : 33 cl) – facultatif" aria-label="Détail"><input data-f="prix" inputmode="decimal" value="${esc(it.prix)}" placeholder="Prix €" aria-label="Prix"><button class="btn small ghost" data-idel aria-label="Supprimer la boisson" title="Supprimer">✕</button></div>`).join('')||'<p style="color:var(--ink2);font-size:15px;margin-bottom:6px">Aucune boisson dans cette catégorie.</p>'}
+    <button class="btn small" data-iadd>+ Ajouter une boisson</button></div>`).join('')||'<div class="empty">Aucune catégorie.</div>';
+  bState()}
+$('#b-cats').addEventListener('input',e=>{const t=e.target,cb=t.closest('[data-c]');if(!cb)return;const c=bois().categories[+cb.dataset.c];
+  if(t.dataset.cf)c.nom=t.value;else if(t.dataset.f){c.items[+t.closest('[data-i]').dataset.i][t.dataset.f]=t.value}save();bState()});
+$('#b-cats').addEventListener('click',async e=>{const cb=e.target.closest('[data-c]');if(!cb)return;const B=bois(),ci=+cb.dataset.c,c=B.categories[ci];
+  if(e.target.closest('[data-iadd]')){c.items.push({id:uid(),nom:'',detail:'',prix:''});save();renderBoissons();const ins=$$(`#b-cats [data-c="${ci}"] [data-f="nom"]`);ins[ins.length-1].focus()}
+  else if(e.target.closest('[data-idel]')){c.items.splice(+e.target.closest('[data-i]').dataset.i,1);save();renderBoissons()}
+  else if(e.target.closest('[data-cdel]')){if(c.items.length&&!await ask(`Supprimer la catégorie « ${c.nom} » et ses ${c.items.length} boisson(s) ?`))return;B.categories.splice(ci,1);save();renderBoissons()}});
+$('#b-addcat').onclick=()=>{bois().categories.push({id:uid(),nom:'',items:[]});save();renderBoissons();const ins=$$('#b-cats [data-cf="nom"]');ins[ins.length-1].focus()};
+$('#b-pub').onclick=async()=>{const d=bClean();if(!d.categories.length){toast('Ajoutez au moins une boisson avant de publier',1);return}
+  const n=d.categories.reduce((s,c)=>s+c.items.length,0);if(!await ask(`Publier sur le site la carte des boissons (${n} boisson${n>1?'s':''}) ?`))return;
+  try{await Store.publishCarte(d);toast('✓ Carte des boissons publiée');bLoadPub()}catch(e){toast('Échec de la publication : '+e.message,1)}};
+$('#b-off').onclick=async()=>{if(!await ask('Retirer la carte des boissons du site ? Elle reste enregistrée ici.'))return;
+  try{await Store.publishCarte(null);toast('Carte retirée du site');bLoadPub()}catch(e){toast('Échec : '+e.message,1)}};
 $('#s-refresh').onclick=loadSite;
 $('#s-go').onclick=async()=>{try{await Store.login($('#s-email').value,$('#s-pw').value);loadSite()}catch(e){toast('Connexion refusée : vérifiez e-mail et mot de passe',1)}};
 setInterval(()=>{if(document.visibilityState==='visible')loadSite()},60000);
 
 /* ================= SAUVEGARDE ================= */
 $('#bk-save').onclick=()=>{download(`Sauvegarde_LExpress_${iso(new Date())}.json`,new Blob([JSON.stringify(S,null,1)],{type:'application/json'}));toast('Sauvegarde téléchargée')};
-$('#bk-file').onchange=async e=>{const f=e.target.files[0];if(!f)return;if(Store.online&&ME?.role!=='admin'){toast('Réservé au super administrateur',1);return}try{const d=JSON.parse(await f.text());if(!d.menus||!d.factures)throw 0;if(!await ask('Remplacer toutes les données par cette sauvegarde ?'))return;S=Object.assign({menus:{},achat:null,achatsHist:[],factures:[],style:'classique',enfant:null,ventes:[],courriers:[],entreprise:{}},d);save();renderAll();toast('Sauvegarde remise')}catch(err){toast("Ce fichier n'est pas une sauvegarde valide",1)}e.target.value=''};
+$('#bk-file').onchange=async e=>{const f=e.target.files[0];if(!f)return;if(Store.online&&ME?.role!=='admin'){toast('Réservé au super administrateur',1);return}try{const d=JSON.parse(await f.text());if(!d.menus||!d.factures)throw 0;if(!await ask('Remplacer toutes les données par cette sauvegarde ?'))return;S=Object.assign({menus:{},appro:{},boissons:null,achat:null,achatsHist:[],factures:[],style:'classique',enfant:null,ventes:[],courriers:[],entreprise:{}},d);save();renderAll();toast('Sauvegarde remise')}catch(err){toast("Ce fichier n'est pas une sauvegarde valide",1)}e.target.value=''};
 
 /* ================= DOCUMENTS : factures clients, courriers, écrit à la main ================= */
 const DK='lexpress_brouillon_';
@@ -1202,6 +1364,9 @@ const ACT={
   'pr-poster':()=>preview(pagePoster()),
   docx, publish,
   'a-print':()=>preview(pageAchat(A())),
+  'ap-print':()=>preview(pageAppro(false)),
+  'ap-blank':()=>preview(pageAppro(true)),
+  'ap-today':()=>{awk=monday(new Date());renderAppro()},
   'a-blank':()=>preview(pageAchat(newAchat(),true)),
   'a-xls':()=>xlsAchat(A()),
   'a-save':saveAchat,
@@ -1222,8 +1387,8 @@ const ACT={
 };
 
 $('#today').textContent=new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
-function renderAll(){fillDatalists();renderWeek();renderAchat();resetForm();renderF();renderDocs()}
-achShow('saisie');fShow('saisie');sShow('resa');dShow('fac');
+function renderAll(){fillDatalists();renderWeek();renderAchat();renderAppro();renderBoissons();resetForm();renderF();renderDocs()}
+achShow('saisie');achTopShow('marche');fShow('saisie');sShow('resa');dShow('fac');
 renderAll();
 let start='menus';try{start=localStorage.getItem('lexpress_tab')||'menus'}catch(e){}
 show(['menus','achats','factures','docs','site','sauv'].includes(start)?start:'menus');

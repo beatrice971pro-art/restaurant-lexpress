@@ -24,6 +24,6 @@ jobs:
             echo "Secrets SUPABASE_ACCESS_TOKEN / SUPABASE_PROJECT_ID pas encore créés : rien à faire (voir LISEZMOI, étape 4)."
             exit 0
           fi
-          for f in lexpress-comptes; do
+          for f in lexpress-comptes lexpress-notifier; do
             supabase functions deploy "$f" --no-verify-jwt --project-ref "${{ secrets.SUPABASE_PROJECT_ID }}" --yes
           done

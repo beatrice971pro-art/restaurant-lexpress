@@ -5,10 +5,10 @@
 | Fichier | À quoi il sert |
 |---|---|
 | `index.html` | **Le site internet** : Accueil, Menu de la semaine, Commander, Réserver, Avis, Club clients, Nous trouver |
-| `gestion.html` | **L'outil de gestion** : menus, courses du marché, factures reçues, factures clients et courriers, site internet, clients, comptes |
+| `gestion.html` | **L'outil de gestion** : menus, achats (marché et approvisionnement), factures reçues, factures clients et courriers, site internet, clients, comptes |
 | `config.js` | Le seul fichier à modifier : adresse, horaires, connexion à Supabase |
 | `supabase.sql` | L'espace `lexpress` du restaurant dans la base : à coller dans Supabase (on peut le relancer après chaque mise à jour) |
-| `supabase/functions/` | La fonction serveur `lexpress-comptes` (créer et gérer les comptes de l'outil) |
+| `supabase/functions/` | Les fonctions serveur `lexpress-comptes` (comptes de l'outil) et `lexpress-notifier` (alertes e-mail) |
 | `CNAME` | Le nom de domaine du site pour GitHub (ne pas supprimer) |
 | `.github/workflows/` | Installation automatique de la fonction `lexpress-comptes` depuis GitHub (facultatif) |
 | `assets/`, `lib/`, `store.js` | Ne pas toucher (images, modèle Word, programmes) |
@@ -139,9 +139,33 @@ Pour l'installer, au choix :
 Cette fonction ne voit **que** les personnes qui ont accès au restaurant. « Retirer l'accès » enlève l'accès à l'outil.
 Pour ajouter quelqu'un qui a déjà un identifiant dans le projet, indiquer son e-mail et laisser le mot de passe vide : il garde le sien.
 
-**Être prévenu des réservations et commandes** : il n'y a pas d'e-mail ni de SMS automatique. Gardez l'outil ouvert
-(ordinateur ou tablette du restaurant) : toutes les minutes, il regarde s'il y a du nouveau et affiche le nombre
+---
+
+## Étape 4 bis — Alerte par e-mail à chaque commande, réservation ou demande d'inscription (15 minutes)
+
+À chaque **commande**, **réservation** ou **demande d'inscription au club** faite sur le site, un e-mail part vers les adresses
+choisies (le client ne le reçoit pas). C'est la fonction « lexpress-notifier », envoyée par la boîte Gmail du restaurant.
+
+1. **Supabase → SQL Editor** : coller tout le fichier `supabase.sql` → *Run* (sans risque, même s'il a déjà été lancé :
+   il ajoute seulement ce qui manque — colonnes « notifie », « debut », « fin », réglage interne et déclencheur).
+2. **Mot de passe d'application Gmail** (sur le compte Gmail qui enverra les alertes, par ex. restaurant.lexpress97110@gmail.com) :
+   *Gérer votre compte Google → Sécurité → Validation en deux étapes* (à activer si ce n'est pas fait),
+   puis rechercher **« Mots de passe des applications »** → nom « Site L'Express » → *Créer* → noter les **16 lettres**.
+3. **Supabase → Edge Functions → Secrets** (ou *Project Settings → Edge Functions*) → ajouter :
+   - `GMAIL_USER` = l'adresse Gmail de l'étape 2 ;
+   - `GMAIL_APP_PASSWORD` = les 16 lettres (les espaces ne gênent pas) ;
+   - `NOTIF_DESTINATAIRES` = les adresses qui reçoivent les alertes, séparées par des virgules.
+   Ces adresses et ce mot de passe restent **uniquement** dans Supabase (jamais dans GitHub ni dans `config.js`).
+4. **GitHub → Actions → « Fonctions Supabase » → Run workflow** (installe « lexpress-notifier » à côté de « lexpress-comptes »).
+   Si l'action échoue avec une erreur d'accès, le jeton Supabase a expiré : en recréer un (étape 4) et remplacer le secret `SUPABASE_ACCESS_TOKEN`.
+5. Essai : faire une réservation sur le site → l'e-mail arrive en moins d'une minute (regarder aussi dans « Spam » la première fois).
+
+Si la fonction n'est pas installée ou que Gmail refuse, **rien n'est bloqué** : la demande arrive quand même dans l'outil.
+En plus, l'outil ouvert (ordinateur ou tablette du restaurant) regarde toutes les minutes s'il y a du nouveau et affiche le nombre
 sur l'onglet **Site internet** et dans le titre de l'onglet du navigateur, par exemple « (2) Restaurant L'Express — Gestion ».
+
+**WhatsApp** : aucun réglage. Le numéro est dans `config.js` (`whatsapp`) ; les boutons « Commander par WhatsApp » et
+« Réserver par WhatsApp » ouvrent WhatsApp chez le client avec un message déjà rempli, envoyé à ce numéro. Laisser vide pour masquer les boutons.
 
 ---
 
@@ -166,14 +190,16 @@ S'il est en pause : supabase.com → le projet → *Restore*.
   - « Fichier Word » : le modèle Word habituel, rempli ;
   - Style « Modèle habituel » ou « Affiche couleur » ;
   - **« Publier sur le site »** : le menu de la semaine apparaît immédiatement sur le site.
-- **Courses du marché** : la liste habituelle, on écrit quantité et prix, le total se fait seul. Le bouton ✕ supprime une ligne, « + Ajouter une ligne » en crée une. **« Enregistrer le bon »** le range dans « Bons enregistrés » (et propose de l'ajouter aux factures du mois). Depuis « Bons enregistrés » : Ouvrir, Imprimer, Excel ou supprimer. « Imprimer une liste vierge » pour le marché.
+- **Achats** :
+  - **Achats sur le marché** : la liste habituelle, on écrit quantité et prix, le total se fait seul. Le bouton ✕ supprime une ligne, « + Ajouter une ligne » en crée une. **« Enregistrer le bon »** le range dans « Bons enregistrés » (et propose de l'ajouter aux factures du mois). Depuis « Bons enregistrés » : Ouvrir, Imprimer, Excel ou supprimer. « Imprimer une liste vierge » pour le marché.
+  - **Approvisionnement** : la semaine du lundi au samedi ; pour chaque jour, les plats prévus (repris des menus) et les lignes à remplir (produit et quantité, « + Ajouter une ligne » si besoin). « Imprimer menu + approvisionnement » donne la feuille habituelle « Menu de la semaine » (format paysage) ; « Feuille vierge à remplir » la donne vide.
 - **Factures reçues** (fournisseurs) : « Saisir une facture » (fournisseur écrit librement, montant TTC, la TVA de 8,5 % est calculée) ; « Factures enregistrées » montre toutes les factures du mois, avec modification et suppression. En fin de mois : « Excel pour le comptable » ou « Imprimer le relevé du mois » (PDF).
 - **Factures et courriers** :
   - **Factures clients** (factures que le restaurant fait à un client : repas de groupe, traiteur, mairie…) : nom et adresse du client, lignes (quantité, prix TTC ou HT, TVA 8,5 % / 2,1 % / 0 %), le total se calcule seul.
     « Enregistrer la facture » lui donne le **numéro suivant** (2026-001, 2026-002…). « Aperçu et impression » → imprimer ou PDF. Dans la liste : cocher « payée », Ouvrir, Imprimer, Copier (refaire la même facture pour un autre jour), Excel de l'année pour le comptable.
     **À faire une fois** : en bas de la page, remplir SIRET, forme de l'entreprise, n° de TVA, IBAN (mentions obligatoires). Faire valider le modèle et les taux de TVA par le comptable.
   - **Courriers** : avec l'en-tête du restaurant, avec l'adresse en texte simple, ou sans en-tête ; destinataire, objet, texte, signature. Enregistrer, imprimer (PDF) ou « Fichier Word » pour le retoucher.
-- **Site internet** : réservations (Confirmer / Annuler), commandes à emporter (Prête / Retirée), avis (Publier / Supprimer), **actualités** (titre, texte, photo facultative → page d'accueil du site), **clients** (accepter les demandes, ajouter au comptoir, Excel, Désinscrire). **Offres** : écrire l'objet et le message, puis « Préparer l'e-mail dans Gmail » (s'ouvre dans la boîte Gmail du restaurant, clients en copie cachée : vérifier puis Envoyer) ; pour les SMS, « Copier les numéros de portable » et « Copier le message », puis envoi groupé depuis le téléphone du restaurant. Si un client répond STOP : « Désinscrire ».
+- **Site internet** : réservations (Confirmer / Annuler), commandes à emporter (Prête / Retirée), avis (Publier / Supprimer), **actualités** (titre, texte, photo facultative → page d'accueil du site ; « Activée » ou non, **début** « Tout de suite » ou à une date, **fin** « Jamais » ou à une date : on peut les préparer à l'avance ; dans la liste : programmée / en ligne / terminée / désactivée, avec Modifier, Activer / Désactiver), **boissons** (catégories et boissons, détail et prix facultatifs ; « Publier la carte sur le site » l'affiche sous le menu de la semaine, « Retirer la carte du site » la cache), **clients** (accepter les demandes, ajouter au comptoir, Excel, Désinscrire). **Offres** : écrire l'objet et le message, puis « Préparer l'e-mail dans Gmail » (s'ouvre dans la boîte Gmail du restaurant, clients en copie cachée : vérifier puis Envoyer) ; pour les SMS, « Copier les numéros de portable » et « Copier le message », puis envoi groupé depuis le téléphone du restaurant. Si un client répond STOP : « Désinscrire ».
 - **Compte et sauvegarde** : changer son mot de passe ; télécharger une copie de sécurité (conseillé une fois par mois) ; pour le super admin : comptes et restauration.
 
 ## Essayer sans rien installer
