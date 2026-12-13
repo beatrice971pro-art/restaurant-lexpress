@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /import/
+
+Sitemap: https://restaurant-lexpress97110.fr/sitemap.xml
