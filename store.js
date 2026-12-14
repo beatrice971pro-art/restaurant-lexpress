@@ -117,6 +117,21 @@
       return data;
     },
 
+    /* Historique des connexions et actions (lecture : super admin seulement ; écrit par la base) */
+    journal: {
+      async list({ depuis, type, limit = 300, avant } = {}) {
+        if (!online) return [];
+        let q = sb.from('journal').select('*').order('maj_le', { ascending: false }).limit(limit);
+        if (depuis) q = q.gte('maj_le', depuis);
+        if (avant) q = q.lt('maj_le', avant);
+        if (type) q = q.eq('type', type);
+        return chk(await q);
+      },
+      /* connexion | ouverture | deconnexion — n'empêche jamais rien si ça échoue */
+      async noter(evenement) { if (online) { try { await sb.rpc('noter_connexion', { evenement }); } catch (e) {} } },
+      async echec(email) { if (online) { try { await sb.rpc('noter_echec', { p_email: email }); } catch (e) {} } }
+    },
+
     /* Connexion (mode en ligne uniquement) */
     async session() { if (!online) return { demo: true }; const { data } = await sb.auth.getSession(); return data.session; },
     async login(email, password) { chk(await sb.auth.signInWithPassword({ email, password })); },
