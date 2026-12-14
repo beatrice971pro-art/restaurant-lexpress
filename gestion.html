@@ -580,6 +580,15 @@ details.card summary{cursor:pointer;font-size:18px;min-height:40px;display:flex;
       <div><label for="ad-pw">Mot de passe provisoire</label><input id="ad-pw" type="text" autocomplete="off" placeholder="8 caractères (nouvelle personne)"></div>
       <div><label for="ad-role">Rôle</label><select id="ad-role"><option value="gerant">Gérant</option><option value="admin">Super admin</option></select></div></div>
     <button class="btn main" id="ad-go" style="margin-top:12px">Créer le compte</button></div>
+  <div class="card" id="jr" hidden><h2>Historique des connexions et actions</h2>
+    <p>Qui s'est connecté, quand, avec quel appareil, et qui a ajouté, modifié, supprimé ou publié quoi. Les actions répétées en peu de temps (ex. la saisie d'un menu) sont regroupées sur une ligne. Gardé 1 an, puis effacé automatiquement. Personne ne peut le modifier ni l'effacer.</p>
+    <div class="row">
+      <div><label for="jr-per">Période</label><select id="jr-per"><option value="1">Aujourd'hui</option><option value="7" selected>7 derniers jours</option><option value="30">30 derniers jours</option><option value="365">Toute l'année</option></select></div>
+      <div><label for="jr-type">Quoi</label><select id="jr-type"><option value="">Tout</option><option value="connexion">Connexions seulement</option><option value="action">Actions seulement</option></select></div>
+      <div><label for="jr-qui">Personne</label><select id="jr-qui"><option value="">Tout le monde</option></select></div>
+      <div><label for="jr-q">Rechercher</label><input id="jr-q" type="search" placeholder="ex : facture, Dupont…"></div></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0"><button class="btn small" id="jr-load">Actualiser</button><button class="btn small" id="jr-xls">Excel de l'historique</button></div>
+    <div class="scroll" id="jr-list"></div></div>
   <div class="card"><h2>Faire une copie de sécurité</h2><p>Crée un fichier avec tous les menus, courses, factures et courriers.</p><button class="btn main" id="bk-save">Télécharger la sauvegarde</button></div>
   <div class="card" id="restore"><h2>Remettre une sauvegarde</h2><p>Attention : remplace les données actuelles par celles du fichier.</p><input type="file" id="bk-file" accept=".json,application/json"></div>
   <div class="card"><h2>Aide</h2>
@@ -1190,7 +1199,7 @@ $('#b-pub').onclick=async()=>{const d=bClean();if(!d.categories.length){toast('A
 $('#b-off').onclick=async()=>{if(!await ask('Retirer la carte des boissons du site ? Elle reste enregistrée ici.'))return;
   try{await Store.publishCarte(null);toast('Carte retirée du site');bLoadPub()}catch(e){toast('Échec : '+e.message,1)}};
 $('#s-refresh').onclick=loadSite;
-$('#s-go').onclick=async()=>{try{await Store.login($('#s-email').value,$('#s-pw').value);loadSite()}catch(e){toast('Connexion refusée : vérifiez e-mail et mot de passe',1)}};
+$('#s-go').onclick=async()=>{try{await Store.login($('#s-email').value,$('#s-pw').value);Store.journal.noter('connexion');loadSite()}catch(e){Store.journal.echec($('#s-email').value.trim());toast('Connexion refusée : vérifiez e-mail et mot de passe',1)}};
 setInterval(()=>{if(document.visibilityState==='visible')loadSite()},60000);
 
 /* ================= SAUVEGARDE ================= */
@@ -1403,13 +1412,17 @@ show(['menus','achats','factures','docs','site','sauv'].includes(start)?start:'m
 
 /* ================= CONNEXION, COMPTES ================= */
 const ROLE={admin:'Super admin',gerant:'Gérant'};
+let justLogged=false;
 function gate(msg){$('#gate').hidden=false;$('#g-err').textContent=msg||'';setTimeout(()=>$('#g-email').focus(),50)}
 $('#gate').onsubmit=async e=>{e.preventDefault();$('#g-err').textContent='';$('#g-go').disabled=true;
-  try{await Store.login($('#g-email').value.trim(),$('#g-pw').value);$('#g-pw').value='';await boot()}
-  catch(x){$('#g-err').textContent='E-mail ou mot de passe incorrect.'}$('#g-go').disabled=false};
+  let ok=false;
+  try{await Store.login($('#g-email').value.trim(),$('#g-pw').value);ok=true}
+  catch(x){$('#g-err').textContent='E-mail ou mot de passe incorrect.';Store.journal.echec($('#g-email').value.trim())}
+  if(ok){$('#g-pw').value='';justLogged=true;await boot()}$('#g-go').disabled=false};
 $('#logout').onclick=async()=>{await cloudSave();
   if(unsynced()&&!await ask("Des modifications ne sont pas encore enregistrées en ligne (pas de connexion). Se déconnecter quand même ? Elles seraient perdues."))return;
   if(!unsynced()&&!await ask('Se déconnecter ?'))return;
+  await Store.journal.noter('deconnexion');
   await Store.logout();try{localStorage.removeItem(KEY);Object.keys(localStorage).filter(k=>k.startsWith(DK)).forEach(k=>localStorage.removeItem(k))}catch(e){}location.reload()};
 async function boot(){
   if(Store.online){
@@ -1417,6 +1430,7 @@ async function boot(){
     if(!ME){gate();return}
     if(!ME.role){await Store.logout();ME=null;gate("Ce compte n'a pas accès à l'outil. Demandez au super administrateur.");return}
     $('#gate').hidden=true;setSync('Chargement…');
+    Store.journal.noter(justLogged?'connexion':'ouverture');justLogged=false;
     try{await pull(true);renderAll()}catch(e){toast('Données en ligne indisponibles : '+e.message,1)}
     cloudSave();
   }else ME=await Store.me();
@@ -1425,7 +1439,8 @@ async function boot(){
   $('#mc-pw').hidden=!Store.online;
   $('#sv-intro').textContent=Store.online?'Tout est enregistré automatiquement en ligne : vous retrouvez les mêmes données sur tous vos appareils. Une copie de sécurité de temps en temps reste conseillée.':'Mode démonstration : tout est enregistré sur cet ordinateur. Faites une copie de sécurité de temps en temps (clé USB, e-mail).';
   $('#adm').hidden=!(Store.online&&ME.role==='admin');$('#restore').hidden=Store.online&&ME.role!=='admin';
-  if(!$('#adm').hidden)loadComptes();
+  $('#jr').hidden=$('#adm').hidden;
+  if(!$('#adm').hidden){loadComptes();loadJournal()}
   loadSite();
   runImport();
 }
@@ -1464,6 +1479,31 @@ window.addEventListener('hashchange',runImport);
 $('#pw-go').onclick=async()=>{const a=$('#pw1').value,b=$('#pw2').value;
   if(a.length<8){toast('8 caractères minimum',1);return}if(a!==b){toast('Les deux mots de passe sont différents',1);return}
   try{await Store.changePassword(a);$('#pw1').value=$('#pw2').value='';toast('✓ Mot de passe changé')}catch(e){toast('Échec : '+e.message,1)}};
+/* ---- historique des connexions et actions (super admin) ---- */
+let JR=[];
+const jrTxt=r=>[r.qui,r.action,r.objet,r.detail,r.appareil].filter(Boolean).join(' ').toLowerCase();
+async function loadJournal(){if($('#jr').hidden)return;
+  const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-(+$('#jr-per').value-1));
+  $('#jr-list').innerHTML='<div class="empty">Chargement…</div>';
+  try{JR=await Store.journal.list({depuis:d.toISOString(),type:$('#jr-type').value||undefined,limit:2000});
+    const cur=$('#jr-qui').value,noms=[...new Set(JR.map(r=>r.qui).filter(Boolean))].sort();
+    $('#jr-qui').innerHTML='<option value="">Tout le monde</option>'+noms.map(n=>`<option${n===cur?' selected':''}>${esc(n)}</option>`).join('');
+    renderJournal()}
+  catch(e){$('#jr-list').innerHTML=`<div class="note">Historique indisponible : ${esc(e.message)}. (Le fichier supabase.sql a-t-il été relancé dans Supabase ? Voir LISEZMOI.)</div>`}}
+function jrFiltre(){const q=$('#jr-q').value.trim().toLowerCase(),p=$('#jr-qui').value;return JR.filter(r=>(!p||r.qui===p)&&(!q||jrTxt(r).includes(q)))}
+function renderJournal(){const L=jrFiltre();
+  const sm='style="color:var(--ink2);font-size:14px"';
+  $('#jr-list').innerHTML=L.length?`<table class="tbl"><thead><tr><th>Quand, qui</th><th>Quoi</th></tr></thead><tbody>${L.map(r=>{
+    const rep=r.nb>1?` · ${r.nb} fois depuis ${esc(new Date(r.created_at).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}))}`:'';
+    const bad=r.action==='Connexion refusée'||r.action==='Suppression'||r.action==='Retrait de l’accès';
+    return `<tr><td style="white-space:nowrap;vertical-align:top">${esc(when(r.maj_le))}<br><b>${esc(r.qui||'—')}</b></td><td style="vertical-align:top"><span${bad?' style="color:#b3261e;font-weight:700"':' style="font-weight:700"'}>${esc(r.action)}${r.objet?' · '+esc(r.objet):''}</span>${r.detail?'<br>'+esc(r.detail):''}<br><span ${sm}>${esc(r.appareil||'appareil inconnu')}${rep}</span></td></tr>`}).join('')}</tbody></table>`
+    :'<div class="empty">Rien dans l\'historique pour ces critères.</div>'}
+$('#jr-load').onclick=loadJournal;$('#jr-per').onchange=loadJournal;$('#jr-type').onchange=loadJournal;
+$('#jr-qui').onchange=renderJournal;$('#jr-q').oninput=renderJournal;
+$('#jr-xls').onclick=()=>{const L=jrFiltre();if(!L.length){toast('Rien à exporter',1);return}if(!window.XLSX){toast('Excel pas encore chargé, réessayez',1);return}
+  const R=L.map(r=>({'Date':new Date(r.maj_le).toLocaleString('fr-FR'),'Première fois':r.nb>1?new Date(r.created_at).toLocaleString('fr-FR'):'','Nombre':r.nb,'Qui':r.qui||'','Action':r.action,'Quoi':r.objet||'','Détail':r.detail||'','Appareil':r.appareil||''}));
+  const ws=XLSX.utils.json_to_sheet(R);ws['!cols']=[{wch:20},{wch:20},{wch:8},{wch:16},{wch:22},{wch:24},{wch:50},{wch:20}];
+  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Historique');XLSX.writeFile(wb,`Historique_LExpress_${iso(new Date())}.xlsx`);toast('Fichier Excel créé (Téléchargements)')};
 async function loadComptes(){
   try{const L=(await Store.comptes('list')).comptes||[];
     $('#adm-list').innerHTML=`<table class="tbl"><thead><tr><th>Nom</th><th>E-mail</th><th>Rôle</th><th>Dernière connexion</th><th></th></tr></thead><tbody>${L.map(c=>`<tr><td><b>${esc(c.nom)}</b></td><td>${esc(c.email)}</td><td>${esc(ROLE[c.role]||'sans accès')}</td><td>${c.last_sign_in_at?esc(when(c.last_sign_in_at)):'jamais'}</td>

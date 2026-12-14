@@ -45,6 +45,30 @@ async function tousLesUtilisateurs(): Promise<any[]> {
   }
   return out;
 }
+/* appareil d'après le navigateur (ex. « iPhone · Safari »), comme dans la base */
+function appareil(ua: string): string | null {
+  const u = ua.toLowerCase(); if (!u) return null;
+  const sys = u.includes("iphone") ? "iPhone" : u.includes("ipad") ? "iPad" : u.includes("android") ? "Android"
+    : u.includes("windows") ? "PC Windows" : u.includes("macintosh") ? "Mac" : u.includes("linux") ? "Linux" : "Autre";
+  const nav = u.includes("edg") ? "Edge" : (u.includes("crios") || u.includes("chrome")) ? "Chrome"
+    : (u.includes("fxios") || u.includes("firefox")) ? "Firefox" : u.includes("safari") ? "Safari" : "";
+  return nav ? `${sys} · ${nav}` : sys;
+}
+/* historique (table lexpress.journal) : un échec ici ne bloque jamais l'action */
+async function noter(req: Request, me: any, qui: string, action: string, detail: string) {
+  try {
+    await api(`/rest/v1/journal`, { method: "POST", headers: { Prefer: "return=minimal" }, body: JSON.stringify({
+      user_id: me.id, qui, type: "action", action, objet: "Compte de l'outil", detail: detail.slice(0, 300),
+      appareil: appareil(req.headers.get("user-agent") || ""),
+    }) });
+  } catch { /* journal pas encore installé */ }
+}
+const ROLES: Record<string, string> = { admin: "super admin", gerant: "gérant" };
+async function nomCompte(id: string) {
+  const p = (await api(`/rest/v1/profils?user_id=eq.${id}&select=nom`).catch(() => null))?.[0];
+  return p?.nom || "";
+}
+
 const aAcces = async (id: string) => !!(await api(`/rest/v1/profils?user_id=eq.${id}&select=user_id`))?.[0];
 
 Deno.serve(async (req) => {
@@ -55,9 +79,10 @@ Deno.serve(async (req) => {
   const who = await fetch(`${URL_}/auth/v1/user`, { headers: { apikey: env("SUPABASE_ANON_KEY"), Authorization: req.headers.get("authorization") || "" } });
   if (!who.ok) return json({ error: "Connexion requise" }, 401);
   const me = await who.json();
-  const prof = await api(`/rest/v1/profils?user_id=eq.${me.id}&select=role`);
+  const prof = await api(`/rest/v1/profils?user_id=eq.${me.id}&select=role,nom`);
   if (!prof?.[0] || prof[0].role !== "admin") return json({ error: "Réservé au super administrateur" }, 403);
 
+  const qui = prof[0].nom || me.email || "";
   let p: any;
   try { p = await req.json(); } catch { return json({ error: "Requête invalide" }, 400); }
 
@@ -84,18 +109,22 @@ Deno.serve(async (req) => {
         id = (await api(`/auth/v1/admin/users`, { method: "POST", body: JSON.stringify({ email, password, email_confirm: true }) })).id;
       }
       await api(`/rest/v1/profils`, { method: "POST", headers: { Prefer: "resolution=merge-duplicates" }, body: JSON.stringify({ user_id: id, nom, role }) });
+      await noter(req, me, qui, deja ? "Accès donné" : "Création", `${nom || email} (${email}) · ${ROLES[role]}`);
       return json({ ok: true, id, existant: deja });
     }
     if (p.action === "password") {
       if (!uuid(p.user_id) || String(p.password || "").length < 8) return json({ error: "Mot de passe : 8 caractères minimum" }, 400);
       if (!(await aAcces(p.user_id))) return json({ error: "Cette personne n'a pas accès au restaurant" }, 403);
       await api(`/auth/v1/admin/users/${p.user_id}`, { method: "PUT", body: JSON.stringify({ password: String(p.password) }) });
+      await noter(req, me, qui, "Nouveau mot de passe", (await nomCompte(p.user_id)) || p.user_id);
       return json({ ok: true });
     }
     if (p.action === "delete") {
       if (!uuid(p.user_id)) return json({ error: "Compte inconnu" }, 400);
       if (p.user_id === me.id) return json({ error: "Vous ne pouvez pas retirer votre propre accès" }, 400);
+      const nomRetire = await nomCompte(p.user_id);
       await api(`/rest/v1/profils?user_id=eq.${p.user_id}`, { method: "DELETE" });
+      await noter(req, me, qui, "Retrait de l’accès", nomRetire || p.user_id);
       return json({ ok: true });
     }
     return json({ error: "Action inconnue" }, 400);
