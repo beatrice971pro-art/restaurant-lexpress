@@ -1057,7 +1057,7 @@ $('#s-tabs').onclick=e=>{const b=e.target.closest('[data-v]');if(b)sShow(b.datas
 var CL=[];
 const cnt=n=>n?`<span class="badge">${n}</span>`:'';
 async function loadSite(){
-  $('#s-mode').innerHTML=Store.online?'':`<div class="note"><b>Mode démonstration.</b> Le site n'est pas encore relié à la base de données : seules les demandes faites sur le site <b>depuis cet ordinateur</b> apparaissent ici. Pour recevoir celles des clients, suivez le fichier LISEZMOI.</div>`;
+  $('#s-mode').innerHTML=Store.online?'':`<div class="note"><b>Mode démonstration.</b> Le site n'est pas encore relié à la base de données : seules les demandes faites sur le site <b>depuis cet ordinateur</b> apparaissent ici. Pour recevoir celles des clients, suivez le mode opératoire.</div>`;
   const ses=await Store.session().catch(()=>null);
   $('#s-login').hidden=!!ses;$('#s-lists').hidden=!ses;
   if(!ses)return;
@@ -1489,7 +1489,7 @@ async function loadJournal(){if($('#jr').hidden)return;
     const cur=$('#jr-qui').value,noms=[...new Set(JR.map(r=>r.qui).filter(Boolean))].sort();
     $('#jr-qui').innerHTML='<option value="">Tout le monde</option>'+noms.map(n=>`<option${n===cur?' selected':''}>${esc(n)}</option>`).join('');
     renderJournal()}
-  catch(e){$('#jr-list').innerHTML=`<div class="note">Historique indisponible : ${esc(e.message)}. (Le fichier supabase.sql a-t-il été relancé dans Supabase ? Voir LISEZMOI.)</div>`}}
+  catch(e){$('#jr-list').innerHTML=`<div class="note">Historique indisponible : ${esc(e.message)}. (Le fichier supabase.sql a-t-il été relancé dans Supabase ? Voir le mode opératoire.)</div>`}}
 function jrFiltre(){const q=$('#jr-q').value.trim().toLowerCase(),p=$('#jr-qui').value;return JR.filter(r=>(!p||r.qui===p)&&(!q||jrTxt(r).includes(q)))}
 function renderJournal(){const L=jrFiltre();
   const sm='style="color:var(--ink2);font-size:14px"';
@@ -1508,7 +1508,7 @@ async function loadComptes(){
   try{const L=(await Store.comptes('list')).comptes||[];
     $('#adm-list').innerHTML=`<table class="tbl"><thead><tr><th>Nom</th><th>E-mail</th><th>Rôle</th><th>Dernière connexion</th><th></th></tr></thead><tbody>${L.map(c=>`<tr><td><b>${esc(c.nom)}</b></td><td>${esc(c.email)}</td><td>${esc(ROLE[c.role]||'sans accès')}</td><td>${c.last_sign_in_at?esc(when(c.last_sign_in_at)):'jamais'}</td>
       <td style="white-space:nowrap"><button class="btn small" data-cp="${esc(c.id)}" data-em="${esc(c.email)}">Nouveau mot de passe</button> ${c.id===ME.id?'':`<button class="btn small danger" data-cd="${esc(c.id)}" data-em="${esc(c.email)}">Retirer l'accès</button>`}</td></tr>`).join('')}</tbody></table>`}
-  catch(e){$('#adm-list').innerHTML=`<div class="note">Liste des comptes indisponible : ${esc(e.message)}. (La fonction « lexpress-comptes » est-elle installée ? Voir LISEZMOI.)</div>`}}
+  catch(e){$('#adm-list').innerHTML=`<div class="note">Liste des comptes indisponible : ${esc(e.message)}. (La fonction « lexpress-comptes » est-elle installée ? Voir le mode opératoire.)</div>`}}
 $('#adm-list').onclick=async e=>{const p=e.target.closest('[data-cp]'),d=e.target.closest('[data-cd]');
   try{if(p){const pw=prompt('Nouveau mot de passe pour '+p.dataset.em+' (8 caractères minimum) :');if(!pw)return;if(pw.length<8){toast('8 caractères minimum',1);return}
       await Store.comptes('password',{user_id:p.dataset.cp,password:pw});toast('✓ Mot de passe changé pour '+p.dataset.em)}
