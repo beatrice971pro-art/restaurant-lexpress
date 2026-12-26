@@ -4,7 +4,7 @@
    ============================================================ */
 window.LEXPRESS = {
 
-  /* 1) Base de données Supabase (gratuite) — voir LISEZMOI.md, étape 1.
+  /* 1) Base de données Supabase (gratuite) — voir le mode opératoire (gardé à part), étape 1.
         Tant que ces deux lignes sont vides, tout fonctionne en « mode démo »
         (les données restent dans le navigateur de cet ordinateur). */
   supabaseUrl: "https://oyrheihunysjkfgtisle.supabase.co",          // ex : "https://abcdefgh.supabase.co"
