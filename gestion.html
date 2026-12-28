@@ -177,8 +177,10 @@ input:focus,select:focus,textarea:focus{border-color:var(--blue);outline:none}
 .cl .mdj{font-style:italic;font-size:20pt;margin:1.5mm 0 1.5mm}
 .cl table{width:100%;border-collapse:collapse;text-align:left;font-size:calc(10.5pt*var(--k,1))}
 .cl .li{margin:.5mm 0}
-/* puce devant chaque plat ; la suite d'une ligne longue s'aligne sous le texte */
-.sheet .li{position:relative;padding-left:.85em}.sheet .li::before{content:"•";position:absolute;left:0;font-weight:700}.fun .li::before{color:#e0582a}
+/* puce devant chaque plat, différente pour chaque menu (● ◆ ■) ; la suite d'une ligne longue s'aligne sous le texte */
+.sheet .li{position:relative;padding-left:1em}.sheet .li::before{content:"";position:absolute;left:.12em;top:.42em;width:.46em;height:.46em;background:#000}
+.sheet .li[data-p="●"]::before{border-radius:50%}.sheet .li[data-p="◆"]::before{transform:rotate(45deg)}
+.fun .li::before{background:#e0582a}.fun .li[data-p="◆"]::before{background:#2f6fb0}.fun .li[data-p="■"]::before{background:#2e7d32}
 .cl th{border:1px solid #000;font-size:12pt;padding:1mm}
 .cl td{border:1px solid #000;padding:1mm 1.5mm;vertical-align:top;width:33.3%}
 .cl td .tt{display:block;text-align:center;font-weight:700;margin-bottom:1mm}
@@ -796,14 +798,15 @@ $('#copy-prev').onclick=async()=>{
 $('#clear-day').onclick=async()=>{if(!await ask('Vider complètement le menu de '+JOURS[di]+' ?'))return;const nb=nbM(week().days[di]);week().days[di]={...newDay(-1),nb};save('#sv-menus');renderWeek()};
 
 /* ----- documents imprimables ----- */
-const line=(m,k)=>m[k]&&m[k].trim()?`<div class="li">${esc(m[k])}</div>`:'';
+const PUCES=['●','◆','■']; // menu I, II, III
+const line=(m,k,mi)=>m[k]&&m[k].trim()?`<div class="li" data-p="${PUCES[mi]}">${esc(m[k])}</div>`:'';
 const ICO={pin:'M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z',phone:'M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z',mail:'M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 4-8 5-8-5V6l8 5 8-5z',fb:'M22 12a10 10 0 1 0-11.56 9.88v-6.99H7.9V12h2.54V9.8c0-2.5 1.49-3.89 3.78-3.89 1.09 0 2.24.2 2.24.2v2.46h-1.26c-1.24 0-1.63.77-1.63 1.56V12h2.78l-.44 2.89h-2.34v6.99A10 10 0 0 0 22 12z'};
 const ic=k=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICO[k]}"/></svg>`;
 const headerBlock=(cls='')=>`<div class="hd ${cls}"><img class="logo" src="assets/logo.jpg" alt="Restaurant L'Express"><div class="coords"><span>${ic('pin')}${esc(C.adresseVue)} – ${esc(C.ville)}</span><span>${ic('phone')}${esc(C.telephone)}</span><span>${ic('mail')}${esc(C.email)}</span><span>${ic('fb')}${esc(C.facebook)}</span></div></div>`;
 function pageClassic(i){
   const D=week().days[i],E=enfant(),d=addD(wk,i);
-  const plat=(m,mi,p)=>`<td><span class="tt">PLAT ${NR[mi]} : ${esc(p)}</span>${line(m,'plat')}${line(m,'accomp')}</td>`;
-  const rows=menusDe(D).map((m,mi)=>m.plat.trim()?`<tr><td><span class="tt">MENU ${NR[mi]} : ${esc(m.prix_menu)}</span>${Object.keys(LIGNES).map(k=>line(m,k)).join('')}</td>${plat(m,mi,m.prix_sp)}${plat(m,mi,m.prix_ep)}</tr>`:'').join('');
+  const plat=(m,mi,p)=>`<td><span class="tt">PLAT ${NR[mi]} : ${esc(p)}</span>${line(m,'plat',mi)}${line(m,'accomp',mi)}</td>`;
+  const rows=menusDe(D).map((m,mi)=>m.plat.trim()?`<tr><td><span class="tt">MENU ${NR[mi]} : ${esc(m.prix_menu)}</span>${Object.keys(LIGNES).map(k=>line(m,k,mi)).join('')}</td>${plat(m,mi,m.prix_sp)}${plat(m,mi,m.prix_ep)}</tr>`:'').join('');
   return`<div class="sheet cl jour" data-kmax="1.2">${headerBlock()}
   <div class="date">${esc((JOURS[i]+' '+longDate(d)).toUpperCase())}</div>
   <div class="prop">LE CHEF VOUS PROPOSE <img src="assets/badge.png" alt=""></div>
@@ -824,7 +827,7 @@ function pageFun(i){
   const M=menusDe(D).map((m,mi)=>({m,mi})).filter(x=>x.m.plat.trim());
   const L=Object.keys(LIGNES).filter(k=>M.some(x=>x.m[k].trim())); // lignes communes aux cartes : tout reste aligné d'un menu à l'autre
   const cards=M.map(({m,mi})=>`<div class="mc" style="grid-row:span ${L.length+2}"><div class="pr">${short(m.prix_menu)}<small>le menu</small></div><h4>Menu ${NR[mi]}</h4>
-    ${L.map(k=>`<div class="l${m[k].trim()?' li':''}">${esc(m[k])}</div>`).join('')}
+    ${L.map(k=>`<div class="l${m[k].trim()?' li':''}" data-p="${PUCES[mi]}">${esc(m[k])}</div>`).join('')}
     <div class="emp">Plat seul sur place : ${short(m.prix_sp)}<br>Plat à emporter : ${short(m.prix_ep)}</div></div>`).join('');
   return`<div class="sheet fun" data-kmax="1.25">${headerBlock()}<div class="dn">${JOURS[i]} ${esc(longDate(d))}</div>
   <div class="intro"><img src="assets/badge.png" alt=""><span>Le chef vous propose ${nbTxt(D)} et 1 plat enfant, confectionnés et cuisinés ce jour</span></div>
@@ -881,7 +884,7 @@ function docx(){
   if(!window.PizZip||!window.docxtemplater||!window.MODELE_MENU_DOCX){toast('Le modèle Word se charge encore, réessayez',1);return}
   const D=week().days[di],E=enfant(),d=addD(wk,di);
   const v={date:(JOURS[di]+' '+longDate(d)).toUpperCase(),conseil:D.conseil,enf_sp:E.sp,enf_ae:E.ae,enf_compo:E.compo};
-  menusDe(D).forEach((m,mi)=>Object.entries(m).forEach(([k,x])=>v[`m${mi+1}_${k}`]=LIGNES[k]&&x.trim()?'• '+x:x));
+  menusDe(D).forEach((m,mi)=>Object.entries(m).forEach(([k,x])=>v[`m${mi+1}_${k}`]=LIGNES[k]&&x.trim()?PUCES[mi]+' '+x:x));
   const bin=atob(window.MODELE_MENU_DOCX);
   const zip=new PizZip(bin),W='word/document.xml';let x=zip.file(W).asText().replace('>3 menus et','>'+nbTxt(D)+' et');
   if(nbM(D)===2)x=x.replace(/<w:tr[ >](?:(?!<\/w:tr>)[\s\S])*\{m3_prix_menu\}[\s\S]*?<\/w:tr>/,''); // 2 menus : la ligne du menu III disparaît
