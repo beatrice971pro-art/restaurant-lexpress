@@ -118,6 +118,7 @@ svg.i{width:1.15em;height:1.15em;fill:currentColor;flex:none;vertical-align:-.2e
 .daytabs .today{position:relative}
 .daytabs .today::after{content:"aujourd'hui";position:absolute;top:-9px;right:6px;background:var(--orange);color:#fff;font-size:10px;padding:1px 6px;border-radius:6px}
 .mgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:22px}
+.mgrid.n2{grid-template-columns:repeat(2,minmax(0,1fr))}.mgrid.n1{grid-template-columns:minmax(0,1fr)}
 .mc{background:#fff;border-radius:var(--r);padding:24px 22px 18px;position:relative;box-shadow:0 1px 0 var(--line),0 18px 30px -24px rgba(12,61,112,.35);display:flex;flex-direction:column}
 .mc h3{font-family:'Kaushan Script',cursive;font-weight:400;font-size:28px;color:var(--blue);margin-bottom:6px}
 .mc .pr{position:absolute;top:-14px;right:14px;width:78px;height:78px;border-radius:50%;background:var(--orange);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:900;font-size:21px;line-height:1;transform:rotate(8deg);box-shadow:0 8px 16px rgba(224,88,42,.35)}
@@ -262,7 +263,7 @@ footer a{color:#fff}
       <div>
         <p class="eyebrow">Restaurant L'Express · Pointe-à-Pitre</p>
         <h1>La cuisine du jour, <span class="script">depuis 1984</span></h1>
-        <p class="lead">Trois menus cuisinés le jour même, un plat pour les enfants, sur place ou à emporter, au cœur de Pointe-à-Pitre.<i id="accueil-txt"></i></p>
+        <p class="lead"><span id="lead-n">Trois menus cuisinés</span> le jour même, un plat pour les enfants, sur place ou à emporter, au cœur de Pointe-à-Pitre.<i id="accueil-txt"></i></p>
         <div class="cta"><a class="btn" href="#commander">Commander à emporter</a><a class="btn line" href="#reserver">Réserver une table</a></div>
       </div>
       <aside class="slate" aria-live="polite"><h2>Aujourd'hui</h2><div class="d" id="slate-d"></div><ul id="slate-l"><li><span>Chargement du menu…</span></li></ul><div id="slate-c"></div></aside>
@@ -295,7 +296,7 @@ footer a{color:#fff}
 
 <!-- ================= MENU DE LA SEMAINE ================= -->
 <div class="page" id="pg-menu">
-  <div class="ph"><div class="wrap"><h1>Le menu <span class="script">de la semaine</span></h1><p>Du lundi au samedi, le chef vous propose 3 menus et 1 plat spécial pour enfant, confectionnés et cuisinés le jour même.</p></div></div>
+  <div class="ph"><div class="wrap"><h1>Le menu <span class="script">de la semaine</span></h1><p><span id="ph-n">Du lundi au samedi, le chef vous propose 3 menus</span> et 1 plat spécial pour enfant, confectionnés et cuisinés le jour même.</p></div></div>
   <section class="band tight"><div class="wrap">
     <div class="daytabs" id="daytabs" role="group" aria-label="Choisir le jour"></div>
     <div id="menu-day"></div>
@@ -498,7 +499,7 @@ const longD=s=>pd(s).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',mo
 function dayHTML(j){
   const E=M.enfant||{};
   if(j.ferme)return`<div class="empty">Le restaurant est fermé ce ${esc(j.jour.toLowerCase())}${j.raison?' ('+esc(j.raison)+')':''}. À bientôt !</div>`;
-  return`<div class="mgrid">${j.menus.map(m=>`<article class="mc"><div class="pr">${shortP(m.prix_menu)}<small>le menu</small></div><h3>Menu ${esc(m.num)}</h3>
+  return`<div class="mgrid n${j.menus.length}">${j.menus.map(m=>`<article class="mc"><div class="pr">${shortP(m.prix_menu)}<small>le menu</small></div><h3>Menu ${esc(m.num)}</h3>
     ${[['🥗','Entrée',m.entree],['🍛','Plat',m.plat],['🍚','Accompagnement',m.accomp],['🍰','Dessert',m.fruit]].filter(x=>x[2]).map(([i,l,x])=>`<div class="ln"><span class="ic" aria-hidden="true">${i}</span><span><small>${l}</small>${esc(x)}</span></div>`).join('')}
     <div class="px"><span>Menu complet sur place</span><b>${esc(m.prix_menu)}</b><span>Plat seul sur place</span><b>${esc(m.prix_sp)}</b><span>Plat à emporter</span><b>${esc(m.prix_ep)}</b></div></article>`).join('')}</div>
     <div class="below${j.conseil?'':' solo'}">${j.conseil?`<div class="cons"><span class="st" aria-hidden="true">★</span><div><span class="lab">Le conseil du chef</span><span class="dish">${esc(j.conseil)}</span></div></div>`:''}
@@ -519,13 +520,16 @@ function renderHome(){
   $('#home-when').textContent=j.date===today?'du jour':'de '+j.jour.toLowerCase();
   $('#home-sub').textContent=(j.date===today?"Aujourd'hui, ":'')+longD(j.date)+' — sur place ou à emporter.';
   $('#home-menu').innerHTML=dayHTML(j);
+  if(j.menus.length===2)$('#lead-n').textContent='Deux menus cuisinés';
 }
 function renderTabs(){
   if(!M||!M.jours.length){$('#daytabs').innerHTML='';$('#menu-day').innerHTML='<div class="empty">Le menu de la semaine sera bientôt en ligne. Appelez-nous pour connaître les plats du jour !</div>';return}
   $('#daytabs').innerHTML=M.jours.map(j=>{const d=pd(j.date);return`<button data-d="${esc(j.date)}" aria-pressed="${j.date===sel}" class="${j.date===today?'today':''} ${j.ferme?'closed':''}">${esc(j.jour)}<small>${j.ferme?'fermé':d.getDate()+' '+MOIS[d.getMonth()]}</small></button>`}).join('');
   renderDay();
 }
-function renderDay(){const j=M.jours.find(x=>x.date===sel);if(j)$('#menu-day').innerHTML=dayHTML(j)}
+function renderDay(){const j=M.jours.find(x=>x.date===sel);if(!j)return;$('#menu-day').innerHTML=dayHTML(j);
+  /* la phrase suit le nombre de menus du jour choisi */
+  $('#ph-n').textContent=!j.ferme&&j.menus.length===2?`Ce ${j.jour.toLowerCase()}, le chef vous propose 2 menus`:'Du lundi au samedi, le chef vous propose 3 menus'}
 $('#daytabs').onclick=e=>{const b=e.target.closest('[data-d]');if(!b)return;sel=b.dataset.d;[...$('#daytabs').children].forEach(x=>x.setAttribute('aria-pressed',x===b));renderDay()};
 
 /* ---- actualités ---- */

@@ -78,6 +78,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--blue);outline:none}
 .openbar button{min-height:48px;padding:6px 22px;border-radius:10px;border:2px solid var(--line);background:#fff;font-weight:800;cursor:pointer}
 .openbar button[data-o="1"][aria-pressed=true]{background:var(--green);border-color:var(--green);color:#fff}
 .openbar button[data-o="0"][aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+.openbar button[data-n][aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
 .openbar input{flex:1;min-width:220px}
 .closed{background:#fff;border:2px dashed var(--line);border-radius:var(--r);padding:30px;text-align:center;color:var(--ink2);font-size:20px;margin-bottom:16px}
 .conseil-card{border-color:#f0c9b6;background:#fffaf6}.conseil-card h2{color:var(--orange)}.star{color:var(--orange)}
@@ -92,6 +93,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--blue);outline:none}
 .menus{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
 .mcard{background:#fff;border:1px solid var(--line);border-top:6px solid var(--blue);border-radius:var(--r);padding:14px}
 .mcard h3{font-family:'Kaushan Script',cursive;font-weight:400;font-size:28px;color:var(--blue);margin-bottom:8px}
+.menus.n2{grid-template-columns:repeat(2,minmax(0,1fr))}
 .mcard .f{margin-bottom:10px}
 .prices{background:var(--cream);border-radius:10px;padding:10px;display:grid;gap:8px}
 .prices div{display:grid;grid-template-columns:1fr 110px;align-items:center;gap:8px}
@@ -161,18 +163,24 @@ input:focus,select:focus,textarea:focus{border-color:var(--blue);outline:none}
 .sheet{width:210mm;min-height:297mm;margin:0 auto 24px;background:#fff;color:#000;box-shadow:0 6px 30px rgba(0,0,0,.35);padding:9mm 12mm;position:relative;overflow:hidden;font-family:Inter,Arial,sans-serif;font-size:11pt;line-height:1.3;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 /* modèle classique */
 .hd{text-align:center}
-.hd .logo{width:100%;height:auto;display:block;border-radius:2mm}
-.hd.sm .logo{width:150mm;margin:0 auto}
+.hd .logo{width:calc(100%*var(--logo,1));margin:0 auto;height:auto;display:block;border-radius:2mm}
+.hd.sm .logo{width:calc(150mm*var(--logo,1))}
 .hd .coords{display:flex;flex-wrap:wrap;justify-content:center;gap:1mm 4.5mm;font-size:8.6pt;color:#2f5479;margin-top:2mm;font-family:Inter,Arial,sans-serif}
 .hd .coords span{display:inline-flex;align-items:center;gap:1.5mm;white-space:nowrap}
 .hd svg{width:3.6mm;height:3.6mm;fill:currentColor;flex:none}
 .cl{text-align:center}
-.cl .date{font-size:16pt;font-weight:700;margin:2.5mm 0 1.5mm}
-.cl .prop{font-size:17pt;display:flex;align-items:center;justify-content:center;gap:3mm}
+.cl.jour,.wk{display:flex;flex-direction:column}.cl.jour{justify-content:space-between}
+.cl .date{font-size:16pt;font-weight:700;margin:6mm 0 4mm}
+.cl .prop{font-size:17pt;display:flex;align-items:center;justify-content:center;gap:3mm;margin-bottom:2mm}
 .cl .prop img{height:12mm}
 .cl .red{color:#e00000;font-weight:700;font-size:10.5pt}
 .cl .mdj{font-style:italic;font-size:20pt;margin:1.5mm 0 1.5mm}
-.cl table{width:100%;border-collapse:collapse;text-align:left;font-size:10.5pt}
+.cl table{width:100%;border-collapse:collapse;text-align:left;font-size:calc(10.5pt*var(--k,1))}
+.cl .li{margin:.5mm 0}
+/* puce devant chaque plat, différente pour chaque menu (● ◆ ■) ; la suite d'une ligne longue s'aligne sous le texte */
+.sheet .li{position:relative;padding-left:1em}.sheet .li::before{content:"";position:absolute;left:.12em;top:.42em;width:.46em;height:.46em;background:#000}
+.sheet .li[data-p="●"]::before{border-radius:50%}.sheet .li[data-p="◆"]::before{transform:rotate(45deg)}
+.coul .li::before{background:#e0582a}.coul .li[data-p="◆"]::before{background:#2f6fb0}.coul .li[data-p="■"]::before{background:#2e7d32}
 .cl th{border:1px solid #000;font-size:12pt;padding:1mm}
 .cl td{border:1px solid #000;padding:1mm 1.5mm;vertical-align:top;width:33.3%}
 .cl td .tt{display:block;text-align:center;font-weight:700;margin-bottom:1mm}
@@ -183,39 +191,42 @@ input:focus,select:focus,textarea:focus{border-color:var(--blue);outline:none}
 .cl .et{color:#4a7ebb;font-style:italic;font-weight:700;font-size:13pt;margin-bottom:1mm}
 .cl .ebox{border:1px solid #000;padding:1.5mm;width:75%;margin:0 auto 2.5mm;font-size:10.5pt}
 .cl .eq{font-weight:700;font-size:9.5pt}
-.cl .chef{height:13mm;margin:1mm 0 0}
+.cl .chef{height:13mm;margin:1mm auto 0}
 .cl .f1{color:#4a7ebb;font-weight:700;font-size:12pt}
 .cl .f2{font-style:italic;font-size:9pt}.cl .f3{font-weight:700;font-size:9pt}
 /* affiche couleur (sobre à l'impression) */
-.fun{background:#fff;font-family:Nunito,Arial,sans-serif;display:flex;flex-direction:column;padding:9mm 12mm 8mm}
-.fun .dn{font-family:'Kaushan Script',cursive;font-size:28pt;line-height:1.1;color:#4677a8;text-align:center;margin:4mm 0 0;padding-top:3mm;border-top:.5mm solid #cfdbe7;white-space:nowrap}
-.fun .intro{display:flex;align-items:center;justify-content:center;gap:3mm;font-weight:700;color:#2f5479;font-size:11.5pt;margin:3mm 0 8mm;white-space:nowrap}
+.fun{justify-content:space-between;background:#fff;font-family:Nunito,Arial,sans-serif;display:flex;flex-direction:column;padding:9mm 12mm 8mm}
+.fun .dn{font-family:'Kaushan Script',cursive;font-size:28pt;line-height:1.1;color:#4677a8;text-align:center;margin:4mm 0 0;padding-top:5mm;border-top:.5mm solid #cfdbe7;white-space:nowrap}
+.fun .intro{display:flex;align-items:center;justify-content:center;gap:3mm;font-weight:700;color:#2f5479;font-size:11.5pt;margin:4mm 0 8mm;white-space:nowrap}
 .fun .intro img{height:13mm}
-.fun .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:5mm;flex:1 1 auto;max-height:105mm}
-.fun .mc{border:.5mm solid #cfdbe7;border-radius:4mm;padding:8mm 4.5mm 4mm;position:relative;display:flex;flex-direction:column;min-height:72mm}
-.fun .mc h4{margin:0 0 3mm;font-family:'Kaushan Script',cursive;font-weight:400;font-size:20pt;color:#4677a8}
+.fun .grid{display:grid;column-gap:5mm}
+.fun .mc{border:.5mm solid #cfdbe7;border-radius:4mm;padding:5mm 4mm 3mm;position:relative;display:flex;flex-direction:column}
+@supports (grid-template-rows:subgrid){.fun .mc{display:grid;grid-template-rows:subgrid;row-gap:0}}
+.fun .mc h4{margin:0 0 2mm;font-family:'Kaushan Script',cursive;font-weight:400;font-size:20pt;color:#4677a8}
 .fun .mc .pr{position:absolute;right:3mm;top:-6mm;background:#fff;border:.7mm solid #e0582a;color:#e0582a;border-radius:50%;width:17mm;height:17mm;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;font-size:12.5pt;line-height:1;transform:rotate(8deg)}
 .fun .mc .pr small{font-size:6pt;font-weight:700;margin-top:.5mm}
-.fun .mc .e,.fun .mc .p,.fun .mc .a,.fun .mc .fr{font-size:12.5pt;font-weight:400;color:#1d2532;line-height:1.3;margin:0 0 1.8mm}
-.fun .mc .emp{margin-top:auto;padding-top:2.5mm;border-top:.4mm dashed #cfdbe7;font-size:9.5pt;font-weight:700;color:#2f5479}
-.fun .acc{text-align:center;font-size:9.5pt;font-style:italic;color:#5a6472;margin:4mm 0}
-.fun .cons{margin:3mm 22mm 5mm;border:.7mm solid #e0582a;border-radius:4mm;padding:3mm 5mm 3.5mm;text-align:center}
+.fun .mc .l{font-size:calc(12.5pt*var(--k,1));color:#1d2532;line-height:1.25;margin:0 0 calc(2.2mm*var(--k,1))}
+.fun .mc .emp{margin-top:.5mm;padding-top:2.5mm;border-top:.4mm dashed #cfdbe7;font-size:9.5pt;font-weight:700;color:#2f5479}
+.fun .acc{text-align:center;font-size:9.5pt;font-style:italic;color:#5a6472;margin:2.5mm 0}
+.fun .cons{margin:0 22mm 3mm;border:.7mm solid #e0582a;border-radius:4mm;padding:2mm 5mm 2.5mm;text-align:center}
 .fun .cons .ct{color:#e0582a;font-weight:800;font-size:10pt;letter-spacing:.6pt;text-transform:uppercase}
-.fun .cons .cp{font-family:'Kaushan Script',cursive;font-size:22pt;color:#2f5479;line-height:1.2}
-.fun .kid{margin:0 30mm;border:.5mm dashed #4677a8;border-radius:4mm;padding:3.5mm;text-align:center;font-size:11.5pt}
+.fun .cons .cp{font-family:'Kaushan Script',cursive;font-size:20pt;color:#2f5479;line-height:1.15}
+.fun .kid{margin:0 30mm;border:.5mm dashed #4677a8;border-radius:4mm;padding:2mm 3mm;text-align:center;font-size:11pt}
 .fun .kid b{color:#2f5479}
-.fun .foot{margin-top:auto;border-top:.5mm solid #cfdbe7;padding-top:3mm;display:flex;flex-direction:column;align-items:center;text-align:center;gap:.5mm;color:#2f5479}
-.fun .foot img{height:15mm;margin-bottom:1mm}
+.fun .foot{border-top:.5mm solid #cfdbe7;padding-top:2mm;display:flex;flex-direction:column;align-items:center;text-align:center;gap:.5mm;color:#2f5479}
+.fun .foot img{height:12mm}
 .fun .foot .s{font-family:'Kaushan Script',cursive;font-size:15pt}
 .fun .foot small{display:block;font-size:9.5pt;color:#5a6472}
 /* affiche semaine */
 .wk h2{font-family:'Kaushan Script',cursive;font-weight:400;font-size:24pt;color:#4677a8;text-align:center;margin:3mm 0 0}
 .wk .sub{text-align:center;font-weight:700;margin-bottom:3mm;font-size:9.5pt}
-.wk .wg{display:grid;grid-template-columns:1fr 1fr;gap:3mm}
-.wk .wd{border:.4mm solid #cfdbe7;border-radius:3mm;padding:2mm 3mm;font-size:8.8pt;line-height:1.28}
+.wk .wg{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:3mm}
+.wk .wd{border:.4mm solid #cfdbe7;border-radius:3mm;padding:2mm 3mm;font-size:calc(8.8pt*var(--k,1));line-height:1.28}
 .wk .mn{margin:1mm 0 1.6mm}.wk .mn p{margin:0}
-.wk .pl{display:flex;flex-wrap:nowrap;gap:0 3.5mm;font-size:7.8pt;white-space:nowrap;color:#5a6472}.wk .pl b{color:#e0582a;white-space:nowrap}.wk.bw .pl b{color:#000}
-.wk .wd h3{font-size:11pt;color:#2f5479;margin:0 0 1.5mm;padding-bottom:1mm;border-bottom:.4mm solid #cfdbe7}
+.wk .pl{display:flex;flex-wrap:wrap;gap:0 2.5mm;font-size:calc(7.8pt*min(var(--k,1),1));white-space:nowrap;color:#5a6472}.wk .pl b{color:#e0582a;white-space:nowrap}.wk.bw .pl b{color:#000}
+.wk .pl .nm,.wk.bw .pl .nm{color:#1d2532;font-size:1.15em}.wk .pl{align-items:baseline}
+.wk .ds{display:grid;grid-template-columns:1fr 1fr;column-gap:3mm}.wk .ds .li{margin:.3mm 0;line-height:1.22}
+.wk .wd h3{font-size:calc(11pt*var(--k,1));color:#2f5479;margin:0 0 1.5mm;padding-bottom:1mm;border-bottom:.4mm solid #cfdbe7}
 .wk .wd p{margin:.9mm 0}
 .wk .wd .pz{float:right;font-weight:800;color:#e0582a;margin-left:2mm;white-space:nowrap}
 .wk .wd .c{color:#5a6472}
@@ -263,7 +274,7 @@ details.card summary{cursor:pointer;font-size:18px;min-height:40px;display:flex;
 .lt-obj{margin-bottom:8mm}
 .lt-corps{white-space:pre-wrap;text-align:justify;line-height:1.55}
 .lt-sig{margin:12mm 0 0 92mm;white-space:pre-line;break-inside:avoid}
-@media (max-width:900px){.menus,.cols3{grid-template-columns:1fr}.tiles{grid-template-columns:1fr 1fr}.days{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (max-width:900px){.menus,.menus.n2,.cols3{grid-template-columns:1fr}.tiles{grid-template-columns:1fr 1fr}.days{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media (max-width:700px){.bar-in{flex-wrap:nowrap;overflow-x:auto;padding:8px 12px}.bar-in .btn{flex:none;min-height:46px;padding:8px 14px;font-size:16px}.style-pick{flex:none}.bar-in .sp{display:none}.weekbar{flex-direction:column}.weekbar strong{font-size:19px}main{padding-bottom:110px}}
 @media (max-width:600px){html{font-size:17px}.h h1{font-size:28px}.catrow{grid-template-columns:1fr 90px}.catbar{grid-column:1/-1;grid-row:2}}
 @media print{
@@ -333,7 +344,7 @@ details.card summary{cursor:pointer;font-size:18px;min-height:40px;display:flex;
 <main>
 <!-- ========== MENUS ========== -->
 <section class="page" id="p-menus">
-  <div class="h"><div><h1>Menus de la semaine</h1><p>Choisissez le jour, indiquez s'il est ouvert ou fermé, remplissez les 3 menus. Tout est enregistré tout seul.</p></div><span class="saved" id="sv-menus"></span></div>
+  <div class="h"><div><h1>Menus de la semaine</h1><p>Choisissez le jour, indiquez s'il est ouvert ou fermé, choisissez 2 ou 3 menus et remplissez-les. Tout est enregistré tout seul.</p></div><span class="saved" id="sv-menus"></span></div>
   <div class="weekbar">
     <button class="btn small ghost" id="wk-prev">◀ Semaine d'avant</button>
     <strong id="wk-label"></strong>
@@ -345,6 +356,7 @@ details.card summary{cursor:pointer;font-size:18px;min-height:40px;display:flex;
   <div class="openbar" id="openbar"><span>Ce jour-là, le restaurant est :</span><button data-o="1">Ouvert</button><button data-o="0">Fermé</button><input id="raison" placeholder="Motif (facultatif) : jour férié, congés…" aria-label="Motif de fermeture"></div>
   <div class="closed" id="closed-msg" hidden>Restaurant fermé ce jour : rien à remplir. Il apparaîtra « Fermé » sur l'affiche de la semaine et sur le site.</div>
   <div id="open-zone">
+  <div class="openbar" id="nbbar"><span>Nombre de menus ce jour-là :</span><button data-n="2">2 menus</button><button data-n="3">3 menus</button></div>
   <div class="menus" id="menus"></div>
   <div class="card conseil-card" style="margin-top:14px">
     <h2><span class="star">★</span> Conseil du chef</h2>
@@ -723,10 +735,14 @@ const newDay=i=>({m:[0,1,2].map(emptyMenu),conseil:'',ferme:i===6,raison:''});
 function week(){const k=iso(wk);if(!S.menus[k])S.menus[k]={days:JOURS.map((_,i)=>newDay(i))};const W=S.menus[k];while(W.days.length<7)W.days.push(newDay(W.days.length));W.days.forEach(d=>{if(d.ferme===undefined)d.ferme=false;if(d.raison===undefined)d.raison=''});return W}
 Object.values(S.menus).forEach(W=>{while(W.days.length<7)W.days.push(newDay(W.days.length))});
 const enfant=()=>S.enfant||(S.enfant={...C.enfantDefaut});
-const dayFilled=d=>d.m.filter(m=>m.plat.trim()).length;
+/* 2 ou 3 menus selon le jour (3 par défaut) : le 3e reste gardé en mémoire mais n'apparaît nulle part */
+const nbM=D=>D.nb===2?2:3, menusDe=D=>D.m.slice(0,nbM(D));
+const nbTxt=D=>{const n=dayFilled(D)||nbM(D);return n+' menu'+(n>1?'s':'')};
+const LIGNES={entree:'Entrée / amuse-bouche',plat:'Plat principal',accomp:'Accompagnement',fruit:'Fruit / dessert'};
+const dayFilled=d=>menusDe(d).filter(m=>m.plat.trim()).length;
 const ouvert=i=>!week().days[i].ferme;
-function statTxt(i){const D=week().days[i],n=dayFilled(D),d=addD(wk,i);const dt=`${d.getDate()} ${['janv.','févr.','mars','avril','mai','juin','juil.','août','sept.','oct.','nov.','déc.'][d.getMonth()]}`;return dt+' · '+(D.ferme?'Fermé':n===3?'✓ complet':n?n+'/3 menus':'à remplir')}
-function statCls(i){const D=week().days[i];return D.ferme?'closed':dayFilled(D)===3?'ok':''}
+function statTxt(i){const D=week().days[i],n=dayFilled(D),d=addD(wk,i);const dt=`${d.getDate()} ${['janv.','févr.','mars','avril','mai','juin','juil.','août','sept.','oct.','nov.','déc.'][d.getMonth()]}`;return dt+' · '+(D.ferme?'Fermé':n===nbM(D)?'✓ complet':n?n+'/'+nbM(D)+' menus':'à remplir')}
+function statCls(i){const D=week().days[i];return D.ferme?'closed':dayFilled(D)===nbM(D)?'ok':''}
 
 function renderWeek(){
   $('#wk-label').textContent=`Semaine du lundi ${wk.getDate()} au dimanche ${longDate(addD(wk,6))}`;
@@ -746,9 +762,11 @@ function renderDay(){
   $('#raison').hidden=!D.ferme;$('#raison').value=D.raison||'';
   $('#open-zone').hidden=!!D.ferme;$('#closed-msg').hidden=!D.ferme;
   $('#day-tools').hidden=!!D.ferme;
-  const F=[['entree','Entrée / amuse-bouche'],['plat','Plat principal'],['accomp','Accompagnement'],['fruit','Fruit / dessert']];
-  $('#menus').innerHTML=D.m.map((m,mi)=>`<div class="mcard"><h3>Menu ${NR[mi]}</h3>
-    ${F.map(([k,l])=>`<div class="f"><label for="m${mi}${k}">${l}</label><input id="m${mi}${k}" data-m="${mi}" data-k="${k}" list="dl-${k}" value="${esc(m[k])}" autocomplete="off"></div>`).join('')}
+  const F=Object.keys(LIGNES);
+  $$('#nbbar [data-n]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.n===nbM(D)));
+  $('#menus').classList.toggle('n2',nbM(D)===2);
+  $('#menus').innerHTML=menusDe(D).map((m,mi)=>`<div class="mcard"><h3>Menu ${NR[mi]}</h3>
+    ${F.map(k=>`<div class="f"><label for="m${mi}${k}">${LIGNES[k]}</label><input id="m${mi}${k}" data-m="${mi}" data-k="${k}" list="dl-${k}" value="${esc(m[k])}" autocomplete="off"></div>`).join('')}
     <div class="prices">
       <div><label for="m${mi}pm">Menu complet sur place</label><input id="m${mi}pm" data-m="${mi}" data-k="prix_menu" value="${esc(m.prix_menu)}"></div>
       <div><label for="m${mi}ps">Plat seul sur place</label><input id="m${mi}ps" data-m="${mi}" data-k="prix_sp" value="${esc(m.prix_sp)}"></div>
@@ -758,13 +776,16 @@ function renderDay(){
   renderConseilQ();
   const E=enfant();$('#enf-compo').value=E.compo;$('#enf-sp').value=E.sp;$('#enf-ae').value=E.ae;
 }
-function renderConseilQ(){const D=week().days[di];$('#conseil-q').innerHTML=D.m.map((m,mi)=>m.plat.trim()?`<button class="btn small ghost" data-c="${mi}">★ ${esc(m.plat)}</button>`:'').join('')}
+function renderConseilQ(){const D=week().days[di];$('#conseil-q').innerHTML=menusDe(D).map((m,mi)=>m.plat.trim()?`<button class="btn small ghost" data-c="${mi}">★ ${esc(m.plat)}</button>`:'').join('')}
 $('#menus').addEventListener('input',e=>{const t=e.target;if(!t.dataset.k)return;const m=week().days[di].m[+t.dataset.m];m[t.dataset.k]=t.value;
   if(t.dataset.k.startsWith('prix')){S.lastPrix=week().days[di].m.map(x=>({prix_menu:x.prix_menu,prix_sp:x.prix_sp,prix_ep:x.prix_ep}))}
   if(t.dataset.k==='plat'){dayStatus();renderConseilQ()}save('#sv-menus')});
 $('#conseil').oninput=e=>{week().days[di].conseil=e.target.value;save('#sv-menus')};
 $('#conseil-q').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;const D=week().days[di];D.conseil=D.m[+b.dataset.c].plat;$('#conseil').value=D.conseil;save('#sv-menus')};
 $('#openbar').onclick=e=>{const b=e.target.closest('[data-o]');if(!b)return;week().days[di].ferme=b.dataset.o==='0';save('#sv-menus');renderDay();dayStatus()};
+$('#nbbar').onclick=e=>{const b=e.target.closest('[data-n]');if(!b)return;const D=week().days[di],n=+b.dataset.n;if(n===nbM(D))return;D.nb=n;
+  if(n===2&&D.conseil.trim()&&D.conseil===D.m[2].plat){D.conseil='';toast('Conseil du chef effacé : il parlait du menu III')}
+  save('#sv-menus');renderDay();dayStatus()};
 $('#raison').oninput=e=>{week().days[di].raison=e.target.value;save('#sv-menus')};
 ['compo','sp','ae'].forEach(k=>$('#enf-'+k).oninput=e=>{enfant()[k]=e.target.value;save('#sv-menus')});
 $('#days').onclick=e=>{const b=e.target.closest('.day');if(!b)return;di=+b.dataset.i;$$('.day').forEach(x=>x.setAttribute('aria-pressed',x===b));fillDatalists();renderDay()};
@@ -776,21 +797,22 @@ $('#copy-prev').onclick=async()=>{
   if(!src){toast('Aucun menu précédent à reprendre',1);return}
   if(dayFilled(week().days[di])&&!await ask('Remplacer le menu de ce jour par le dernier menu rempli ?'))return;
   const c=JSON.parse(JSON.stringify(src));c.ferme=false;c.raison='';week().days[di]=c;save('#sv-menus');renderWeek();toast('Menu précédent repris')};
-$('#clear-day').onclick=async()=>{if(!await ask('Vider complètement le menu de '+JOURS[di]+' ?'))return;week().days[di]=newDay(-1);save('#sv-menus');renderWeek()};
+$('#clear-day').onclick=async()=>{if(!await ask('Vider complètement le menu de '+JOURS[di]+' ?'))return;const nb=nbM(week().days[di]);week().days[di]={...newDay(-1),nb};save('#sv-menus');renderWeek()};
 
 /* ----- documents imprimables ----- */
-const line=v=>v&&v.trim()?`${esc(v)}<br>`:'';
+const PUCES=['●','◆','■']; // menu I, II, III
+const line=(m,k,mi)=>m[k]&&m[k].trim()?`<div class="li" data-p="${PUCES[mi]}">${esc(m[k])}</div>`:'';
 const ICO={pin:'M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z',phone:'M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z',mail:'M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 4-8 5-8-5V6l8 5 8-5z',fb:'M22 12a10 10 0 1 0-11.56 9.88v-6.99H7.9V12h2.54V9.8c0-2.5 1.49-3.89 3.78-3.89 1.09 0 2.24.2 2.24.2v2.46h-1.26c-1.24 0-1.63.77-1.63 1.56V12h2.78l-.44 2.89h-2.34v6.99A10 10 0 0 0 22 12z'};
 const ic=k=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICO[k]}"/></svg>`;
 const headerBlock=(cls='')=>`<div class="hd ${cls}"><img class="logo" src="assets/logo.jpg" alt="Restaurant L'Express"><div class="coords"><span>${ic('pin')}${esc(C.adresseVue)} – ${esc(C.ville)}</span><span>${ic('phone')}${esc(C.telephone)}</span><span>${ic('mail')}${esc(C.email)}</span><span>${ic('fb')}${esc(C.facebook)}</span></div></div>`;
 function pageClassic(i){
   const D=week().days[i],E=enfant(),d=addD(wk,i);
-  const rows=D.m.map((m,mi)=>m.plat.trim()?`<tr><td><span class="tt">MENU ${NR[mi]} : ${esc(m.prix_menu)}</span>${line(m.entree)}${line(m.plat)}${line(m.accomp)}${line(m.fruit)}</td>
-    <td><span class="tt">PLAT ${NR[mi]} : ${esc(m.prix_sp)}</span><br>${line(m.plat)}${line(m.accomp)}</td><td><span class="tt">PLAT ${NR[mi]} : ${esc(m.prix_ep)}</span><br>${line(m.plat)}${line(m.accomp)}</td></tr>`:'').join('');
-  return`<div class="sheet cl">${headerBlock()}
+  const plat=(m,mi,p)=>`<td><span class="tt">PLAT ${NR[mi]} : ${esc(p)}</span>${line(m,'plat',mi)}${line(m,'accomp',mi)}</td>`;
+  const rows=menusDe(D).map((m,mi)=>m.plat.trim()?`<tr><td><span class="tt">MENU ${NR[mi]} : ${esc(m.prix_menu)}</span>${Object.keys(LIGNES).map(k=>line(m,k,mi)).join('')}</td>${plat(m,mi,m.prix_sp)}${plat(m,mi,m.prix_ep)}</tr>`:'').join('');
+  return`<div class="sheet cl jour" data-kmax="1.2">${headerBlock()}
   <div class="date">${esc((JOURS[i]+' '+longDate(d)).toUpperCase())}</div>
   <div class="prop">LE CHEF VOUS PROPOSE <img src="assets/badge.png" alt=""></div>
-  <div class="red">3 menus et 1 plat spécial pour enfant confectionnés et cuisinés ce jour</div>
+  <div class="red">${nbTxt(D)} et 1 plat spécial pour enfant confectionnés et cuisinés ce jour</div>
   <div class="mdj">MENUS DU JOUR</div>
   <table><tr><th colspan="2">SURPLACE</th><th>A EMPORTER</th></tr>${rows||'<tr><td colspan="3" style="text-align:center;padding:8mm">Menu non rempli</td></tr>'}</table>
   <div class="acc">Les accompagnements peuvent être modifiés dans les menus et plats sans modification du prix</div>
@@ -804,35 +826,48 @@ function pageClassic(i){
 const short=p=>esc(String(p).replace(/,00/,'').replace(/\s*€/,''))+' €';
 function pageFun(i){
   const D=week().days[i],E=enfant(),d=addD(wk,i);
-  const cards=D.m.map((m,mi)=>m.plat.trim()?`<div class="mc"><div class="pr">${short(m.prix_menu)}<small>le menu</small></div><h4>Menu ${NR[mi]}</h4>
-    ${m.entree.trim()?`<div class="e">${esc(m.entree)}</div>`:''}<div class="p">${esc(m.plat)}</div>${m.accomp.trim()?`<div class="a">${esc(m.accomp)}</div>`:''}${m.fruit.trim()?`<div class="fr">${esc(m.fruit)}</div>`:''}
-    <div class="emp">Plat seul sur place : ${short(m.prix_sp)}<br>Plat à emporter : ${short(m.prix_ep)}</div></div>`:'').join('');
-  return`<div class="sheet fun">${headerBlock()}<div class="dn">${JOURS[i]} ${esc(longDate(d))}</div>
-  <div class="intro"><img src="assets/badge.png" alt=""><span>Le chef vous propose 3 menus et 1 plat enfant, confectionnés et cuisinés ce jour</span></div>
-  <div class="grid">${cards}</div>
+  const M=menusDe(D).map((m,mi)=>({m,mi})).filter(x=>x.m.plat.trim());
+  const L=Object.keys(LIGNES).filter(k=>M.some(x=>x.m[k].trim())); // lignes communes aux cartes : tout reste aligné d'un menu à l'autre
+  const cards=M.map(({m,mi})=>`<div class="mc" style="grid-row:span ${L.length+2}"><div class="pr">${short(m.prix_menu)}<small>le menu</small></div><h4>Menu ${NR[mi]}</h4>
+    ${L.map(k=>`<div class="l${m[k].trim()?' li':''}" data-p="${PUCES[mi]}">${esc(m[k])}</div>`).join('')}
+    <div class="emp">Plat seul sur place : ${short(m.prix_sp)}<br>Plat à emporter : ${short(m.prix_ep)}</div></div>`).join('');
+  return`<div class="sheet fun coul" data-kmax="1.25">${headerBlock()}<div class="dn">${JOURS[i]} ${esc(longDate(d))}</div>
+  <div class="intro"><img src="assets/badge.png" alt=""><span>Le chef vous propose ${nbTxt(D)} et 1 plat enfant, confectionnés et cuisinés ce jour</span></div>
+  <div class="grid" style="grid-template-columns:repeat(${M.length||1},1fr)">${cards}</div>
   <div class="acc">Les accompagnements peuvent être modifiés dans les menus et plats sans modification du prix</div>
   ${D.conseil.trim()?`<div class="cons"><div class="ct">★ Le conseil du chef ★</div><div class="cp">${esc(D.conseil)}</div></div>`:''}
   <div class="kid"><b>Plat spécial « Enfant » (jusqu'à 12 ans)</b><br>${esc(E.compo)}<br><b>${esc(E.sp)}</b> sur place · <b>${esc(E.ae)}</b> à emporter</div>
   <div class="acc">Équilibrez votre repas avec un fruit et des légumes</div>
-  <div class="foot"><img src="assets/chef.png" alt=""><div class="s">Restaurant L'Express, depuis 1984, c'est la qualité au meilleur prix</div><small>${esc(C.accueil)}</small><small>Merci de votre présence et à très bientôt</small></div></div>`;
+  <div class="foot"><img src="assets/chef.png" alt=""><div class="s">Restaurant L'Express, depuis 1984, c'est la qualité au meilleur prix</div><small>${esc(C.accueil)} Merci de votre présence et à très bientôt</small></div></div>`;
 }
 function pagePoster(){
   const W=week(),E=enfant(),fun=S.style==='couleur';
   const idx=JOURS.map((_,i)=>i).filter(i=>i<6||!W.days[i].ferme);
   const days=idx.map(i=>{const D=W.days[i];return`<div class="wd"><h3>${JOURS[i]} ${addD(wk,i).getDate()} ${MOIS[addD(wk,i).getMonth()]}</h3>
     ${D.ferme?`<p class="fm">Fermé${D.raison.trim()?' — '+esc(D.raison):''}</p>`:
-      (D.m.map((m,mi)=>m.plat.trim()?`<div class="mn"><p><b>Menu ${NR[mi]}</b> : ${[m.entree,m.plat+(m.accomp.trim()?', '+m.accomp:''),m.fruit].filter(x=>x&&x.trim()).map(esc).join(' · ')}</p>
-        <p class="pl"><span>Menu <b>${esc(m.prix_menu)}</b></span><span>Plat sur place <b>${esc(m.prix_sp)}</b></span><span>à emporter <b>${esc(m.prix_ep)}</b></span></p></div>`:'').join('')||'<p class="c">—</p>')+
+      (menusDe(D).map((m,mi)=>m.plat.trim()?`<div class="mn"><p class="pl"><b class="nm">Menu ${NR[mi]}</b><span><b>${esc(m.prix_menu)}</b></span><span>Plat sur place <b>${esc(m.prix_sp)}</b></span><span>à emporter <b>${esc(m.prix_ep)}</b></span></p>
+        <div class="ds">${Object.keys(LIGNES).map(k=>line(m,k,mi)).join('')}</div></div>`:'').join('')||'<p class="c">—</p>')+
       (D.conseil.trim()?`<p class="cc">★ Conseil du chef : <span>${esc(D.conseil)}</span></p>`:'')}</div>`}).join('');
   const last=idx[idx.length-1];
-  return`<div class="sheet cl wk ${fun?'':'bw'}">${headerBlock('sm')}
+  return`<div class="sheet cl wk ${fun?'coul':'bw'}" data-kmax="1.7">${headerBlock('sm')}
   <h2>Les menus de la semaine</h2><div class="sub">du lundi ${wk.getDate()} au ${JOURS[last].toLowerCase()} ${esc(longDate(addD(wk,last)))}</div>
   <div class="wg" style="text-align:left">${days}</div>
-  <div class="ebox" style="margin-top:3mm"><b>Plat spécial Enfant (jusqu'à 12 ans) : ${esc(E.sp)} sur place – ${esc(E.ae)} à emporter</b><br>${esc(E.compo)}</div>
+  <div class="ebox" style="margin-top:4mm"><b>Plat spécial Enfant (jusqu'à 12 ans) : ${esc(E.sp)} sur place – ${esc(E.ae)} à emporter</b><br>${esc(E.compo)}</div>
   <div class="acc" style="margin:1mm 0 2mm">Les accompagnements peuvent être modifiés dans les menus et plats sans modification du prix</div>
   <div class="f1">RESTAURANT L'EXPRESS, depuis 1984, c'est la qualité au meilleur prix</div><div class="f2">${esc(C.accueil)}</div></div>`;
 }
-function preview(html){$('#pages').innerHTML=html;$('#preview').classList.add('on');$('#pages').scrollTop=0}
+/* Ajuste chaque feuille à une page A4 : texte agrandi s'il reste de la place, réduit (puis logo réduit) si ça déborde. */
+function fitSheet(e){
+  const H=297*96/25.4+.6,max=+e.dataset.kmax,ok=(k,l)=>{e.style.setProperty('--k',k);e.style.setProperty('--logo',l);return e.getBoundingClientRect().height<=H};
+  const best=(lo,hi,t)=>{for(let n=0;n<7;n++){const c=(lo+hi)/2;if(t(c))lo=c;else hi=c}return lo};
+  if(ok(max,1))return;
+  if(ok(.95,1)){ok(best(.95,max,k=>ok(k,1)),1);return}
+  if(ok(.95,.65)){ok(.95,best(.65,1,l=>ok(.95,l)));return}
+  ok(best(.55,.95,k=>ok(k,.65)),.65);
+}
+const fitAll=()=>$$('#pages [data-kmax]').forEach(fitSheet);
+function preview(html){$('#pages').innerHTML=html;$('#preview').classList.add('on');$('#pages').scrollTop=0;fitAll();
+  $$('#pages [data-kmax] img').forEach(i=>{if(!i.complete)i.onload=fitAll});if(document.fonts)document.fonts.ready.then(fitAll)}
 $('#pv-close').onclick=()=>$('#preview').classList.remove('on');
 $('#pv-print').onclick=()=>{try{window.print()}catch(e){toast("L'impression n'est pas possible ici",1)}};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('#preview').classList.remove('on');$('#pick').classList.remove('on')}});
@@ -851,9 +886,12 @@ function docx(){
   if(!window.PizZip||!window.docxtemplater||!window.MODELE_MENU_DOCX){toast('Le modèle Word se charge encore, réessayez',1);return}
   const D=week().days[di],E=enfant(),d=addD(wk,di);
   const v={date:(JOURS[di]+' '+longDate(d)).toUpperCase(),conseil:D.conseil,enf_sp:E.sp,enf_ae:E.ae,enf_compo:E.compo};
-  D.m.forEach((m,mi)=>Object.entries(m).forEach(([k,x])=>v[`m${mi+1}_${k}`]=x));
+  menusDe(D).forEach((m,mi)=>Object.entries(m).forEach(([k,x])=>v[`m${mi+1}_${k}`]=LIGNES[k]&&x.trim()?PUCES[mi]+' '+x:x));
   const bin=atob(window.MODELE_MENU_DOCX);
-  const doc=new window.docxtemplater(new PizZip(bin),{paragraphLoop:true,linebreaks:true,nullGetter:()=>''});
+  const zip=new PizZip(bin),W='word/document.xml';let x=zip.file(W).asText().replace('>3 menus et','>'+nbTxt(D)+' et');
+  if(nbM(D)===2)x=x.replace(/<w:tr[ >](?:(?!<\/w:tr>)[\s\S])*\{m3_prix_menu\}[\s\S]*?<\/w:tr>/,''); // 2 menus : la ligne du menu III disparaît
+  zip.file(W,x);
+  const doc=new window.docxtemplater(zip,{paragraphLoop:true,linebreaks:true,nullGetter:()=>''});
   doc.render(v);
   download(`Menu_${JOURS[di]}_${iso(d)}.docx`,doc.getZip().generate({type:'blob',mimeType:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'}));
   toast('Fichier Word créé (dossier Téléchargements)');
@@ -861,7 +899,7 @@ function docx(){
 async function publish(){
   const W=week(),E=enfant();
   const jours=W.days.map((D,i)=>D.ferme?(i<6?{date:iso(addD(wk,i)),jour:JOURS[i],ferme:true,raison:D.raison||'',menus:[]}:null)
-    :{date:iso(addD(wk,i)),jour:JOURS[i],menus:D.m.map((m,mi)=>({...m,num:NR[mi]})).filter(m=>m.plat.trim()),conseil:D.conseil}).filter(j=>j&&(j.ferme||j.menus.length));
+    :{date:iso(addD(wk,i)),jour:JOURS[i],menus:menusDe(D).map((m,mi)=>({...m,num:NR[mi]})).filter(m=>m.plat.trim()),conseil:D.conseil}).filter(j=>j&&(j.ferme||j.menus.length));
   const n=jours.filter(j=>!j.ferme).length;
   if(!n){toast('Aucun menu rempli cette semaine',1);return}
   if(!await ask(`Publier sur le site les menus de ${n} jour${n>1?'s':''} (semaine du ${wk.getDate()} ${MOIS[wk.getMonth()]}) ?`))return;
@@ -893,7 +931,7 @@ function renderAppro(){
   const k=iso(awk),W=apWeek(k);
   $('#ap-title').textContent=`Semaine du ${fin(awk)} au ${longDate(addD(awk,5))}`;
   $('#ap-grid').innerHTML=JOURS.slice(0,6).map((j,i)=>{const D=menuOf(k,i),L=W.days[i]||[];
-    const pl=D&&!D.ferme?D.m.filter(m=>m.plat.trim()).map((m,mi)=>`${NR[mi]} : ${esc(m.plat)}${m.accomp?' – '+esc(m.accomp):''}`).join('<br>'):'';
+    const pl=D&&!D.ferme?menusDe(D).filter(m=>m.plat.trim()).map((m,mi)=>`${NR[mi]} : ${esc(m.plat)}${m.accomp?' – '+esc(m.accomp):''}`).join('<br>'):'';
     return `<div class="apday ${D&&D.ferme?'closed':''}" data-d="${i}"><h3>${j} ${addD(awk,i).getDate()}</h3>
       <div class="mn">${D&&D.ferme?'Fermé'+(D.raison?' – '+esc(D.raison):''):pl||'<i>Menus pas encore remplis</i>'}</div>
       ${L.map((v,li)=>`<div class="ln"><input data-l="${li}" value="${esc(v)}" placeholder="Produit et quantité" aria-label="${j} – ligne ${li+1}"><button class="btn small ghost" data-x="${li}" aria-label="Effacer la ligne ${li+1}" title="Effacer la ligne">✕</button></div>`).join('')}
@@ -909,9 +947,10 @@ $('#ap-next').onclick=()=>{awk=addD(awk,7);renderAppro()};
 function pageAppro(vierge){
   const k=iso(awk),W=apWeek(k);
   const days=[0,1,2,3,4,5].map(i=>{const D=vierge?null:menuOf(k,i);return{D,L:vierge?[]:(W.days[i]||[]).filter(v=>String(v).trim())}});
-  const cell=(i,f)=>{const D=days[i].D;if(!D)return'';if(D.ferme)return'';const m=D.m[f[0]];return m?esc(m[f[1]]||''):''};
+  const cell=(i,f)=>{const D=days[i].D;if(!D)return'';if(D.ferme)return'';const m=menusDe(D)[f[0]];return m?esc(m[f[1]]||''):''};
   let rows='';
-  for(let mi=0;mi<3;mi++){
+  const nl=Math.max(2,...days.map(x=>x.D?(x.D.ferme?0:nbM(x.D)):3));
+  for(let mi=0;mi<nl;mi++){
     ['entree','plat','accomp','fruit'].forEach((f,fi)=>{rows+='<tr>'+days.map((x,i)=>{const D=x.D;let v=cell(i,[mi,f]);if(D&&D.ferme&&mi===1&&fi===0)v='<b>FERMÉ</b>';return`<td class="${f==='plat'?'pl':''}">${v}</td>`}).join('')+'</tr>'});
     rows+='<tr class="sep">'+days.map(()=>'<td></td>').join('')+'</tr>';
   }
@@ -1457,6 +1496,7 @@ async function runImport(){
       if(await ask(`Remplir le menu du ${JOURS[i].toLowerCase()} ${longDate(dt)} avec les menus reçus ? (Ce qui est déjà écrit ce jour-là sera remplacé.)`)){
         wk=monday(dt);di=i;const D=week().days[i];
         D.m=[0,1,2].map(k=>{const x=M.menus[k]||{},e=emptyMenu(k);return{entree:txt(x.entree),plat:txt(x.plat),accomp:txt(x.accomp),fruit:txt(x.fruit),prix_menu:txt(x.prix_menu||e.prix_menu),prix_sp:txt(x.prix_sp||e.prix_sp),prix_ep:txt(x.prix_ep||e.prix_ep)}});
+        D.nb=M.menus.filter(x=>x&&txt(x.plat).trim()).length===2?2:3;
         D.conseil=txt(M.conseil);D.ferme=false;D.raison='';
         if(M.enfant)S.enfant={compo:txt(M.enfant.compo),sp:txt(M.enfant.sp),ae:txt(M.enfant.ae)};
         save('#sv-menus');show('menus');fillDatalists();renderWeek();
