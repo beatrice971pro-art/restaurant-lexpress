@@ -310,6 +310,8 @@ details.card summary{cursor:pointer;font-size:18px;min-height:40px;display:flex;
 .apday h3{font-size:20px;color:var(--blue2);margin-bottom:4px}
 .apday .mn{font-size:15px;color:var(--ink2);margin-bottom:8px;line-height:1.35}
 .apday .ln{display:flex;gap:6px;margin-bottom:6px}.apday .ln input{flex:1;min-width:0}
+.bgrp{font-size:24px;color:var(--blue2);margin:22px 0 10px}.bgrp+.empty{margin-bottom:12px}
+.bcat .hd{flex-wrap:wrap}.bcat .hd input{min-width:180px}
 .bcat{background:#fff;border:1px solid var(--line);border-left:6px solid var(--orange);border-radius:var(--r);padding:12px;margin-bottom:12px}
 .bcat .hd{display:flex;gap:8px;align-items:center;margin-bottom:8px}.bcat .hd input{flex:1;font-weight:800}
 .bit{display:grid;grid-template-columns:2fr 2fr 110px auto;gap:6px;margin-bottom:6px}
@@ -546,10 +548,10 @@ details.card summary{cursor:pointer;font-size:18px;min-height:40px;display:flex;
     </div>
     <div class="spanel" id="s-boi">
       <div class="card"><h2>La carte des boissons</h2>
-        <p>Rangez les boissons par catégorie. Le détail et le prix sont facultatifs : vous pourrez les compléter plus tard. Tout s'enregistre seul ; la carte n'apparaît sur le site qu'après « Publier la carte sur le site ».</p>
+        <p>La carte a deux catégories : <b>Avec alcool</b> et <b>Sans alcool</b>. Dans chacune, rangez les boissons par sous-catégorie (bières, jus de fruits, eaux…). Le détail et le prix sont facultatifs : vous pourrez les compléter plus tard. Tout s'enregistre seul ; la carte n'apparaît sur le site qu'après « Publier la carte sur le site ».</p>
         <div class="note" id="b-state"></div>
         <div id="b-cats"></div>
-        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:6px"><button class="btn" id="b-addcat">+ Ajouter une catégorie</button><span style="flex:1"></span><button class="btn ghost danger" id="b-off">Retirer la carte du site</button><button class="btn hot" id="b-pub">Publier la carte sur le site</button></div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:6px"><span style="flex:1"></span><button class="btn ghost danger" id="b-off">Retirer la carte du site</button><button class="btn hot" id="b-pub">Publier la carte sur le site</button></div>
       </div>
     </div>
     <div class="spanel" id="s-cli">
@@ -1211,27 +1213,38 @@ $('#n-go').onclick=async()=>{const titre=$('#n-titre').value.trim(),texte=$('#n-
     toast(nEdit?'✓ Actualité modifiée ('+st.t+')':st.t==='programmée'?'✓ Actualité programmée : elle apparaîtra le '+dtx(debut):publie?'✓ Actualité publiée sur le site':'✓ Actualité enregistrée (désactivée)');
     actuReset();loadSite()}catch(e){toast('Échec : '+e.message,1)}};
 /* ---- carte des boissons ---- */
-const BCATS=['Boissons fraîches','Jus de fruits','Boissons chaudes','Apéritifs et rhums','Vins','Bières'];
-function bois(){if(!S.boissons||!Array.isArray(S.boissons.categories))S.boissons={categories:BCATS.map(n=>({id:uid(),nom:n,items:[]}))};return S.boissons}
+/* deux catégories (avec / sans alcool) ; chaque élément de « categories » est une sous-catégorie, avec alc = true ou false */
+const BGRP=[[true,'Avec alcool'],[false,'Sans alcool']];
+const BCATS=[['bieres','Bières',true],['vins','Vins',true],['rhums','Apéritifs et rhums',true],['eaux','Eaux',false],['jus','Jus de fruits',false],['fraiches','Boissons fraîches',false],['chaudes','Boissons chaudes',false]];
+const BCATS_AVANT='Boissons fraîches|Jus de fruits|Boissons chaudes|Apéritifs et rhums|Vins|Bières'; // ancien modèle : remplacé seulement s'il est resté vide
+const avecAlcool=c=>typeof c.alc==='boolean'?c.alc:!/sans alcool/i.test(c.nom)&&/bi[èe]re|\bvins?\b|rhum|ap[ée]ritif|alcool|punch|planteur|cocktail|champagne|digestif|whisky|liqueur/i.test(c.nom); // anciennes données sans « alc » : d'après le nom
+function bois(){const B=S.boissons,ok=B&&Array.isArray(B.categories);
+  if(!ok||(B.categories.every(c=>!c.items.length)&&B.categories.map(c=>c.nom).join('|')===BCATS_AVANT))S.boissons={categories:BCATS.map(([id,nom,alc])=>({id:'b-'+id,nom,alc,items:[]}))};
+  return S.boissons}
 let bPub=null;
 async function bLoadPub(){try{bPub=await Store.getCarte()}catch(e){bPub=null}bState()}
-const bClean=()=>({categories:bois().categories.map(c=>({nom:c.nom.trim(),items:c.items.filter(i=>i.nom.trim()).map(i=>({nom:i.nom.trim(),detail:(i.detail||'').trim(),prix:(i.prix||'').trim()}))})).filter(c=>c.nom&&c.items.length)});
+const bClean=()=>({categories:bois().categories.map(c=>({nom:c.nom.trim(),alc:avecAlcool(c),items:c.items.filter(i=>i.nom.trim()).map(i=>({nom:i.nom.trim(),detail:(i.detail||'').trim(),prix:(i.prix||'').trim()}))})).filter(c=>c.nom&&c.items.length)});
 function bState(){const e=$('#b-state');if(!e)return;const on=bPub&&Array.isArray(bPub.categories)&&bPub.categories.length;
-  const same=on&&J(bPub.categories)===J(bClean().categories);
+  const cmp=L=>J(L.map(c=>[c.nom,c.alc??null,c.items.map(i=>[i.nom,i.detail||'',i.prix||''])])); // la base peut changer l'ordre des champs
+  const same=on&&cmp(bPub.categories)===cmp(bClean().categories);
   e.innerHTML=!on?'La carte des boissons <b>n’est pas sur le site</b>.':same?'✓ La carte des boissons est <b>en ligne</b> sur le site (page « Menu de la semaine »).':'La carte est en ligne, mais <b>vos dernières modifications ne sont pas encore publiées</b>.';
   e.className='note'+(same?' good':'')}
 function renderBoissons(){if(!$('#b-cats'))return;const B=bois();
-  $('#b-cats').innerHTML=B.categories.map((c,ci)=>`<div class="bcat" data-c="${ci}"><div class="hd"><input data-cf="nom" value="${esc(c.nom)}" aria-label="Nom de la catégorie" placeholder="Nom de la catégorie"><button class="btn small ghost danger" data-cdel aria-label="Supprimer la catégorie ${esc(c.nom)}">Supprimer</button></div>
-    ${c.items.map((it,ii)=>`<div class="bit" data-i="${ii}"><input data-f="nom" value="${esc(it.nom)}" placeholder="Boisson (ex : Jus de goyave)" aria-label="Nom de la boisson"><input data-f="detail" value="${esc(it.detail)}" placeholder="Détail (ex : 33 cl) – facultatif" aria-label="Détail"><input data-f="prix" inputmode="decimal" value="${esc(it.prix)}" placeholder="Prix €" aria-label="Prix"><button class="btn small ghost" data-idel aria-label="Supprimer la boisson" title="Supprimer">✕</button></div>`).join('')||'<p style="color:var(--ink2);font-size:15px;margin-bottom:6px">Aucune boisson dans cette catégorie.</p>'}
-    <button class="btn small" data-iadd>+ Ajouter une boisson</button></div>`).join('')||'<div class="empty">Aucune catégorie.</div>';
+  const cat=(c,ci)=>`<div class="bcat" data-c="${ci}"><div class="hd"><input data-cf="nom" value="${esc(c.nom)}" aria-label="Nom de la sous-catégorie" placeholder="Nom de la sous-catégorie"><button class="btn small ghost" data-cmov>Mettre dans « ${avecAlcool(c)?'Sans':'Avec'} alcool »</button><button class="btn small ghost danger" data-cdel aria-label="Supprimer la sous-catégorie ${esc(c.nom)}">Supprimer</button></div>
+    ${c.items.map((it,ii)=>`<div class="bit" data-i="${ii}"><input data-f="nom" value="${esc(it.nom)}" placeholder="Boisson (ex : Jus de goyave)" aria-label="Nom de la boisson"><input data-f="detail" value="${esc(it.detail)}" placeholder="Détail (ex : 33 cl) – facultatif" aria-label="Détail"><input data-f="prix" inputmode="decimal" value="${esc(it.prix)}" placeholder="Prix €" aria-label="Prix"><button class="btn small ghost" data-idel aria-label="Supprimer la boisson" title="Supprimer">✕</button></div>`).join('')||'<p style="color:var(--ink2);font-size:15px;margin-bottom:6px">Aucune boisson dans cette sous-catégorie.</p>'}
+    <button class="btn small" data-iadd>+ Ajouter une boisson</button></div>`;
+  $('#b-cats').innerHTML=BGRP.map(([alc,nom])=>`<h3 class="bgrp">${nom}</h3>${B.categories.map((c,ci)=>avecAlcool(c)===alc?cat(c,ci):'').join('')||'<div class="empty">Aucune sous-catégorie.</div>'}
+    <button class="btn" data-addcat="${alc}">+ Ajouter une sous-catégorie « ${nom} »</button>`).join('');
   bState()}
 $('#b-cats').addEventListener('input',e=>{const t=e.target,cb=t.closest('[data-c]');if(!cb)return;const c=bois().categories[+cb.dataset.c];
-  if(t.dataset.cf)c.nom=t.value;else if(t.dataset.f){c.items[+t.closest('[data-i]').dataset.i][t.dataset.f]=t.value}save();bState()});
-$('#b-cats').addEventListener('click',async e=>{const cb=e.target.closest('[data-c]');if(!cb)return;const B=bois(),ci=+cb.dataset.c,c=B.categories[ci];
+  if(t.dataset.cf){c.alc=avecAlcool(c);c.nom=t.value}else if(t.dataset.f){c.items[+t.closest('[data-i]').dataset.i][t.dataset.f]=t.value}save();bState()});
+$('#b-cats').addEventListener('click',async e=>{const ac=e.target.closest('[data-addcat]');
+  if(ac){const L=bois().categories;L.push({id:uid(),nom:'',alc:ac.dataset.addcat==='true',items:[]});save();renderBoissons();$(`#b-cats [data-c="${L.length-1}"] [data-cf]`).focus();return}
+  const cb=e.target.closest('[data-c]');if(!cb)return;const B=bois(),ci=+cb.dataset.c,c=B.categories[ci];
   if(e.target.closest('[data-iadd]')){c.items.push({id:uid(),nom:'',detail:'',prix:''});save();renderBoissons();const ins=$$(`#b-cats [data-c="${ci}"] [data-f="nom"]`);ins[ins.length-1].focus()}
   else if(e.target.closest('[data-idel]')){c.items.splice(+e.target.closest('[data-i]').dataset.i,1);save();renderBoissons()}
-  else if(e.target.closest('[data-cdel]')){if(c.items.length&&!await ask(`Supprimer la catégorie « ${c.nom} » et ses ${c.items.length} boisson(s) ?`))return;B.categories.splice(ci,1);save();renderBoissons()}});
-$('#b-addcat').onclick=()=>{bois().categories.push({id:uid(),nom:'',items:[]});save();renderBoissons();const ins=$$('#b-cats [data-cf="nom"]');ins[ins.length-1].focus()};
+  else if(e.target.closest('[data-cmov]')){c.alc=!avecAlcool(c);save();renderBoissons();toast(`« ${c.nom||'Sans nom'} » est maintenant dans « ${c.alc?'Avec':'Sans'} alcool »`)}
+  else if(e.target.closest('[data-cdel]')){if(c.items.length&&!await ask(`Supprimer la sous-catégorie « ${c.nom} » et ses ${c.items.length} boisson(s) ?`))return;B.categories.splice(ci,1);save();renderBoissons()}});
 $('#b-pub').onclick=async()=>{const d=bClean();if(!d.categories.length){toast('Ajoutez au moins une boisson avant de publier',1);return}
   const n=d.categories.reduce((s,c)=>s+c.items.length,0);if(!await ask(`Publier sur le site la carte des boissons (${n} boisson${n>1?'s':''}) ?`))return;
   try{await Store.publishCarte(d);toast('✓ Carte des boissons publiée');bLoadPub()}catch(e){toast('Échec de la publication : '+e.message,1)}};

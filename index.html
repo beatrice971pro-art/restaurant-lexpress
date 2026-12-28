@@ -234,8 +234,10 @@ footer a{color:#fff}
 @media(max-width:560px){.brand img{height:40px}.brand small{font-size:11.5px}.call .t{display:none}.call{padding:10px 14px}.tabs a{padding:11px 12px;font-size:15px}footer .wrap{flex-direction:column;gap:10px}}
 @media(prefers-reduced-motion:reduce){.page.on{animation:none}}
 #boissons .bgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:16px;margin-top:16px}
+#boissons .bgt{color:var(--blue2);font-size:26px;margin:26px 0 0;padding-bottom:6px;border-bottom:3px solid var(--line)}
+#boissons .bavis{color:var(--ink2);font-size:14px;margin:12px 0 0}
 #boissons .bc{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:16px 18px}
-#boissons .bc h3{font-family:'Kaushan Script',cursive;font-weight:400;color:var(--orange);font-size:26px;margin:0 0 8px}
+#boissons .bc h4{font-family:'Kaushan Script',cursive;font-weight:400;color:var(--orange);font-size:26px;margin:0 0 8px}
 #boissons .bl{display:flex;gap:10px;align-items:baseline;padding:6px 0;border-bottom:1px dashed var(--line)}
 #boissons .bl:last-child{border-bottom:0}
 #boissons .bl b{color:var(--ink)}#boissons .bl small{color:var(--ink2);font-size:14px}
@@ -303,7 +305,7 @@ footer a{color:#fff}
   </div></section>
   <section class="band tight" id="boissons" hidden><div class="wrap">
     <h2 style="color:var(--blue2);font-size:clamp(28px,3.4vw,38px)">La carte <span class="script" style="color:var(--orange)">des boissons</span></h2>
-    <div class="bgrid" id="b-grid"></div>
+    <div id="b-grid"></div>
   </div></section>
 </div>
 
@@ -533,12 +535,15 @@ function renderDay(){const j=M.jours.find(x=>x.date===sel);if(!j)return;$('#menu
 $('#daytabs').onclick=e=>{const b=e.target.closest('[data-d]');if(!b)return;sel=b.dataset.d;[...$('#daytabs').children].forEach(x=>x.setAttribute('aria-pressed',x===b));renderDay()};
 
 /* ---- actualités ---- */
+const avecAlcool=c=>typeof c.alc==='boolean'?c.alc:!/sans alcool/i.test(c.nom)&&/bi[èe]re|\bvins?\b|rhum|ap[ée]ritif|alcool|punch|planteur|cocktail|champagne|digestif|whisky|liqueur/i.test(c.nom);
 async function loadCarte(){
   let B=null;try{B=await Store.getCarte()}catch(e){}
   const cats=B&&Array.isArray(B.categories)?B.categories.filter(c=>c&&c.nom&&Array.isArray(c.items)&&c.items.length):[];
   $('#boissons').hidden=!cats.length;if(!cats.length)return;
   const px=v=>{v=String(v||'').trim();if(!v)return'';return /€/.test(v)?v:v.replace('.',',')+' €'};
-  $('#b-grid').innerHTML=cats.map(c=>`<div class="bc"><h3>${esc(c.nom)}</h3>${c.items.map(i=>`<div class="bl"><span><b>${esc(i.nom)}</b>${i.detail?` <small>${esc(i.detail)}</small>`:''}</span>${i.prix?`<span class="p">${esc(px(i.prix))}</span>`:''}</div>`).join('')}</div>`).join('');
+  const bloc=c=>`<div class="bc"><h4>${esc(c.nom)}</h4>${c.items.map(i=>`<div class="bl"><span><b>${esc(i.nom)}</b>${i.detail?` <small>${esc(i.detail)}</small>`:''}</span>${i.prix?`<span class="p">${esc(px(i.prix))}</span>`:''}</div>`).join('')}</div>`;
+  $('#b-grid').innerHTML=[[true,'Avec alcool'],[false,'Sans alcool']].map(([a,t])=>{const L=cats.filter(c=>avecAlcool(c)===a);
+    return L.length?`<h3 class="bgt">${t}</h3><div class="bgrid">${L.map(bloc).join('')}</div>${a?'<p class="bavis">L’abus d’alcool est dangereux pour la santé, à consommer avec modération.</p>':''}`:''}).join('');
 }
 async function loadNews(){
   let L=[];try{L=await Store.actualites.list({publishedOnly:true})}catch(e){}
