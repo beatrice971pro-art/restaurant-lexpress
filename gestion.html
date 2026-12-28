@@ -180,7 +180,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--blue);outline:none}
 /* puce devant chaque plat, différente pour chaque menu (● ◆ ■) ; la suite d'une ligne longue s'aligne sous le texte */
 .sheet .li{position:relative;padding-left:1em}.sheet .li::before{content:"";position:absolute;left:.12em;top:.42em;width:.46em;height:.46em;background:#000}
 .sheet .li[data-p="●"]::before{border-radius:50%}.sheet .li[data-p="◆"]::before{transform:rotate(45deg)}
-.fun .li::before{background:#e0582a}.fun .li[data-p="◆"]::before{background:#2f6fb0}.fun .li[data-p="■"]::before{background:#2e7d32}
+.coul .li::before{background:#e0582a}.coul .li[data-p="◆"]::before{background:#2f6fb0}.coul .li[data-p="■"]::before{background:#2e7d32}
 .cl th{border:1px solid #000;font-size:12pt;padding:1mm}
 .cl td{border:1px solid #000;padding:1mm 1.5mm;vertical-align:top;width:33.3%}
 .cl td .tt{display:block;text-align:center;font-weight:700;margin-bottom:1mm}
@@ -223,7 +223,9 @@ input:focus,select:focus,textarea:focus{border-color:var(--blue);outline:none}
 .wk .wg{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:3mm}
 .wk .wd{border:.4mm solid #cfdbe7;border-radius:3mm;padding:2mm 3mm;font-size:calc(8.8pt*var(--k,1));line-height:1.28}
 .wk .mn{margin:1mm 0 1.6mm}.wk .mn p{margin:0}
-.wk .pl{display:flex;flex-wrap:wrap;gap:0 2.5mm;font-size:calc(7.8pt*min(var(--k,1),1.08));white-space:nowrap;color:#5a6472}.wk .pl b{color:#e0582a;white-space:nowrap}.wk.bw .pl b{color:#000}
+.wk .pl{display:flex;flex-wrap:wrap;gap:0 2.5mm;font-size:calc(7.8pt*min(var(--k,1),1));white-space:nowrap;color:#5a6472}.wk .pl b{color:#e0582a;white-space:nowrap}.wk.bw .pl b{color:#000}
+.wk .pl .nm,.wk.bw .pl .nm{color:#1d2532;font-size:1.15em}.wk .pl{align-items:baseline}
+.wk .ds{display:grid;grid-template-columns:1fr 1fr;column-gap:3mm}.wk .ds .li{margin:.3mm 0;line-height:1.22}
 .wk .wd h3{font-size:calc(11pt*var(--k,1));color:#2f5479;margin:0 0 1.5mm;padding-bottom:1mm;border-bottom:.4mm solid #cfdbe7}
 .wk .wd p{margin:.9mm 0}
 .wk .wd .pz{float:right;font-weight:800;color:#e0582a;margin-left:2mm;white-space:nowrap}
@@ -829,7 +831,7 @@ function pageFun(i){
   const cards=M.map(({m,mi})=>`<div class="mc" style="grid-row:span ${L.length+2}"><div class="pr">${short(m.prix_menu)}<small>le menu</small></div><h4>Menu ${NR[mi]}</h4>
     ${L.map(k=>`<div class="l${m[k].trim()?' li':''}" data-p="${PUCES[mi]}">${esc(m[k])}</div>`).join('')}
     <div class="emp">Plat seul sur place : ${short(m.prix_sp)}<br>Plat à emporter : ${short(m.prix_ep)}</div></div>`).join('');
-  return`<div class="sheet fun" data-kmax="1.25">${headerBlock()}<div class="dn">${JOURS[i]} ${esc(longDate(d))}</div>
+  return`<div class="sheet fun coul" data-kmax="1.25">${headerBlock()}<div class="dn">${JOURS[i]} ${esc(longDate(d))}</div>
   <div class="intro"><img src="assets/badge.png" alt=""><span>Le chef vous propose ${nbTxt(D)} et 1 plat enfant, confectionnés et cuisinés ce jour</span></div>
   <div class="grid" style="grid-template-columns:repeat(${M.length||1},1fr)">${cards}</div>
   <div class="acc">Les accompagnements peuvent être modifiés dans les menus et plats sans modification du prix</div>
@@ -843,11 +845,11 @@ function pagePoster(){
   const idx=JOURS.map((_,i)=>i).filter(i=>i<6||!W.days[i].ferme);
   const days=idx.map(i=>{const D=W.days[i];return`<div class="wd"><h3>${JOURS[i]} ${addD(wk,i).getDate()} ${MOIS[addD(wk,i).getMonth()]}</h3>
     ${D.ferme?`<p class="fm">Fermé${D.raison.trim()?' — '+esc(D.raison):''}</p>`:
-      (menusDe(D).map((m,mi)=>m.plat.trim()?`<div class="mn"><p><b>Menu ${NR[mi]}</b> : ${[m.entree,m.plat+(m.accomp.trim()?', '+m.accomp:''),m.fruit].filter(x=>x&&x.trim()).map(esc).join(' · ')}</p>
-        <p class="pl"><span>Menu <b>${esc(m.prix_menu)}</b></span><span>Plat sur place <b>${esc(m.prix_sp)}</b></span><span>à emporter <b>${esc(m.prix_ep)}</b></span></p></div>`:'').join('')||'<p class="c">—</p>')+
+      (menusDe(D).map((m,mi)=>m.plat.trim()?`<div class="mn"><p class="pl"><b class="nm">Menu ${NR[mi]}</b><span><b>${esc(m.prix_menu)}</b></span><span>Plat sur place <b>${esc(m.prix_sp)}</b></span><span>à emporter <b>${esc(m.prix_ep)}</b></span></p>
+        <div class="ds">${Object.keys(LIGNES).map(k=>line(m,k,mi)).join('')}</div></div>`:'').join('')||'<p class="c">—</p>')+
       (D.conseil.trim()?`<p class="cc">★ Conseil du chef : <span>${esc(D.conseil)}</span></p>`:'')}</div>`}).join('');
   const last=idx[idx.length-1];
-  return`<div class="sheet cl wk ${fun?'':'bw'}" data-kmax="1.7">${headerBlock('sm')}
+  return`<div class="sheet cl wk ${fun?'coul':'bw'}" data-kmax="1.7">${headerBlock('sm')}
   <h2>Les menus de la semaine</h2><div class="sub">du lundi ${wk.getDate()} au ${JOURS[last].toLowerCase()} ${esc(longDate(addD(wk,last)))}</div>
   <div class="wg" style="text-align:left">${days}</div>
   <div class="ebox" style="margin-top:4mm"><b>Plat spécial Enfant (jusqu'à 12 ans) : ${esc(E.sp)} sur place – ${esc(E.ae)} à emporter</b><br>${esc(E.compo)}</div>
