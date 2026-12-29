@@ -71,6 +71,17 @@
       if (!online) { sv('carte', data); return; }
       chk(await sb.from('menu_publie').upsert({ id: 2, data, updated_at: new Date().toISOString() }));
     },
+    /* Jus locaux du jour publiés (même table, id = 3) : { liste: [{id, nom, img}], jours: { 'AAAA-MM-JJ': {verre, bouteille, ids} } } */
+    async getJus() {
+      if (!online) return ld('jus', null);
+      const d = chk(await sb.from('menu_publie').select('data').eq('id', 3).maybeSingle());
+      return d ? d.data : null;
+    },
+    async publishJus(data) {
+      data = { ...data, publie_le: new Date().toISOString() };
+      if (!online) { sv('jus', data); return; }
+      chk(await sb.from('menu_publie').upsert({ id: 3, data, updated_at: new Date().toISOString() }));
+    },
     reservations: { list: o => list('reservations', o), add: r => add('reservations', r), update: (i, p) => upd('reservations', i, p), remove: i => del('reservations', i) },
     commandes:    { list: o => list('commandes', o),    add: r => add('commandes', r),    update: (i, p) => upd('commandes', i, p),    remove: i => del('commandes', i) },
     avis:         { list: o => list('avis', o),         add: r => add('avis', r),         update: (i, p) => upd('avis', i, p),         remove: i => del('avis', i) },

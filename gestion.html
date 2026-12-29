@@ -310,6 +310,12 @@ details.card summary{cursor:pointer;font-size:18px;min-height:40px;display:flex;
 .apday h3{font-size:20px;color:var(--blue2);margin-bottom:4px}
 .apday .mn{font-size:15px;color:var(--ink2);margin-bottom:8px;line-height:1.35}
 .apday .ln{display:flex;gap:6px;margin-bottom:6px}.apday .ln input{flex:1;min-width:0}
+.jus-card{border-color:#bfe0c8;background:#f8fdf9;margin-top:14px}.jus-card h2{color:var(--green)}.jprix{margin-bottom:12px}.jprix input{font-weight:800;color:var(--orange)}
+.jr{display:grid;grid-template-columns:auto 64px minmax(0,1fr) auto;gap:10px;align-items:center;background:#fff;border:2px solid var(--line);border-radius:12px;padding:8px 10px;margin-bottom:8px}.jr.on{border-color:var(--green)}
+.jc{margin:0;display:grid;place-items:center;min-width:44px;min-height:44px;cursor:pointer}.jc input{width:30px;height:30px;min-height:0;accent-color:var(--green)}
+.jp{width:64px;height:64px;border-radius:10px;background:var(--soft);display:grid;place-items:center;font-size:28px;overflow:hidden}.jp img{width:100%;height:100%;object-fit:cover}
+.jn{font-weight:800}.jb{display:flex;gap:6px;flex-wrap:wrap}.jb .btn{margin:0;position:relative}.jf{position:absolute;inset:0;width:100%;height:100%;min-height:0;opacity:0;cursor:pointer;font-size:0}.jb label:focus-within{outline:3px solid var(--orange)}
+@media(max-width:900px){.jr{grid-template-columns:auto 64px minmax(0,1fr)}.jb{grid-column:1/-1}.jb .btn{flex:1;font-size:15px;padding:6px 8px}}
 .bgrp{font-size:24px;color:var(--blue2);margin:22px 0 10px}.bgrp+.empty{margin-bottom:12px}
 .bcat .hd{flex-wrap:wrap}.bcat .hd input{min-width:180px}
 .bcat{background:#fff;border:1px solid var(--line);border-left:6px solid var(--orange);border-radius:var(--r);padding:12px;margin-bottom:12px}
@@ -364,6 +370,15 @@ details.card summary{cursor:pointer;font-size:18px;min-height:40px;display:flex;
     <h2><span class="star">★</span> Conseil du chef</h2>
     <input id="conseil" placeholder="Le plat recommandé ce jour">
     <div class="conseil" id="conseil-q"></div>
+  </div>
+  <div class="card jus-card">
+    <h2>🥤 <span id="j-t">Jus locaux du jour</span></h2>
+    <p style="margin:0 0 12px;color:var(--ink2)">Cochez les jus servis ce jour. La liste, les photos et les prix restent en mémoire pour les autres jours.</p>
+    <div class="row jprix"><div><label for="j-verre">Prix du verre</label><input id="j-verre" inputmode="decimal" autocomplete="off"></div><div><label for="j-bout">Prix de la bouteille de 50 cl</label><input id="j-bout" inputmode="decimal" autocomplete="off"></div></div>
+    <div id="j-list"></div>
+    <div class="conseil"><button class="btn small" id="j-add">+ Ajouter un jus</button><button class="btn small ghost" id="j-prev">Reprendre les jus de la dernière fois</button></div>
+    <div class="note" id="j-state" style="margin:14px 0 10px" hidden></div>
+    <button class="btn hot" id="j-pub">Publier les jus sur le site</button>
   </div>
   </div>
   <div class="card">
@@ -656,11 +671,11 @@ const eur=n=>n.toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDi
 const KEY='lexpress_gestion_v1';
 let S;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
-S=Object.assign({menus:{},appro:{},boissons:null,achat:null,achatsHist:[],factures:[],style:'classique',enfant:null,ventes:[],courriers:[],entreprise:{}},S||{});
+S=Object.assign({menus:{},appro:{},boissons:null,jus:null,achat:null,achatsHist:[],factures:[],style:'classique',enfant:null,ventes:[],courriers:[],entreprise:{}},S||{});
 let saveT;
 /* ---------- synchronisation en ligne (plusieurs comptes, plusieurs appareils) ---------- */
 let ME=null,syncT=null,syncing=false;const SY={};
-const PARTS={menus:['menus'],achats:['achat','achatsHist','appro'],carte:['boissons'],factures:['factures'],docs:['ventes','courriers'],reglages:['enfant','style','entreprise']};
+const PARTS={menus:['menus'],achats:['achat','achatsHist','appro'],carte:['boissons'],jus:['jus'],factures:['factures'],docs:['ventes','courriers'],reglages:['enfant','style','entreprise']};
 const part=k=>{const o={};PARTS[k].forEach(f=>o[f]=S[f]??null);return o};
 const J=JSON.stringify,isObj=v=>v&&typeof v==='object'&&!Array.isArray(v);
 const hasIds=a=>Array.isArray(a)&&a.every(x=>isObj(x)&&'id' in x);
@@ -675,7 +690,7 @@ function mergeVal(b,o,r,init){
     for(const x of r)if(!seen.has(x.id)&&!B.has(x.id))res.push(x);return res}
   if(isObj(o)&&isObj(r)){const bb=isObj(b)?b:{},out={};for(const k of new Set([...Object.keys(o),...Object.keys(r)])){const v=mergeVal(bb[k],o[k],r[k],false);if(v!==undefined)out[k]=v}return out}
   return o}
-const REND={menus:()=>{renderWeek();renderAppro()},carte:()=>renderBoissons(),achats:()=>{renderAchat();renderAppro()},factures:()=>renderF(),docs:()=>{renderVList();renderLList()},reglages:()=>{renderWeek();renderEnt();vTotals()}};
+const REND={menus:()=>{renderWeek();renderAppro()},carte:()=>renderBoissons(),jus:()=>renderJus(),achats:()=>{renderAchat();renderAppro()},factures:()=>renderF(),docs:()=>{renderVList();renderLList()},reglages:()=>{renderWeek();renderEnt();vTotals()}};
 async function pull(merge){
   const rows=await Store.gestion.load(),done=[];
   for(const r of rows){const k=r.cle;if(!PARTS[k]||(SY[k]&&SY[k].at===r.updated_at))continue;
@@ -775,7 +790,7 @@ function renderDay(){
       <div><label for="m${mi}pe">Plat à emporter</label><input id="m${mi}pe" data-m="${mi}" data-k="prix_ep" value="${esc(m.prix_ep)}"></div>
     </div></div>`).join('');
   $('#conseil').value=D.conseil;
-  renderConseilQ();
+  renderConseilQ();renderJus();
   const E=enfant();$('#enf-compo').value=E.compo;$('#enf-sp').value=E.sp;$('#enf-ae').value=E.ae;
 }
 function renderConseilQ(){const D=week().days[di];$('#conseil-q').innerHTML=menusDe(D).map((m,mi)=>m.plat.trim()?`<button class="btn small ghost" data-c="${mi}">★ ${esc(m.plat)}</button>`:'').join('')}
@@ -798,8 +813,62 @@ $('#copy-prev').onclick=async()=>{
   if(!src){const pw=S.menus[iso(addD(wk,-7))];if(pw)for(let k=pw.days.length-1;k>=0;k--){if(!pw.days[k].ferme&&dayFilled(pw.days[k])){src=pw.days[k];break}}}
   if(!src){toast('Aucun menu précédent à reprendre',1);return}
   if(dayFilled(week().days[di])&&!await ask('Remplacer le menu de ce jour par le dernier menu rempli ?'))return;
-  const c=JSON.parse(JSON.stringify(src));c.ferme=false;c.raison='';week().days[di]=c;save('#sv-menus');renderWeek();toast('Menu précédent repris')};
+  const c=JSON.parse(JSON.stringify(src)),dj=week().days[di].jus;if(dj&&dj.ids.length)c.jus=dj;/* les jus déjà cochés ce jour restent */c.ferme=false;c.raison='';week().days[di]=c;save('#sv-menus');renderWeek();toast('Menu précédent repris')};
 $('#clear-day').onclick=async()=>{if(!await ask('Vider complètement le menu de '+JOURS[di]+' ?'))return;const nb=nbM(week().days[di]);week().days[di]={...newDay(-1),nb};save('#sv-menus');renderWeek()};
+
+/* ================= JUS LOCAUX DU JOUR ================= */
+/* S.jus = la liste des jus (nom + photo), gardée d'un jour à l'autre ; chaque jour ne retient que les jus cochés et les prix */
+const JUS0=[['mangue','Mangue'],['groseille','Groseille'],['goyave','Goyave'],['celeri','Céleri'],['cythere','Cythère']];
+function jus(){if(!S.jus||!Array.isArray(S.jus.liste))S.jus={liste:JUS0.map(([id,nom])=>({id:'j-'+id,nom,img:`assets/jus/${id}.jpg`})),prix:{verre:'2,50 €',bouteille:'3,00 €'}};return S.jus}
+const jusJour=D=>D.jus||{...jus().prix,ids:[]};
+const jusMod=()=>{const D=week().days[di];return D.jus||(D.jus={...jus().prix,ids:[]})}; // créé seulement quand on modifie
+const jusIds=J0=>jus().liste.filter(x=>J0.ids.includes(x.id)&&x.nom.trim()).map(x=>x.id);
+const jusImg=s=>/^(data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+|assets\/jus\/[\w-]+\.jpg)$/.test(s||'')?s:'';
+const jusPx=v=>{v=String(v||'').trim();return /^\d+([.,]\d+)?\s*€?$/.test(v)?eur(num(v)):v};
+function renderJus(){if(!$('#j-list'))return;const X=jusJour(week().days[di]);
+  $('#j-t').textContent='Jus locaux du '+JOURS[di].toLowerCase()+' '+addD(wk,di).getDate()+' '+MOIS[addD(wk,di).getMonth()];
+  if(document.activeElement!==$('#j-verre'))$('#j-verre').value=X.verre;if(document.activeElement!==$('#j-bout'))$('#j-bout').value=X.bouteille;
+  $('#j-list').innerHTML=jus().liste.map(x=>{const on=X.ids.includes(x.id),im=jusImg(x.img);return`<div class="jr${on?' on':''}" data-j="${esc(x.id)}">
+    <label class="jc"><input type="checkbox" ${on?'checked':''} aria-label="Servi ce jour : ${esc(x.nom||'jus sans nom')}"></label>
+    <span class="jp">${im?`<img src="${im}" alt="">`:'🥤'}</span>
+    <input class="jn" value="${esc(x.nom)}" maxlength="60" placeholder="Nom du jus (ex : Maracudja)" aria-label="Nom du jus">
+    <div class="jb"><label class="btn small ghost">${im?'Changer la photo':'Ajouter une photo'}<input type="file" accept="image/*" class="jf"></label>${im?'<button class="btn small ghost" data-jnoimg>Enlever la photo</button>':''}<button class="btn small ghost danger" data-jdel aria-label="Supprimer le jus ${esc(x.nom)}">Supprimer</button></div></div>`}).join('')||'<div class="empty">Aucun jus dans la liste.</div>';
+  jusState()}
+/* ce qui part sur le site : les jours ouverts à partir d'aujourd'hui, et seulement les jus servis ces jours-là */
+function jusData(){const t=iso(new Date()),jours={};
+  Object.entries(S.menus).forEach(([k,W])=>W.days.forEach((D,i)=>{const d=iso(addD(pd(k),i));if(d<t||D.ferme||!D.jus)return;const ids=jusIds(D.jus);if(ids.length)jours[d]={verre:jusPx(D.jus.verre),bouteille:jusPx(D.jus.bouteille),ids}}));
+  const util=new Set(Object.values(jours).flatMap(x=>x.ids));
+  return{jours,liste:jus().liste.filter(x=>util.has(x.id)).map(x=>({id:x.id,nom:x.nom.trim(),img:jusImg(x.img)}))}}
+let jPub=null,jLu=false;
+async function jusLoadPub(){try{jPub=await Store.getJus();jLu=true}catch(e){jLu=false}jusState()}
+function jusVu(P,d){const X=P&&P.jours&&P.jours[d];return X?J([X.verre,X.bouteille,X.ids.map(id=>{const x=(P.liste||[]).find(y=>y.id===id)||{};return[x.nom,x.img]})]):''}
+function jusState(){const e=$('#j-state');if(!e)return;const d=iso(addD(wk,di)),a=jusVu(jPub,d),b=jusVu(jusData(),d),ok=jLu&&a&&a===b;
+  e.hidden=!jLu||d<iso(new Date());
+  e.innerHTML=ok?'✓ Les jus de ce jour sont <b>en ligne</b> sur le site.':a?'Les jus de ce jour sont en ligne, mais <b>vos dernières modifications ne sont pas encore publiées</b>.':b?'Les jus de ce jour <b>ne sont pas encore sur le site</b> : cliquez « Publier les jus sur le site ».':'Cochez les jus servis ce jour.';
+  e.className='note'+(ok?' good':'')}
+async function jusPublier(){const d=jusData();await Store.publishJus(d);jPub=d;jLu=true;jusState()}
+$('#j-list').addEventListener('input',e=>{const r=e.target.closest('[data-j]');if(!r||e.target.type==='file')return;const id=r.dataset.j;
+  if(e.target.type==='checkbox'){const X=jusMod();X.ids=X.ids.filter(x=>x!==id);if(e.target.checked)X.ids.push(id);r.classList.toggle('on',e.target.checked)}
+  else jus().liste.find(x=>x.id===id).nom=e.target.value;
+  save('#sv-menus');jusState()});
+$('#j-list').addEventListener('change',async e=>{if(e.target.type!=='file'||!e.target.files[0])return;const id=e.target.closest('[data-j]').dataset.j;let img;
+  try{img=await photoData(e.target.files[0],600)}catch(x){toast('Photo illisible : essayez une autre image',1);return}
+  const x=jus().liste.find(y=>y.id===id);if(x){x.img=img;save('#sv-menus');renderJus();toast('✓ Photo ajoutée')}});
+$('#j-list').addEventListener('click',async e=>{const r=e.target.closest('[data-j]');if(!r)return;const x=jus().liste.find(y=>y.id===r.dataset.j);if(!x)return;
+  if(e.target.closest('[data-jnoimg]')){x.img='';save('#sv-menus');renderJus()}
+  else if(e.target.closest('[data-jdel]')){if((x.nom.trim()||x.img)&&!await ask(`Supprimer « ${x.nom||'ce jus'} » de la liste, pour tous les jours ? S'il n'est pas servi aujourd'hui, il suffit de le décocher.`))return;
+    jus().liste=jus().liste.filter(y=>y.id!==x.id);save('#sv-menus');renderJus()}});
+$('#j-add').onclick=()=>{const id=uid();jus().liste.push({id,nom:'',img:''});jusMod().ids.push(id);save('#sv-menus');renderJus();const L=$$('#j-list .jn');L[L.length-1].focus()};
+[['#j-verre','verre'],['#j-bout','bouteille']].forEach(([s,k])=>{$(s).oninput=e=>{jusMod()[k]=e.target.value;jus().prix={...jus().prix,[k]:e.target.value};save('#sv-menus');jusState()}});
+$('#j-prev').onclick=async()=>{let src=null;for(let n=1;n<=31&&!src;n++){const d=addD(addD(wk,di),-n),W=S.menus[iso(monday(d))],D=W&&W.days[(d.getDay()+6)%7];if(D&&!D.ferme&&D.jus&&jusIds(D.jus).length)src=D.jus}
+  if(!src){toast('Aucun jour précédent avec des jus',1);return}
+  const D=week().days[di];if(D.jus&&jusIds(D.jus).length&&!await ask('Remplacer les jus cochés ce jour par ceux de la dernière fois ?'))return;
+  D.jus=JSON.parse(J(src));save('#sv-menus');renderJus();toast('Jus de la dernière fois repris')};
+$('#j-pub').onclick=async()=>{const n=Object.keys(jusData().jours).length;
+  if(!n&&!(jPub&&jPub.jours&&Object.keys(jPub.jours).length)){toast('Cochez au moins un jus (aujourd’hui ou un jour à venir)',1);return}
+  if(!await ask(n?`Publier sur le site les jus locaux (${n} jour${n>1?'s':''}, à partir d'aujourd'hui) ?`:'Aucun jus coché : retirer les jus locaux du site ?'))return;
+  if(Store.online&&!await Store.session().catch(()=>null)){gate('Votre session a expiré : reconnectez-vous, puis publiez à nouveau.');return}
+  try{await jusPublier();toast(n?'✓ Jus locaux publiés sur le site':'Jus locaux retirés du site')}catch(e){toast('Échec de la publication : '+e.message,1)}};
 
 /* ----- documents imprimables ----- */
 const PUCES=['●','◆','■']; // menu I, II, III
@@ -906,7 +975,10 @@ async function publish(){
   if(!n){toast('Aucun menu rempli cette semaine',1);return}
   if(!await ask(`Publier sur le site les menus de ${n} jour${n>1?'s':''} (semaine du ${wk.getDate()} ${MOIS[wk.getMonth()]}) ?`))return;
   if(Store.online&&!await Store.session().catch(()=>null)){gate('Votre session a expiré : reconnectez-vous, puis publiez à nouveau.');return}
-  try{await Store.publishMenu({semaine:iso(wk),jours,enfant:E});toast('✓ Menus publiés sur le site')}catch(e){toast('Échec de la publication : '+e.message,1)}
+  try{await Store.publishMenu({semaine:iso(wk),jours,enfant:E})}catch(e){toast('Échec de la publication : '+e.message,1);return}
+  const nj=Object.keys(jusData().jours).length;
+  if(!nj&&!(jPub&&jPub.jours&&Object.keys(jPub.jours).length)){toast('✓ Menus publiés sur le site');return}
+  try{await jusPublier();toast('✓ Menus et jus locaux publiés sur le site')}catch(e){toast('Menus publiés, mais pas les jus locaux : '+e.message,1)}
 }
 
 /* ================= ACHATS ================= */
@@ -1176,7 +1248,7 @@ $('#k-xls').onclick=()=>{if(!window.XLSX){toast("Export Excel indisponible ici",
   const rows=[...CL].sort((a,b)=>(a.nom+a.prenom).localeCompare(b.nom+b.prenom,'fr')).map(c=>({Nom:c.nom,'Prénom':c.prenom,'Date de naissance':c.naissance?frDate(c.naissance):'','Téléphone':c.tel||'','E-mail':c.email||'','État':c.statut==='nouvelle'?'demande':c.abonne===false?'désinscrit':'inscrit','Inscrit le':frDate(String(c.created_at).slice(0,10))}));
   const ws=XLSX.utils.json_to_sheet(rows);ws['!cols']=[{wch:18},{wch:16},{wch:16},{wch:16},{wch:30},{wch:12},{wch:12}];
   const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Clients');XLSX.writeFile(wb,`Clients_LExpress_${iso(new Date())}.xlsx`);toast('Fichier Excel créé (Téléchargements)')};
-function photoData(file){return new Promise((res,rej)=>{const img=new Image();img.onload=()=>{const k=Math.min(1,1000/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(img.src);res(c.toDataURL('image/jpeg',.78))};img.onerror=rej;img.src=URL.createObjectURL(file)})}
+function photoData(file,max=1000){return new Promise((res,rej)=>{const img=new Image();img.onload=()=>{const k=Math.min(1,max/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(img.src);res(c.toDataURL('image/jpeg',.78))};img.onerror=rej;img.src=URL.createObjectURL(file)})}
 /* ---- actualités : activation et période de publication ---- */
 var AC=[];let nEdit=null;
 const dtl=s=>{if(!s)return'';const d=new Date(s);if(isNaN(d))return'';const p=n=>String(n).padStart(2,'0');return`${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`};
@@ -1256,7 +1328,7 @@ setInterval(()=>{if(document.visibilityState==='visible')loadSite()},60000);
 
 /* ================= SAUVEGARDE ================= */
 $('#bk-save').onclick=()=>{download(`Sauvegarde_LExpress_${iso(new Date())}.json`,new Blob([JSON.stringify(S,null,1)],{type:'application/json'}));toast('Sauvegarde téléchargée')};
-$('#bk-file').onchange=async e=>{const f=e.target.files[0];if(!f)return;if(Store.online&&ME?.role!=='admin'){toast('Réservé au super administrateur',1);return}try{const d=JSON.parse(await f.text());if(!d.menus||!d.factures)throw 0;if(!await ask('Remplacer toutes les données par cette sauvegarde ?'))return;S=Object.assign({menus:{},appro:{},boissons:null,achat:null,achatsHist:[],factures:[],style:'classique',enfant:null,ventes:[],courriers:[],entreprise:{}},d);save();renderAll();toast('Sauvegarde remise')}catch(err){toast("Ce fichier n'est pas une sauvegarde valide",1)}e.target.value=''};
+$('#bk-file').onchange=async e=>{const f=e.target.files[0];if(!f)return;if(Store.online&&ME?.role!=='admin'){toast('Réservé au super administrateur',1);return}try{const d=JSON.parse(await f.text());if(!d.menus||!d.factures)throw 0;if(!await ask('Remplacer toutes les données par cette sauvegarde ?'))return;S=Object.assign({menus:{},appro:{},boissons:null,jus:null,achat:null,achatsHist:[],factures:[],style:'classique',enfant:null,ventes:[],courriers:[],entreprise:{}},d);save();renderAll();toast('Sauvegarde remise')}catch(err){toast("Ce fichier n'est pas une sauvegarde valide",1)}e.target.value=''};
 
 /* ================= DOCUMENTS : factures clients, courriers, écrit à la main ================= */
 const DK='lexpress_brouillon_';
@@ -1483,9 +1555,9 @@ async function boot(){
     if(!ME.role){await Store.logout();ME=null;gate("Ce compte n'a pas accès à l'outil. Demandez au super administrateur.");return}
     $('#gate').hidden=true;setSync('Chargement…');
     Store.journal.noter(justLogged?'connexion':'ouverture');justLogged=false;
-    try{await pull(true);renderAll()}catch(e){toast('Données en ligne indisponibles : '+e.message,1)}
+    try{await pull(true);renderAll();jusLoadPub()}catch(e){toast('Données en ligne indisponibles : '+e.message,1)}
     cloudSave();
-  }else ME=await Store.me();
+  }else{ME=await Store.me();jusLoadPub()}
   $('#who').hidden=!Store.online;$('#who-n').textContent=ME.nom;
   $('#mc-info').innerHTML=Store.online?`Connecté : <b>${esc(ME.nom)}</b> (${esc(ME.email)}) — ${ROLE[ME.role]||''}`:'Mode démonstration : pas de compte. Une fois la base de données reliée, chacun se connecte avec son e-mail et son mot de passe.';
   $('#mc-pw').hidden=!Store.online;
