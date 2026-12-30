@@ -142,6 +142,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--blue);outline:none}
 .subtab{min-height:52px;padding:8px 22px;border-radius:12px;border:2px solid var(--line);background:#fff;font-weight:800;color:var(--blue2);cursor:pointer;font-size:18px}
 .subtab[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
 .subtab .badge{vertical-align:1px}
+.mstate{display:flex;gap:10px 14px;align-items:center;flex-wrap:wrap;margin-top:14px}.mstate span{flex:1 1 260px}
 .note.good{background:#e6f4ea;border-color:#a8d5b5}
 .cards2{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:12px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
@@ -275,7 +276,7 @@ details.card summary{cursor:pointer;font-size:18px;min-height:40px;display:flex;
 .lt-corps{white-space:pre-wrap;text-align:justify;line-height:1.55}
 .lt-sig{margin:12mm 0 0 92mm;white-space:pre-line;break-inside:avoid}
 @media (max-width:900px){.menus,.menus.n2,.cols3{grid-template-columns:1fr}.tiles{grid-template-columns:1fr 1fr}.days{grid-template-columns:repeat(4,minmax(0,1fr))}}
-@media (max-width:700px){.bar-in{flex-wrap:nowrap;overflow-x:auto;padding:8px 12px}.bar-in .btn{flex:none;min-height:46px;padding:8px 14px;font-size:16px}.style-pick{flex:none}.bar-in .sp{display:none}.weekbar{flex-direction:column}.weekbar strong{font-size:19px}main{padding-bottom:110px}}
+@media (max-width:700px){.bar-in [data-a=publish]{order:-1}.bar-in{flex-wrap:nowrap;overflow-x:auto;padding:8px 12px}.bar-in .btn{flex:none;min-height:46px;padding:8px 14px;font-size:16px}.style-pick{flex:none}.bar-in .sp{display:none}.weekbar{flex-direction:column}.weekbar strong{font-size:19px}main{padding-bottom:110px}}
 @media (max-width:600px){html{font-size:17px}.h h1{font-size:28px}.catrow{grid-template-columns:1fr 90px}.catbar{grid-column:1/-1;grid-row:2}}
 @media print{
   @page{size:A4;margin:0}
@@ -359,6 +360,7 @@ details.card summary{cursor:pointer;font-size:18px;min-height:40px;display:flex;
     <button class="btn small ghost" id="wk-next">Semaine d'après ▶</button>
   </div>
   <div class="days" id="days"></div>
+  <div class="note mstate" id="m-state" hidden></div>
   <div class="h" style="margin-bottom:10px"><h2 id="day-title" style="font-size:28px;color:var(--blue2)"></h2>
     <div style="display:flex;gap:8px;flex-wrap:wrap" id="day-tools"><button class="btn small ghost" id="copy-prev">Reprendre le menu de la veille</button><button class="btn small danger" id="clear-day">Vider ce jour</button></div></div>
   <div class="openbar" id="openbar"><span>Ce jour-là, le restaurant est :</span><button data-o="1">Ouvert</button><button data-o="0">Fermé</button><input id="raison" placeholder="Motif (facultatif) : jour férié, congés…" aria-label="Motif de fermeture"></div>
@@ -367,9 +369,9 @@ details.card summary{cursor:pointer;font-size:18px;min-height:40px;display:flex;
   <div class="openbar" id="nbbar"><span>Nombre de menus ce jour-là :</span><button data-n="2">2 menus</button><button data-n="3">3 menus</button></div>
   <div class="menus" id="menus"></div>
   <div class="card conseil-card" style="margin-top:14px">
-    <h2><span class="star">★</span> Conseil du chef</h2>
-    <input id="conseil" placeholder="Le plat recommandé ce jour">
-    <div class="conseil" id="conseil-q"></div>
+    <h2><span class="star">★</span> Commande en extra</h2>
+    <p style="margin:0 0 10px;color:var(--ink2)">Un autre plat, en plus des menus du jour. Laissez vide s'il n'y en a pas.</p>
+    <input id="conseil" aria-label="Commande en extra" autocomplete="off" placeholder="Ex : Cuisse de poulet rôtie, frites / salade – 15 €">
   </div>
   <div class="card jus-card">
     <h2>🥤 <span id="j-t">Jus locaux du jour</span></h2>
@@ -535,7 +537,8 @@ details.card summary{cursor:pointer;font-size:18px;min-height:40px;display:flex;
 <!-- ========== SITE ========== -->
 <section class="page" id="p-site">
   <div class="h"><div><h1>Site internet</h1><p>Réservations, commandes, avis, actualités de la page d'accueil et base clients (offres).</p></div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn small" id="s-refresh">Actualiser</button><a class="btn small ghost" href="index.html" target="_blank" rel="noopener">Voir le site</a></div></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn small" id="s-refresh">Actualiser</button><a class="btn small ghost" id="s-voir" href="index.html?app=1">Voir le site</a></div></div>
+  <div class="note mstate" id="s-state" hidden></div>
   <div id="s-mode"></div>
   <div id="s-login" class="card" hidden style="max-width:520px">
     <h2>Connexion du gérant</h2>
@@ -721,7 +724,8 @@ async function refresh(){
   try{const d=await pull(false);if(d.length){d.forEach(([k])=>REND[k]());const by=d.map(x=>x[1]).filter(x=>x&&x!==(ME.nom||ME.email));if(by.length)toast('Mis à jour : modifications de '+[...new Set(by)].join(', '))}}catch(e){}}
 let lastTyping=0;document.addEventListener('input',()=>{lastTyping=Date.now()},true);
 setInterval(refresh,30000);addEventListener('focus',refresh);
-function save(tag){if(Store.online&&ME){setSync('Modification…');clearTimeout(syncT);syncT=setTimeout(cloudSave,1500)}clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(S));if(tag){$(tag).textContent='✓ Enregistré';setTimeout(()=>$(tag).textContent='',2000)}}catch(e){toast("Impossible d'enregistrer (mémoire pleine ?)",1)}},300)}
+let mPub=null,mLu=false; // menu actuellement en ligne sur le site
+function save(tag){menuState();if(Store.online&&ME){setSync('Modification…');clearTimeout(syncT);syncT=setTimeout(cloudSave,1500)}clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(S));if(tag){$(tag).textContent='✓ Enregistré';setTimeout(()=>$(tag).textContent='',2000)}}catch(e){toast("Impossible d'enregistrer (mémoire pleine ?)",1)}},300)}
 
 function toast(m,err){const d=document.createElement('div');d.className='t'+(err?' err':'');d.textContent=m;$('#toast').append(d);setTimeout(()=>d.remove(),3500)}
 function ask(q){return new Promise(r=>{$('#md-q').textContent=q;$('#modal').classList.add('on');const done=v=>{$('#modal').classList.remove('on');$('#md-yes').onclick=$('#md-no').onclick=null;r(v)};$('#md-yes').onclick=()=>done(true);$('#md-no').onclick=()=>done(false);$('#md-yes').focus()})}
@@ -773,6 +777,7 @@ function fillDatalists(){
   Object.entries(sets).forEach(([k,s])=>$('#dl-'+k).innerHTML=[...s].sort().map(v=>`<option value="${esc(v)}">`).join(''));
 }
 function renderDay(){
+  menuState();
   const D=week().days[di];
   $('#day-title').textContent=JOURS[di]+' '+longDate(addD(wk,di));
   $$('#openbar [data-o]').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.o==='0')===!!D.ferme));
@@ -790,18 +795,15 @@ function renderDay(){
       <div><label for="m${mi}pe">Plat à emporter</label><input id="m${mi}pe" data-m="${mi}" data-k="prix_ep" value="${esc(m.prix_ep)}"></div>
     </div></div>`).join('');
   $('#conseil').value=D.conseil;
-  renderConseilQ();renderJus();
+  renderJus();
   const E=enfant();$('#enf-compo').value=E.compo;$('#enf-sp').value=E.sp;$('#enf-ae').value=E.ae;
 }
-function renderConseilQ(){const D=week().days[di];$('#conseil-q').innerHTML=menusDe(D).map((m,mi)=>m.plat.trim()?`<button class="btn small ghost" data-c="${mi}">★ ${esc(m.plat)}</button>`:'').join('')}
 $('#menus').addEventListener('input',e=>{const t=e.target;if(!t.dataset.k)return;const m=week().days[di].m[+t.dataset.m];m[t.dataset.k]=t.value;
   if(t.dataset.k.startsWith('prix')){S.lastPrix=week().days[di].m.map(x=>({prix_menu:x.prix_menu,prix_sp:x.prix_sp,prix_ep:x.prix_ep}))}
-  if(t.dataset.k==='plat'){dayStatus();renderConseilQ()}save('#sv-menus')});
+  if(t.dataset.k==='plat')dayStatus();save('#sv-menus')});
 $('#conseil').oninput=e=>{week().days[di].conseil=e.target.value;save('#sv-menus')};
-$('#conseil-q').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;const D=week().days[di];D.conseil=D.m[+b.dataset.c].plat;$('#conseil').value=D.conseil;save('#sv-menus')};
 $('#openbar').onclick=e=>{const b=e.target.closest('[data-o]');if(!b)return;week().days[di].ferme=b.dataset.o==='0';save('#sv-menus');renderDay();dayStatus()};
 $('#nbbar').onclick=e=>{const b=e.target.closest('[data-n]');if(!b)return;const D=week().days[di],n=+b.dataset.n;if(n===nbM(D))return;D.nb=n;
-  if(n===2&&D.conseil.trim()&&D.conseil===D.m[2].plat){D.conseil='';toast('Conseil du chef effacé : il parlait du menu III')}
   save('#sv-menus');renderDay();dayStatus()};
 $('#raison').oninput=e=>{week().days[di].raison=e.target.value;save('#sv-menus')};
 ['compo','sp','ae'].forEach(k=>$('#enf-'+k).oninput=e=>{enfant()[k]=e.target.value;save('#sv-menus')});
@@ -887,7 +889,7 @@ function pageClassic(i){
   <div class="mdj">MENUS DU JOUR</div>
   <table><tr><th colspan="2">SURPLACE</th><th>A EMPORTER</th></tr>${rows||'<tr><td colspan="3" style="text-align:center;padding:8mm">Menu non rempli</td></tr>'}</table>
   <div class="acc">Les accompagnements peuvent être modifiés dans les menus et plats sans modification du prix</div>
-  ${D.conseil.trim()?`<div class="ch">★ CONSEIL DU CHEF ★</div><div class="cbox"><span class="cs">${esc(D.conseil)}</span></div>`:''}
+  ${D.conseil.trim()?`<div class="ch">★ COMMANDE EN EXTRA ★</div><div class="cbox"><span class="cs">${esc(D.conseil)}</span></div>`:''}
   <div class="et">PLAT SPECIAL « Enfant » (jusqu'à 12 ans)</div>
   <div class="ebox"><b>SURPLACE : ${esc(E.sp)} – A EMPORTER : ${esc(E.ae)}</b><br>${esc(E.compo)}</div>
   <div class="eq">Équilibrez votre repas avec un fruit et des légumes</div>
@@ -906,7 +908,7 @@ function pageFun(i){
   <div class="intro"><img src="assets/badge.png" alt=""><span>Le chef vous propose ${nbTxt(D)} et 1 plat enfant, confectionnés et cuisinés ce jour</span></div>
   <div class="grid" style="grid-template-columns:repeat(${M.length||1},1fr)">${cards}</div>
   <div class="acc">Les accompagnements peuvent être modifiés dans les menus et plats sans modification du prix</div>
-  ${D.conseil.trim()?`<div class="cons"><div class="ct">★ Le conseil du chef ★</div><div class="cp">${esc(D.conseil)}</div></div>`:''}
+  ${D.conseil.trim()?`<div class="cons"><div class="ct">★ Commande en extra ★</div><div class="cp">${esc(D.conseil)}</div></div>`:''}
   <div class="kid"><b>Plat spécial « Enfant » (jusqu'à 12 ans)</b><br>${esc(E.compo)}<br><b>${esc(E.sp)}</b> sur place · <b>${esc(E.ae)}</b> à emporter</div>
   <div class="acc">Équilibrez votre repas avec un fruit et des légumes</div>
   <div class="foot"><img src="assets/chef.png" alt=""><div class="s">Restaurant L'Express, depuis 1984, c'est la qualité au meilleur prix</div><small>${esc(C.accueil)} Merci de votre présence et à très bientôt</small></div></div>`;
@@ -918,7 +920,7 @@ function pagePoster(){
     ${D.ferme?`<p class="fm">Fermé${D.raison.trim()?' — '+esc(D.raison):''}</p>`:
       (menusDe(D).map((m,mi)=>m.plat.trim()?`<div class="mn"><p class="pl"><b class="nm">Menu ${NR[mi]}</b><span><b>${esc(m.prix_menu)}</b></span><span>Plat sur place <b>${esc(m.prix_sp)}</b></span><span>à emporter <b>${esc(m.prix_ep)}</b></span></p>
         <div class="ds">${Object.keys(LIGNES).map(k=>line(m,k,mi)).join('')}</div></div>`:'').join('')||'<p class="c">—</p>')+
-      (D.conseil.trim()?`<p class="cc">★ Conseil du chef : <span>${esc(D.conseil)}</span></p>`:'')}</div>`}).join('');
+      (D.conseil.trim()?`<p class="cc">★ Commande en extra : <span>${esc(D.conseil)}</span></p>`:'')}</div>`}).join('');
   const last=idx[idx.length-1];
   return`<div class="sheet cl wk ${fun?'coul':'bw'}" data-kmax="1.7">${headerBlock('sm')}
   <h2>Les menus de la semaine</h2><div class="sub">du lundi ${wk.getDate()} au ${JOURS[last].toLowerCase()} ${esc(longDate(addD(wk,last)))}</div>
@@ -959,7 +961,7 @@ function docx(){
   const v={date:(JOURS[di]+' '+longDate(d)).toUpperCase(),conseil:D.conseil,enf_sp:E.sp,enf_ae:E.ae,enf_compo:E.compo};
   menusDe(D).forEach((m,mi)=>Object.entries(m).forEach(([k,x])=>v[`m${mi+1}_${k}`]=LIGNES[k]&&x.trim()?PUCES[mi]+' '+x:x));
   const bin=atob(window.MODELE_MENU_DOCX);
-  const zip=new PizZip(bin),W='word/document.xml';let x=zip.file(W).asText().replace('>3 menus et','>'+nbTxt(D)+' et');
+  const zip=new PizZip(bin),W='word/document.xml';let x=zip.file(W).asText().replace('>3 menus et','>'+nbTxt(D)+' et').replace('CONSEIL DU CHEF','COMMANDE EN EXTRA');
   if(nbM(D)===2)x=x.replace(/<w:tr[ >](?:(?!<\/w:tr>)[\s\S])*\{m3_prix_menu\}[\s\S]*?<\/w:tr>/,''); // 2 menus : la ligne du menu III disparaît
   zip.file(W,x);
   const doc=new window.docxtemplater(zip,{paragraphLoop:true,linebreaks:true,nullGetter:()=>''});
@@ -967,19 +969,42 @@ function docx(){
   download(`Menu_${JOURS[di]}_${iso(d)}.docx`,doc.getZip().generate({type:'blob',mimeType:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'}));
   toast('Fichier Word créé (dossier Téléchargements)');
 }
-async function publish(){
-  const W=week(),E=enfant();
-  const jours=W.days.map((D,i)=>D.ferme?(i<6?{date:iso(addD(wk,i)),jour:JOURS[i],ferme:true,raison:D.raison||'',menus:[]}:null)
-    :{date:iso(addD(wk,i)),jour:JOURS[i],menus:menusDe(D).map((m,mi)=>({...m,num:NR[mi]})).filter(m=>m.plat.trim()),conseil:D.conseil}).filter(j=>j&&(j.ferme||j.menus.length));
-  const n=jours.filter(j=>!j.ferme).length;
-  if(!n){toast('Aucun menu rempli cette semaine',1);return}
-  if(!await ask(`Publier sur le site les menus de ${n} jour${n>1?'s':''} (semaine du ${wk.getDate()} ${MOIS[wk.getMonth()]}) ?`))return;
-  if(Store.online&&!await Store.session().catch(()=>null)){gate('Votre session a expiré : reconnectez-vous, puis publiez à nouveau.');return}
-  try{await Store.publishMenu({semaine:iso(wk),jours,enfant:E})}catch(e){toast('Échec de la publication : '+e.message,1);return}
+/* ce qui part sur le site pour la semaine w */
+function menuData(w){
+  const W=S.menus[iso(w)];
+  const jours=(W?W.days:[]).map((D,i)=>D.ferme?(i<6?{date:iso(addD(w,i)),jour:JOURS[i],ferme:true,raison:D.raison||'',menus:[]}:null)
+    :{date:iso(addD(w,i)),jour:JOURS[i],menus:menusDe(D).map((m,mi)=>({...m,num:NR[mi]})).filter(m=>m.plat.trim()),conseil:D.conseil}).filter(j=>j&&(j.ferme||j.menus.length));
+  return{semaine:iso(w),jours,enfant:enfant()}}
+const nbOuverts=d=>d.jours.filter(j=>!j.ferme).length;
+/* même contenu, quel que soit l'ordre des champs (la base de données les réordonne) */
+const trie=v=>Array.isArray(v)?v.map(trie):isObj(v)?Object.fromEntries(Object.keys(v).sort().map(k=>[k,trie(v[k])])):v;
+const memeMenu=(a,b)=>['semaine','jours','enfant'].every(k=>J(trie(a[k]))===J(trie(b[k])));
+/* ok = en ligne ; modif = en ligne mais modifié depuis ; absent = semaine pas en ligne ; '' = rien à dire */
+function menuEtat(w){
+  if(!mLu||iso(addD(w,6))<iso(new Date()))return'';
+  const d=menuData(w);if(!nbOuverts(d))return'';
+  return!mPub||mPub.semaine!==d.semaine?'absent':memeMenu(d,mPub)?'ok':'modif'}
+/* semaine à publier depuis l'onglet « Site internet » : celle en ligne si elle est à venir, sinon la semaine en cours */
+function semaineSite(){const c=monday(new Date());return mPub&&mPub.semaine>iso(c)?pd(mPub.semaine):c}
+const aPublier=()=>['modif','absent'].includes(menuEtat(semaineSite()))?semaineSite():null;
+function menuState(){
+  [['#m-state',wk],['#s-state',semaineSite()]].forEach(([q,w])=>{const e=$(q),st=menuEtat(w),sem='la semaine du '+w.getDate()+' '+MOIS[w.getMonth()];
+    const h=st==='ok'?`<span>✓ Les menus de ${sem} sont <b>en ligne</b> sur le site.</span>`
+      :st?`<span>⚠ ${st==='modif'?`Vos dernières modifications des menus de ${sem} <b>ne sont pas encore sur le site</b>.`:`Les menus de ${sem} <b>ne sont pas encore sur le site</b>.`}</span><button class="btn hot" data-w="${iso(w)}">Publier sur le site</button>`:'';
+    if(e._h===h)return;e._h=h;e.hidden=!st;e.className='note mstate'+(st==='ok'?' good':'');e.innerHTML=h})}
+['#m-state','#s-state'].forEach(q=>$(q).onclick=e=>{const b=e.target.closest('[data-w]');if(b)publish(pd(b.dataset.w))});
+async function menuLoadPub(){try{mPub=await Store.getMenu();mLu=true}catch(e){mLu=false}menuState()}
+async function publish(w=wk,demander=true){
+  const d=menuData(w),n=nbOuverts(d);
+  if(!n){toast('Aucun menu rempli cette semaine',1);return false}
+  if(demander&&!await ask(`Publier sur le site les menus de ${n} jour${n>1?'s':''} (semaine du ${w.getDate()} ${MOIS[w.getMonth()]}) ?`))return false;
+  if(Store.online&&!await Store.session().catch(()=>null)){gate('Votre session a expiré : reconnectez-vous, puis publiez à nouveau.');return false}
+  try{await Store.publishMenu(d)}catch(e){toast('Échec de la publication : '+e.message,1);return false}
+  mPub=JSON.parse(J(d));mLu=true;menuState();
   const nj=Object.keys(jusData().jours).length;
-  if(!nj&&!(jPub&&jPub.jours&&Object.keys(jPub.jours).length)){toast('✓ Menus publiés sur le site');return}
+  if(!nj&&!(jPub&&jPub.jours&&Object.keys(jPub.jours).length)){toast('✓ Menus publiés sur le site');return true}
   try{await jusPublier();toast('✓ Menus et jus locaux publiés sur le site')}catch(e){toast('Menus publiés, mais pas les jus locaux : '+e.message,1)}
-}
+  return true}
 
 /* ================= ACHATS ================= */
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
@@ -1322,9 +1347,15 @@ $('#b-pub').onclick=async()=>{const d=bClean();if(!d.categories.length){toast('A
   try{await Store.publishCarte(d);toast('✓ Carte des boissons publiée');bLoadPub()}catch(e){toast('Échec de la publication : '+e.message,1)}};
 $('#b-off').onclick=async()=>{if(!await ask('Retirer la carte des boissons du site ? Elle reste enregistrée ici.'))return;
   try{await Store.publishCarte(null);toast('Carte retirée du site');bLoadPub()}catch(e){toast('Échec : '+e.message,1)}};
-$('#s-refresh').onclick=loadSite;
+$('#s-refresh').onclick=async()=>{loadSite();await menuLoadPub();const w=aPublier();if(w)await publish(w)};
+/* « Voir le site » s'ouvre à la place de l'outil (le site affiche alors « Retour à l'application ») */
+$('#s-voir').onclick=async e=>{if(e.metaKey||e.ctrlKey||e.shiftKey)return;e.preventDefault();const lien=e.currentTarget.href;
+  await menuLoadPub();const w=aPublier();
+  if(w&&await ask('Vos dernières modifications des menus ne sont pas encore sur le site. Les publier maintenant ?')&&!await publish(w,false))return;
+  try{localStorage.setItem(KEY,J(S))}catch(x){}
+  await cloudSave();location.href=lien};
 $('#s-go').onclick=async()=>{try{await Store.login($('#s-email').value,$('#s-pw').value);Store.journal.noter('connexion');loadSite()}catch(e){Store.journal.echec($('#s-email').value.trim());toast('Connexion refusée : vérifiez e-mail et mot de passe',1)}};
-setInterval(()=>{if(document.visibilityState==='visible')loadSite()},60000);
+setInterval(()=>{if(document.visibilityState==='visible'){loadSite();if(ME)menuLoadPub()}},60000);
 
 /* ================= SAUVEGARDE ================= */
 $('#bk-save').onclick=()=>{download(`Sauvegarde_LExpress_${iso(new Date())}.json`,new Blob([JSON.stringify(S,null,1)],{type:'application/json'}));toast('Sauvegarde téléchargée')};
@@ -1555,9 +1586,9 @@ async function boot(){
     if(!ME.role){await Store.logout();ME=null;gate("Ce compte n'a pas accès à l'outil. Demandez au super administrateur.");return}
     $('#gate').hidden=true;setSync('Chargement…');
     Store.journal.noter(justLogged?'connexion':'ouverture');justLogged=false;
-    try{await pull(true);renderAll();jusLoadPub()}catch(e){toast('Données en ligne indisponibles : '+e.message,1)}
+    try{await pull(true);renderAll();jusLoadPub();menuLoadPub()}catch(e){toast('Données en ligne indisponibles : '+e.message,1)}
     cloudSave();
-  }else{ME=await Store.me();jusLoadPub()}
+  }else{ME=await Store.me();jusLoadPub();menuLoadPub()}
   $('#who').hidden=!Store.online;$('#who-n').textContent=ME.nom;
   $('#mc-info').innerHTML=Store.online?`Connecté : <b>${esc(ME.nom)}</b> (${esc(ME.email)}) — ${ROLE[ME.role]||''}`:'Mode démonstration : pas de compte. Une fois la base de données reliée, chacun se connecte avec son e-mail et son mot de passe.';
   $('#mc-pw').hidden=!Store.online;
