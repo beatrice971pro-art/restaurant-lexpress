@@ -138,7 +138,7 @@ svg.i{width:1.15em;height:1.15em;fill:currentColor;flex:none;vertical-align:-.2e
 .kid{background:#fff;border:3px dashed var(--blue);border-radius:var(--r);padding:16px 22px}
 .kid h3{color:var(--blue);font-size:20px}
 .kid .pz{font-weight:900;color:var(--orange)}
-/* sans « conseil du chef » : le plat spécial enfant seul, centré sur la page */
+/* sans « commande en extra » : le plat spécial enfant seul, centré sur la page */
 .below.solo{grid-template-columns:1fr;justify-items:center}
 .below.solo .kid{width:100%;max-width:620px;text-align:center}
 .accomp{text-align:center}
@@ -250,9 +250,12 @@ footer a{color:#fff}
 #boissons .bl:last-child{border-bottom:0}
 #boissons .bl b{color:var(--ink)}#boissons .bl small{color:var(--ink2);font-size:14px}
 #boissons .bl .p{margin-left:auto;font-weight:900;color:var(--blue2);white-space:nowrap}
+.retour{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));z-index:50;background:var(--blue2);color:#fff;border:2px solid #fff;border-radius:999px;padding:12px 22px;font-weight:800;text-decoration:none;white-space:nowrap;box-shadow:0 6px 20px rgba(0,0,0,.35)}
+body.app footer{padding-bottom:90px}
 </style>
 </head>
 <body>
+<a class="retour" id="retour" href="gestion.html" hidden>← Retour à l'application</a>
 <div class="demo" id="demo" hidden>Aperçu en mode démonstration — les envois restent sur cet appareil tant que la base de données n'est pas configurée.</div>
 <header class="top">
   <div class="wrap">
@@ -514,7 +517,7 @@ function dayHTML(j){
   return`<div class="mgrid n${j.menus.length}">${j.menus.map(m=>`<article class="mc"><div class="pr">${shortP(m.prix_menu)}<small>le menu</small></div><h3>Menu ${esc(m.num)}</h3>
     ${[['🥗','Entrée',m.entree],['🍛','Plat',m.plat],['🍚','Accompagnement',m.accomp],['🍰','Dessert',m.fruit]].filter(x=>x[2]).map(([i,l,x])=>`<div class="ln"><span class="ic" aria-hidden="true">${i}</span><span><small>${l}</small>${esc(x)}</span></div>`).join('')}
     <div class="px"><span>Menu complet sur place</span><b>${esc(m.prix_menu)}</b><span>Plat seul sur place</span><b>${esc(m.prix_sp)}</b><span>Plat à emporter</span><b>${esc(m.prix_ep)}</b></div></article>`).join('')}</div>
-    <div class="below${j.conseil?'':' solo'}">${j.conseil?`<div class="cons"><span class="st" aria-hidden="true">★</span><div><span class="lab">Le conseil du chef</span><span class="dish">${esc(j.conseil)}</span></div></div>`:''}
+    <div class="below${j.conseil?'':' solo'}">${j.conseil?`<div class="cons"><span class="st" aria-hidden="true">★</span><div><span class="lab">Commande en extra</span><span class="dish">${esc(j.conseil)}</span></div></div>`:''}
     ${E.compo?`<div class="kid"><h3>Plat spécial « Enfant » (jusqu'à 12 ans)</h3><p style="margin:4px 0">${esc(E.compo)}</p><span class="pz">${esc(E.sp)}</span> sur place · <span class="pz">${esc(E.ae)}</span> à emporter</div>`:''}</div>
     <p class="small accomp" style="margin-top:14px">Les accompagnements peuvent être modifiés dans les menus et plats sans modification du prix. Équilibrez votre repas avec un fruit et des légumes.</p>`;
 }
@@ -540,7 +543,7 @@ function renderSlate(){
   $('#slate-d').textContent=longD(today);
   if(!j||j.ferme){const msg=j?.ferme?'Fermé aujourd\'hui'+(j.raison?' — '+esc(j.raison):''):(new Date().getDay()===0?'Fermé le dimanche — à demain !':'Le menu du jour arrive bientôt');$('#slate-l').innerHTML=`<li><span>${msg}</span></li>`;$('#slate-c').innerHTML=M?'<a href="#menu">Voir les autres jours →</a>':'';return}
   $('#slate-l').innerHTML=j.menus.map(m=>`<li><span>${esc(m.plat)}${m.accomp?`<small>${esc(m.accomp)}</small>`:''}</span><span class="sp">${shortP(m.prix_menu)}</span></li>`).join('');
-  $('#slate-c').innerHTML=(j.conseil?`<div class="cc">★ Conseil du chef : ${esc(j.conseil)}</div>`:'')+'<a href="#menu">Toute la semaine →</a>';
+  $('#slate-c').innerHTML=(j.conseil?`<div class="cc">★ Commande en extra : ${esc(j.conseil)}</div>`:'')+'<a href="#menu">Toute la semaine →</a>';
 }
 function renderHome(){
   const ok=x=>!x.ferme&&x.menus.length;
@@ -663,15 +666,25 @@ $('#f-avis').onsubmit=async e=>{e.preventDefault();const err=$('#a-err');err.tex
   catch(x){err.textContent="L'envoi n'a pas fonctionné. Réessayez plus tard."}};
 
 /* ---- chargement ---- */
+let luA=0,luM='';
 async function load(){
-  try{M=await Store.getMenu()}catch(e){M=null}
-  if(M&&!Array.isArray(M.jours))M=null;
-  if(M){sel=(M.jours.find(j=>j.date===today)||M.jours.find(j=>j.date>today)||M.jours[0]).date}
+  let N=M;try{N=await Store.getMenu()}catch(e){}
+  luA=Date.now();
+  if(N&&!Array.isArray(N.jours))N=null;
+  const t=JSON.stringify(N&&N.jours)||"";if(luM&&t!==luM)qty={}; // les plats ont changé : on ne garde pas des quantités choisies pour d'autres plats
+  luM=t;M=N;
+  if(M&&!M.jours.some(j=>j.date===sel)&&M.jours.length){sel=(M.jours.find(j=>j.date===today)||M.jours.find(j=>j.date>today)||M.jours[0]).date}
   renderSlate();renderHome();renderTabs();renderOrder();renderJus();
   try{JU=await Store.getJus()}catch(e){JU=null}
   renderJus();
 }
 load();loadAvis();loadNews();loadCarte();
+/* page restée ouverte (téléphone) : on relit le menu quand le client y revient, et on repart du bon jour */
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible')return;
+  if(iso(new Date())!==today&&['c-nom','r-nom','k-prenom','a-txt'].every(i=>!$('#'+i)?.value)){location.reload();return}
+  if(Date.now()-luA>30000)load()});
+/* ouvert depuis l'outil de gestion (« Voir le site ») : bouton de retour, jamais montré aux clients */
+if(new URLSearchParams(location.search).has('app')){$('#retour').hidden=false;document.body.classList.add('app')}
 }
 </script>
 </body>
