@@ -110,6 +110,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--blue);outline:none}
 .tbl{width:100%;border-collapse:collapse}
 .tbl th{text-align:left;font-size:15px;color:var(--ink2);padding:8px;border-bottom:2px solid var(--line);background:var(--cream)}
 .tbl td{padding:5px 8px;border-bottom:1px solid #eee7d6;vertical-align:middle}
+.tbl th.num{text-align:right}
 .tbl input{min-height:44px}
 .num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .tbl tfoot td{font-weight:800;font-size:22px;color:var(--blue2);border-top:2px solid var(--blue);padding:12px 8px}
@@ -236,6 +237,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--blue);outline:none}
 .wk.bw .wd{border-color:#000}.wk.bw .wd h3{color:#000;border-color:#000}.wk.bw h2{color:#000}.wk.bw .wd .pz,.wk.bw .wd .cc,.wk.bw .wd .cc span,.wk.bw .wd .fm{color:#000}
 .recap h2{font-size:16pt;margin:0 0 2mm}.recap table{width:100%;border-collapse:collapse;font-size:9.5pt}
 .recap th,.recap td{border:1px solid #999;padding:1.2mm 2mm;text-align:left}.recap th{background:#eee}
+.recap.vierge th,.recap.vierge td{padding:.6mm 2mm}
 .recap .n{text-align:right;white-space:nowrap}
 .recap tfoot td{font-weight:700;background:#f4f4f4}
 /* documents : écran */
@@ -302,7 +304,7 @@ details.card summary{cursor:pointer;font-size:18px;min-height:40px;display:flex;
 .mw td{border:1px solid #c9d3e3;font-size:8pt;height:6mm;padding:0 1.2mm;line-height:1.15;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .mw tr.sep td{background:#3a68a8;height:2.2mm;padding:0;border-color:#3a68a8}
 .mw tr.aph td{background:#dfe7f3;color:#234a8a;font-weight:700;text-align:center;font-size:8pt}
-.mw tr.ap td{background:#f2f2f2}
+.mw tr.ap td{background:#f2f2f2;font-size:10pt;white-space:normal;overflow-wrap:anywhere}
 .mw td.pl{font-weight:700}
 .mw .ft{text-align:center;font-size:7.5pt;margin-top:3mm;line-height:1.35;color:#234a8a}.mw .ft b{font-style:italic}.mw .ft .r{color:#b03a2e;font-weight:700}
 .apgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
@@ -310,7 +312,11 @@ details.card summary{cursor:pointer;font-size:18px;min-height:40px;display:flex;
 .apday.closed{border-top-color:#999;opacity:.85}
 .apday h3{font-size:20px;color:var(--blue2);margin-bottom:4px}
 .apday .mn{font-size:15px;color:var(--ink2);margin-bottom:8px;line-height:1.35}
-.apday .ln{display:flex;gap:6px;margin-bottom:6px}.apday .ln input{flex:1;min-width:0}
+.apday .ln{display:flex;gap:6px;margin-bottom:10px;align-items:stretch}.apday .ln textarea{flex:1;min-width:0;min-height:84px;font-size:21px;line-height:1.3;padding:10px 12px;resize:vertical;field-sizing:content}
+.ftype{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}.ftype button{min-height:64px;padding:8px 14px;border-radius:12px;border:2px solid var(--line);background:#fff;cursor:pointer;text-align:left}
+.ftype b{display:block;font-size:20px;color:var(--blue2)}.ftype small{font-size:15px;color:var(--ink2)}
+.ftype button[aria-pressed=true]{background:var(--blue);border-color:var(--blue)}.ftype button[aria-pressed=true] *{color:#fff}
+.tbl tfoot tr.st td{font-size:17px;border-top:0;padding:6px 8px;color:var(--ink2)}.tbl tfoot tr.st:first-child td{border-top:2px solid var(--blue)}
 .jus-card{border-color:#bfe0c8;background:#f8fdf9;margin-top:14px}.jus-card h2{color:var(--green)}.jprix{margin-bottom:12px}.jprix input{font-weight:800;color:var(--orange)}
 .jr{display:grid;grid-template-columns:auto 64px minmax(0,1fr) auto;gap:10px;align-items:center;background:#fff;border:2px solid var(--line);border-radius:12px;padding:8px 10px;margin-bottom:8px}.jr.on{border-color:var(--green)}
 .jc{margin:0;display:grid;place-items:center;min-width:44px;min-height:44px;cursor:pointer}.jc input{width:30px;height:30px;min-height:0;accent-color:var(--green)}
@@ -397,7 +403,7 @@ details.card summary{cursor:pointer;font-size:18px;min-height:40px;display:flex;
   <div class="h"><div><h1>Achats</h1><p id="ach-intro"></p></div><span class="saved" id="sv-achats"></span></div>
   <div class="subtabs" id="ach-tabs"><button class="subtab" data-v="marche">Achats sur le marché</button><button class="subtab" data-v="appro">Approvisionnement</button></div>
   <div id="ach-marche">
-  <div class="subtabs" id="a-tabs"><button class="subtab" data-v="saisie">Saisir un bon</button><button class="subtab" data-v="liste">Bons enregistrés <span id="a-count"></span></button></div>
+  <div class="subtabs" id="a-tabs"><button class="subtab" data-v="saisie">Saisir un bon</button><button class="subtab" data-v="liste">Tableau du mois <span id="a-count"></span></button></div>
   <div id="a-saisie">
     <div class="note" id="a-state"></div>
     <div class="card"><div class="row">
@@ -408,11 +414,19 @@ details.card summary{cursor:pointer;font-size:18px;min-height:40px;display:flex;
     <div class="card scroll" style="padding:8px">
       <table class="tbl"><thead><tr><th style="width:38%">Désignation</th><th style="width:18%">Quantité</th><th style="width:20%">Prix unitaire (€)</th><th class="num" style="width:16%">Montant</th><th style="width:8%"><span class="sr">Supprimer</span></th></tr></thead>
       <tbody id="a-body"></tbody>
-      <tfoot><tr><td colspan="3" style="text-align:right">TOTAL</td><td class="num" id="a-tot">0,00 €</td><td></td></tr></tfoot></table>
+      <tfoot><tr class="st"><td colspan="3" style="text-align:right">Montant HT</td><td class="num" id="a-ht"></td><td></td></tr><tr class="st"><td colspan="3" style="text-align:right">TVA 2,10 %</td><td class="num" id="a-tva"></td><td></td></tr><tr><td colspan="3" style="text-align:right">TOTAL</td><td class="num" id="a-tot">0,00 €</td><td></td></tr></tfoot></table>
       <div style="padding:10px;display:flex;gap:10px;flex-wrap:wrap"><button class="btn small" id="a-add">+ Ajouter une ligne</button><button class="btn hot" id="a-save2">Enregistrer le bon</button></div>
     </div>
   </div>
-  <div id="a-liste" hidden><div class="card scroll"><div id="a-hist"></div></div></div>
+  <div id="a-liste" hidden>
+    <div class="monthbar" style="margin-bottom:14px"><button class="btn small ghost" id="am-prev" aria-label="Mois précédent">◀</button><strong id="am-label"></strong><button class="btn small ghost" id="am-next" aria-label="Mois suivant">▶</button></div>
+    <div class="card scroll" style="padding:8px"><div id="a-hist"></div></div>
+    <div class="card"><h2>Ajouter une date sans détailler les produits</h2><div class="row" style="align-items:end">
+      <div><label for="aq-date">Date de l'achat</label><input type="date" id="aq-date"></div>
+      <div><label for="aq-mt" id="aq-lab"></label><input id="aq-mt" inputmode="decimal" placeholder="0,00"></div>
+      <div><button class="btn hot" id="aq-add" style="width:100%">Ajouter au tableau</button></div></div>
+      <p id="aq-calc" style="margin:10px 0 0;color:var(--ink2)"></p></div>
+  </div>
   </div>
   <div id="ach-appro" hidden>
     <div class="weekbar">
@@ -433,6 +447,7 @@ details.card summary{cursor:pointer;font-size:18px;min-height:40px;display:flex;
   <div id="f-saisie">
   <div class="card" id="f-form">
     <h2 id="f-title">Nouvelle facture</h2>
+    <div class="ftype" id="f-type" role="group" aria-label="Type de facture"><button type="button" data-t="achat" aria-pressed="false"><b>Achats</b><small>Destinés à la revente</small></button><button type="button" data-t="depense" aria-pressed="false"><b>Dépenses</b><small>Charges, non destinées à la revente</small></button></div>
     <div class="row">
       <div><label for="f-date">Date</label><input type="date" id="f-date"></div>
       <div><label for="f-four">Fournisseur</label><input id="f-four" autocomplete="off" placeholder="ex : EDF"></div>
@@ -444,7 +459,7 @@ details.card summary{cursor:pointer;font-size:18px;min-height:40px;display:flex;
     </div>
     <div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap"><button class="btn hot" id="f-save">Enregistrer la facture</button><button class="btn ghost" id="f-cancel" hidden>Annuler</button></div>
   </div>
-  <div class="card"><h2>Dernières factures saisies</h2><div id="f-last"></div></div>
+  <div class="card scroll"><h2>Dernières factures saisies</h2><div id="f-last"></div></div>
   </div>
   <div id="f-liste" hidden>
   <div class="monthbar" style="margin-bottom:14px"><button class="btn small ghost" id="m-prev" aria-label="Mois précédent">◀</button><strong id="m-label"></strong><button class="btn small ghost" id="m-next" aria-label="Mois suivant">▶</button></div>
@@ -454,10 +469,7 @@ details.card summary{cursor:pointer;font-size:18px;min-height:40px;display:flex;
     <div class="tile"><small>dont TVA</small><b id="t-tva">0,00 €</b></div>
     <div class="tile"><small>Total HT</small><b id="t-ht">0,00 €</b></div>
   </div>
-  <div class="card scroll" style="padding:8px">
-    <table class="tbl"><thead><tr><th>Date</th><th>Fournisseur</th><th>Catégorie</th><th>N°</th><th>Paiement</th><th class="num">HT</th><th class="num">TVA</th><th class="num">TTC</th><th></th></tr></thead>
-    <tbody id="f-body"></tbody></table>
-  </div>
+  <div id="f-body"></div>
   <div class="card"><h2>Répartition par catégorie (TTC)</h2><div id="f-cats"></div></div>
   </div>
 </section>
@@ -741,7 +753,7 @@ function renderBar(){
   if(page==='menus')b.innerHTML=`<button class="btn main" data-a="pr-day">Imprimer ce jour</button><button class="btn" data-a="pr-week">Imprimer plusieurs jours</button><button class="btn" data-a="pr-poster">Affiche de la semaine</button><button class="btn ghost" data-a="docx">Fichier Word</button>
    <span class="style-pick">Style : <button data-s="classique" aria-pressed="${S.style==='classique'}">Modèle habituel</button><button data-s="couleur" aria-pressed="${S.style==='couleur'}">Affiche couleur</button></span><span class="sp"></span><button class="btn hot" data-a="publish">Publier sur le site</button>`;
   else if(page==='achats'&&achTop==='appro')b.innerHTML=`<button class="btn main" data-a="ap-print">Imprimer menu + approvisionnement</button><button class="btn" data-a="ap-blank">Feuille vierge à remplir</button><span class="sp"></span><button class="btn ghost" data-a="ap-today">Cette semaine</button>`;
-  else if(page==='achats')b.innerHTML=achView==='liste'?`<button class="btn" data-a="a-blank">Imprimer une liste vierge</button><span class="sp"></span><button class="btn main" data-a="a-new">+ Nouveau bon</button>`:`<button class="btn hot" data-a="a-save">Enregistrer le bon</button><button class="btn" data-a="a-new">+ Nouveau bon</button><button class="btn" data-a="a-print">Imprimer ce bon</button><button class="btn ghost" data-a="a-blank">Liste vierge</button><button class="btn ghost" data-a="a-xls">Excel</button>`;
+  else if(page==='achats')b.innerHTML=achView==='liste'?`<button class="btn main" data-a="am-print">Imprimer le mois</button><button class="btn" data-a="am-xls">Excel du mois</button><button class="btn ghost" data-a="a-blank">Imprimer une liste vierge</button><span class="sp"></span><button class="btn main" data-a="a-new">+ Nouveau bon</button>`:`<button class="btn hot" data-a="a-save">Enregistrer le bon</button><button class="btn" data-a="a-new">+ Nouveau bon</button><button class="btn" data-a="a-print">Imprimer ce bon</button><button class="btn ghost" data-a="a-blank">Liste vierge</button><button class="btn ghost" data-a="a-xls">Excel</button>`;
   else if(page==='factures')b.innerHTML=fView==='saisie'?`<button class="btn" data-a="f-golist">Voir les factures enregistrées</button>`:`<button class="btn main" data-a="f-print">Imprimer le relevé du mois</button><button class="btn" data-a="f-xls">Excel pour le comptable</button><button class="btn ghost" data-a="f-csv">Fichier CSV</button><button class="btn ghost" data-a="f-year">Excel de l'année</button>`;
   else if(page==='docs'&&dView==='fac')b.innerHTML=`<button class="btn main" data-a="v-new">+ Nouvelle facture</button><button class="btn" data-a="v-print">Aperçu et impression</button><button class="btn ghost" data-a="v-xls">Excel de l'année</button><span class="sp"></span><button class="btn hot" data-a="v-save">Enregistrer la facture</button>`;
   else if(page==='docs')b.innerHTML=`<button class="btn main" data-a="l-new">+ Nouveau courrier</button><button class="btn" data-a="l-print">Aperçu et impression</button><button class="btn" data-a="l-word">Fichier Word</button><span class="sp"></span><button class="btn hot" data-a="l-save">Enregistrer le courrier</button>`;
@@ -1013,6 +1025,15 @@ S.achatsHist.forEach(a=>{if(!a.id)a.id=uid()});
 const A=()=>S.achat||(S.achat=newAchat());
 const mt=l=>num(l.qte)*num(l.pu);
 const totA=a=>a.lignes.reduce((s,l)=>s+mt(l),0);
+/* TVA des achats au marché. true = les prix payés comprennent déjà la TVA ; false = la TVA s'ajoute aux prix notés */
+const TVA_MARCHE=2.1,MARCHE_TTC=true;
+const r2=n=>Math.round((n+Number.EPSILON)*100)/100;
+function tvaM(brut){const b=r2(brut);if(MARCHE_TTC){const ht=r2(b/(1+TVA_MARCHE/100));return{ht,tva:r2(b-ht),ttc:b}}const tva=r2(b*TVA_MARCHE/100);return{ht:b,tva,ttc:r2(b+tva)}}
+const calcA=a=>tvaM(totA(a));
+const sumA=L=>L.reduce((t,a)=>{const c=calcA(a);return{ht:t.ht+c.ht,tva:t.tva+c.tva,ttc:t.ttc+c.ttc}},{ht:0,tva:0,ttc:0});
+let am=new Date(new Date().getFullYear(),new Date().getMonth(),1); // mois affiché dans « Tableau du mois »
+const amLabel=()=>MOIS[am.getMonth()]+' '+am.getFullYear();
+const monthA=()=>S.achatsHist.filter(a=>!a.le||a.le.slice(0,7)===iso(am).slice(0,7)).sort((a,b)=>(a.le||'').localeCompare(b.le||''));
 let achView='saisie',achTop='marche';
 function achTopShow(v){achTop=v;$$('#ach-tabs .subtab').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));$('#ach-marche').hidden=v!=='marche';$('#ach-appro').hidden=v!=='appro';
   $('#ach-intro').textContent=v==='appro'?'Préparez les achats de la semaine jour par jour, à côté des plats prévus.':'Écrivez la quantité et le prix : le montant et le total se calculent seuls. Puis cliquez « Enregistrer le bon ».';
@@ -1020,7 +1041,7 @@ function achTopShow(v){achTop=v;$$('#ach-tabs .subtab').forEach(b=>b.setAttribut
 $('#ach-tabs').onclick=e=>{const b=e.target.closest('[data-v]');if(b)achTopShow(b.dataset.v)};
 /* ---- approvisionnement (rattaché à la semaine des menus) ---- */
 let awk=monday(new Date());
-const AP_N=5;
+const AP_N=5,HAP=130; // HAP : hauteur (mm) partagée entre les menus et l'approvisionnement sur la feuille imprimée
 function apWeek(k){if(!S.appro||typeof S.appro!=='object')S.appro={};const W=S.appro[k];if(W&&Array.isArray(W.days))return W;return{days:[0,1,2,3,4,5].map(()=>Array(AP_N).fill(''))}}
 function apSet(k,W){S.appro[k]=W}
 const menuOf=(k,i)=>{const W=S.menus[k];return W&&W.days&&W.days[i]?W.days[i]:null};
@@ -1033,13 +1054,13 @@ function renderAppro(){
     const pl=D&&!D.ferme?menusDe(D).filter(m=>m.plat.trim()).map((m,mi)=>`${NR[mi]} : ${esc(m.plat)}${m.accomp?' – '+esc(m.accomp):''}`).join('<br>'):'';
     return `<div class="apday ${D&&D.ferme?'closed':''}" data-d="${i}"><h3>${j} ${addD(awk,i).getDate()}</h3>
       <div class="mn">${D&&D.ferme?'Fermé'+(D.raison?' – '+esc(D.raison):''):pl||'<i>Menus pas encore remplis</i>'}</div>
-      ${L.map((v,li)=>`<div class="ln"><input data-l="${li}" value="${esc(v)}" placeholder="Produit et quantité" aria-label="${j} – ligne ${li+1}"><button class="btn small ghost" data-x="${li}" aria-label="Effacer la ligne ${li+1}" title="Effacer la ligne">✕</button></div>`).join('')}
+      ${L.map((v,li)=>`<div class="ln"><textarea data-l="${li}" rows="2" placeholder="Produit et quantité" aria-label="${j} – ligne ${li+1}">${esc(v)}</textarea><button class="btn small ghost" data-x="${li}" aria-label="Effacer la ligne ${li+1}" title="Effacer la ligne">✕</button></div>`).join('')}
       <button class="btn small" data-plus>+ Ajouter une ligne</button></div>`}).join('');
 }
 $('#ap-grid').addEventListener('input',e=>{const t=e.target;if(!t.matches('[data-l]'))return;const k=iso(awk),W=apWeek(k),d=+t.closest('[data-d]').dataset.d;
   while(W.days.length<6)W.days.push(Array(AP_N).fill(''));W.days[d][+t.dataset.l]=t.value;apSet(k,W);save('#sv-achats')});
 $('#ap-grid').addEventListener('click',e=>{const box=e.target.closest('[data-d]');if(!box)return;const k=iso(awk),W=apWeek(k),d=+box.dataset.d;
-  if(e.target.closest('[data-plus]')){W.days[d].push('');apSet(k,W);save('#sv-achats');renderAppro();const ins=$$(`#ap-grid [data-d="${d}"] input`);ins[ins.length-1].focus()}
+  if(e.target.closest('[data-plus]')){W.days[d].push('');apSet(k,W);save('#sv-achats');renderAppro();const ins=$$(`#ap-grid [data-d="${d}"] textarea`);ins[ins.length-1].focus()}
   const x=e.target.closest('[data-x]');if(x){const li=+x.dataset.x;if(W.days[d].length>AP_N)W.days[d].splice(li,1);else W.days[d][li]='';apSet(k,W);save('#sv-achats');renderAppro()}});
 $('#ap-prev').onclick=()=>{awk=addD(awk,-7);renderAppro()};
 $('#ap-next').onclick=()=>{awk=addD(awk,7);renderAppro()};
@@ -1050,12 +1071,14 @@ function pageAppro(vierge){
   let rows='';
   const nl=Math.max(2,...days.map(x=>x.D?(x.D.ferme?0:nbM(x.D)):3));
   for(let mi=0;mi<nl;mi++){
-    ['entree','plat','accomp','fruit'].forEach((f,fi)=>{rows+='<tr>'+days.map((x,i)=>{const D=x.D;let v=cell(i,[mi,f]);if(D&&D.ferme&&mi===1&&fi===0)v='<b>FERMÉ</b>';return`<td class="${f==='plat'?'pl':''}">${v}</td>`}).join('')+'</tr>'});
+    ['entree','plat','accomp','fruit'].forEach((f,fi)=>{rows+='<tr>'+days.map((x,i)=>{const D=x.D;let v=cell(i,[mi,f]);if(D&&D.ferme&&mi===1&&fi===0)v='<b>FERMÉ</b>';return`<td style="height:${vierge?6:5}mm" class="${f==='plat'?'pl':''}">${v}</td>`}).join('')+'</tr>'});
     rows+='<tr class="sep">'+days.map(()=>'<td></td>').join('')+'</tr>';
   }
   rows+='<tr class="aph">'+days.map(()=>'<td>Approvisionnement</td>').join('')+'</tr>';
   const n=Math.max(AP_N,...days.map(x=>x.L.length));
-  for(let r=0;r<n;r++)rows+='<tr class="ap">'+days.map(x=>`<td>${esc(x.L[r]||'')}</td>`).join('')+'</tr>';
+  /* grandes cases pour écrire à la main : elles prennent toute la place libre de la feuille */
+  const hm=vierge?6:5,hap=Math.max(6,(HAP-nl*(4*hm+2.4))/n).toFixed(1);
+  for(let r=0;r<n;r++)rows+=`<tr class="ap" style="height:${hap}mm">`+days.map(x=>`<td style="height:${hap}mm${hap<9?';font-size:8pt;white-space:nowrap':''}">${esc(x.L[r]||'')}</td>`).join('')+'</tr>';
   const titre=vierge?'MENU DE LA SEMAINE – Semaine du ............ au ............':`MENU DE LA SEMAINE – Semaine du ${fin(awk)} au ${longDate(addD(awk,5))}`;
   return `<div class="sheet land mw"><div class="lg"><img src="assets/logo.jpg" alt="Restaurant L'Express"></div>
   <div class="ad">${esc(C.adresseVue)} – ${esc(C.ville)}<br>☎ ${esc(C.telephone)}${C.email?' – ✉ '+esc(C.email):''}${C.facebook?' – Facebook : '+esc(C.facebook):''}</div>
@@ -1066,89 +1089,133 @@ function pageAppro(vierge){
 function achShow(v){achView=v;$$('#a-tabs .subtab').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));$('#a-saisie').hidden=v!=='saisie';$('#a-liste').hidden=v!=='liste';renderBar()}
 $('#a-tabs').onclick=e=>{const b=e.target.closest('[data-v]');if(b)achShow(b.dataset.v)};
 function achState(){const a=A();$('#a-state').innerHTML=a.id?(a.dirty?'<b>Modifications non enregistrées.</b> Cliquez « Enregistrer le bon ».':'✓ Ce bon est enregistré. Vous pouvez encore le modifier.'):'Nouveau bon, <b>pas encore enregistré</b>.';$('#a-state').className='note'+(a.id&&!a.dirty?' good':'')}
+function totAchat(){const c=calcA(A());$('#a-ht').textContent=eur(c.ht);$('#a-tva').textContent=eur(c.tva);$('#a-tot').textContent=eur(c.ttc)}
 function renderAchat(){
   const a=A();$('#a-le').value=a.le;$('#a-num').value=a.num;$('#a-liv').value=a.liv;
   $('#a-body').innerHTML=a.lignes.map((l,i)=>`<tr class="${mt(l)?'filled':''}" data-i="${i}"><td>${l.autre?`<input data-f="nom" value="${esc(l.nom)}" placeholder="Autre produit" aria-label="Désignation">`:esc(l.nom)}</td>
     <td><input data-f="qte" inputmode="decimal" value="${esc(l.qte)}" aria-label="Quantité ${esc(l.nom)}"></td><td><input data-f="pu" inputmode="decimal" value="${esc(l.pu)}" aria-label="Prix unitaire ${esc(l.nom)}"></td>
     <td class="num" data-mt>${mt(l)?eur(mt(l)):'—'}</td><td><button class="btn small ghost" data-del aria-label="Supprimer la ligne ${esc(l.nom)}" title="Supprimer la ligne">✕</button></td></tr>`).join('');
-  $('#a-tot').textContent=eur(totA(a));achState();renderHist();
+  totAchat();achState();renderHist();
 }
 const dirtyA=()=>{if(!A().dirty){A().dirty=true;achState()}};
-$('#a-body').addEventListener('input',e=>{const tr=e.target.closest('tr');const l=A().lignes[+tr.dataset.i];l[e.target.dataset.f]=e.target.value;tr.querySelector('[data-mt]').textContent=mt(l)?eur(mt(l)):'—';tr.classList.toggle('filled',!!mt(l));$('#a-tot').textContent=eur(totA(A()));dirtyA();save()});
+$('#a-body').addEventListener('input',e=>{const tr=e.target.closest('tr');const l=A().lignes[+tr.dataset.i];l[e.target.dataset.f]=e.target.value;tr.querySelector('[data-mt]').textContent=mt(l)?eur(mt(l)):'—';tr.classList.toggle('filled',!!mt(l));totAchat();dirtyA();save()});
 $('#a-body').addEventListener('click',e=>{if(!e.target.closest('[data-del]'))return;A().lignes.splice(+e.target.closest('tr').dataset.i,1);A().dirty=true;save();renderAchat()});
 ['le','num','liv'].forEach(k=>$('#a-'+k).oninput=e=>{A()[k]=e.target.value;dirtyA();save()});
 $('#a-add').onclick=()=>{A().lignes.push({nom:'',qte:'',pu:'',autre:true});save();renderAchat();const ins=$$('#a-body input[data-f="nom"]');ins[ins.length-1].focus()};
+const ttcTxt=a=>calcA(a).ttc.toFixed(2).replace('.',',');
+async function proposerFacture(a){if(await ask(`Achat enregistré (${eur(calcA(a).ttc)}). L'ajouter aussi aux factures du mois, dans « Achats » ?`)){a.factureId=uid();S.factures.push({id:a.factureId,type:'achat',date:a.le,four:'Marché',cat:CATS[0],ttc:ttcTxt(a),tva:String(TVA_MARCHE),num:a.num,pay:'Espèces'})}}
 async function saveAchat(){
   const a=A();
+  if(!a.le){toast('Indiquez la date du bon',1);return}
   if(!a.lignes.some(l=>num(l.qte)||num(l.pu))){toast('Le bon est vide : indiquez au moins une quantité',1);return}
   a.dirty=false;
   if(!a.id){
     a.id=uid();
-    if(await ask(`Bon enregistré (${eur(totA(a))}). L'ajouter aussi aux factures du mois ?`)){a.factureId=uid();S.factures.push({id:a.factureId,date:a.le,four:'Marché',cat:CATS[0],ttc:totA(a).toFixed(2).replace('.',','),tva:'0',num:a.num,pay:'Espèces'})}
+    await proposerFacture(a);
     S.achatsHist.unshift(JSON.parse(JSON.stringify(a)));
   }else{
     const k=S.achatsHist.findIndex(h=>h.id===a.id);const cp=JSON.parse(JSON.stringify(a));if(k>=0)S.achatsHist[k]=cp;else S.achatsHist.unshift(cp);
-    const f=a.factureId&&S.factures.find(x=>x.id===a.factureId);if(f){f.ttc=totA(a).toFixed(2).replace('.',',');f.date=a.le;f.num=a.num}
+    const f=a.factureId&&S.factures.find(x=>x.id===a.factureId);if(f){f.ttc=ttcTxt(a);f.date=a.le;f.num=a.num}
   }
-  save('#sv-achats');renderAchat();renderF();toast('✓ Bon enregistré — visible dans « Bons enregistrés »');
+  am=new Date(pd(a.le).getFullYear(),pd(a.le).getMonth(),1);
+  save('#sv-achats');renderAchat();renderF();toast('✓ Bon enregistré — visible dans « Tableau du mois »');
 }
 $('#a-save2').onclick=saveAchat;
 async function newBon(){const a=A();if((!a.id&&a.lignes.some(l=>num(l.qte)))||a.dirty){if(!await ask("Le bon actuel n'est pas enregistré. Commencer un nouveau bon quand même ?"))return}S.achat=newAchat();save();renderAchat();achShow('saisie');toast('Nouveau bon prêt')}
 function renderHist(){
-  const h=S.achatsHist;$('#a-count').textContent=h.length?'('+h.length+')':'';
-  $('#a-hist').innerHTML=h.length?`<table class="tbl"><thead><tr><th>Date</th><th>Facture n°</th><th class="num">Articles</th><th class="num">Total</th><th></th></tr></thead><tbody>${h.map((a,i)=>`<tr><td>${frDate(a.le)}</td><td>${esc(a.num)||'—'}</td><td class="num">${a.lignes.filter(l=>num(l.qte)).length}</td><td class="num"><b>${eur(totA(a))}</b></td>
-   <td style="text-align:right;white-space:nowrap"><button class="btn small main" data-h="open" data-i="${i}">Ouvrir</button> <button class="btn small" data-h="print" data-i="${i}">Imprimer</button> <button class="btn small ghost" data-h="xls" data-i="${i}">Excel</button> <button class="btn small danger" data-h="del" data-i="${i}" aria-label="Supprimer ce bon">✕</button></td></tr>`).join('')}</tbody></table>`:'<div class="empty">Aucun bon enregistré pour l\'instant.</div>';
+  const h=S.achatsHist,L=monthA(),T=sumA(L);$('#a-count').textContent=h.length?'('+h.length+')':'';
+  $('#am-label').textContent=amLabel().replace(/^./,c=>c.toUpperCase());
+  $('#a-hist').innerHTML=L.length?`<table class="tbl"><thead><tr><th>Date</th><th>Facture n°</th><th class="num">Montant HT</th><th class="num">TVA 2,10 %</th><th class="num">Total</th><th></th></tr></thead><tbody>${L.map(a=>{const i=h.indexOf(a),c=calcA(a);return`<tr><td><b>${frDate(a.le)||'Sans date'}</b></td><td>${esc(a.num)||'—'}</td><td class="num">${eur(c.ht)}</td><td class="num">${eur(c.tva)}</td><td class="num"><b>${eur(c.ttc)}</b></td>
+   <td style="text-align:right;white-space:nowrap"><button class="btn small main" data-h="open" data-i="${i}">Ouvrir</button> <button class="btn small" data-h="print" data-i="${i}">Imprimer</button> <button class="btn small ghost" data-h="xls" data-i="${i}">Excel</button> <button class="btn small danger" data-h="del" data-i="${i}" aria-label="Supprimer ce bon">✕</button></td></tr>`}).join('')}</tbody>
+   <tfoot><tr><td colspan="2">TOTAL DU MOIS</td><td class="num">${eur(T.ht)}</td><td class="num">${eur(T.tva)}</td><td class="num">${eur(T.ttc)}</td><td></td></tr></tfoot></table>`:'<div class="empty">Aucun achat au marché ce mois-ci. Changez de mois avec les flèches, ou ajoutez une date ci-dessous.</div>';
 }
+$('#am-prev').onclick=()=>{am=new Date(am.getFullYear(),am.getMonth()-1,1);renderHist()};
+$('#am-next').onclick=()=>{am=new Date(am.getFullYear(),am.getMonth()+1,1);renderHist()};
+/* ajout rapide : une date et un montant, rangé comme un bon d'une seule ligne */
+$('#aq-date').value=iso(new Date());$('#aq-lab').textContent=MARCHE_TTC?'Montant payé (€)':'Montant HT (€)';
+const aqCalc=()=>{const v=num($('#aq-mt').value),c=tvaM(v);$('#aq-calc').textContent=v>0?`HT ${eur(c.ht)} · TVA 2,10 % ${eur(c.tva)} · Total ${eur(c.ttc)}`:'La TVA de 2,10 % se calcule seule.'};
+$('#aq-mt').oninput=aqCalc;aqCalc();
+$('#aq-add').onclick=async()=>{const le=$('#aq-date').value,v=num($('#aq-mt').value);
+  if(!le||v<=0){toast('Indiquez la date et le montant',1);return}
+  const a={id:uid(),le,num:'',liv:le,lignes:[{nom:'Achats au marché',qte:'1',pu:v.toFixed(2).replace('.',','),autre:true}]};
+  $('#aq-mt').value='';aqCalc();await proposerFacture(a);S.achatsHist.unshift(a);am=new Date(pd(le).getFullYear(),pd(le).getMonth(),1);
+  save('#sv-achats');renderHist();renderF();toast('✓ Ajouté au tableau du mois')};
+function pageMoisA(){
+  const L=monthA(),T=sumA(L),parts=[];for(let i=0;i<Math.max(L.length,1);i+=32)parts.push(L.slice(i,i+32));
+  return parts.map((p,pi)=>`<div class="sheet recap"><div style="display:flex;justify-content:space-between;align-items:center"><img src="assets/logo.jpg" style="height:18mm" alt=""><div style="text-align:right;font-size:9pt">${esc(C.adresseVue)}<br>${esc(C.ville)} · ${esc(C.telephone)}</div></div>
+   <h2 style="text-align:center;margin:6mm 0 4mm">« ACHATS SUR LE MARCHÉ » — ${esc(amLabel())}</h2>
+   <table><thead><tr><th>Date</th><th>Facture n°</th><th class="n">Montant HT</th><th class="n">TVA 2,10 %</th><th class="n">Total</th></tr></thead>
+   <tbody>${p.map(a=>{const c=calcA(a);return`<tr><td>${frDate(a.le)||'Sans date'}</td><td>${esc(a.num)}</td><td class="n">${eur(c.ht)}</td><td class="n">${eur(c.tva)}</td><td class="n">${eur(c.ttc)}</td></tr>`}).join('')}</tbody>
+   ${pi===parts.length-1?`<tfoot><tr><td colspan="2" class="n">TOTAL DU MOIS</td><td class="n">${eur(T.ht)}</td><td class="n">${eur(T.tva)}</td><td class="n">${eur(T.ttc)}</td></tr></tfoot>`:''}</table></div>`).join('')}
+function xlsMoisA(){
+  if(!window.XLSX){toast('Excel se charge encore, réessayez',1);return}
+  const L=monthA(),T=sumA(L);if(!L.length){toast('Aucun achat ce mois-ci',1);return}
+  const rows=[["RESTAURANT L'EXPRESS"],['Achats sur le marché — '+amLabel()],[],['Date','Facture n°','Montant HT','TVA 2,10 %','Total']];
+  L.forEach(a=>{const c=calcA(a);rows.push([frDate(a.le),a.num,c.ht,c.tva,c.ttc])});const end=rows.length;
+  rows.push(['TOTAL','',...[['C',T.ht],['D',T.tva],['E',T.ttc]].map(([c,v])=>({t:'n',f:`SUM(${c}5:${c}${end})`,v:r2(v)}))]);
+  const ws=XLSX.utils.aoa_to_sheet(rows);ws['!cols']=[{wch:14},{wch:16},{wch:14},{wch:12},{wch:14}];
+  for(let r=5;r<=end+1;r++)['C','D','E'].forEach(c=>{const x=ws[c+r];if(x)x.z='#,##0.00 €'});
+  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Achats du mois');XLSX.writeFile(wb,`Achats_marche_${iso(am).slice(0,7)}.xlsx`);toast('Fichier Excel créé (Téléchargements)')}
 $('#a-hist').onclick=async e=>{const b=e.target.closest('[data-h]');if(!b)return;const a=S.achatsHist[+b.dataset.i];
   if(b.dataset.h==='open'){const c=A();if(c.dirty&&c.id!==a.id&&!await ask("Le bon en cours n'est pas enregistré. L'abandonner ?"))return;S.achat=JSON.parse(JSON.stringify(a));S.achat.dirty=false;save();renderAchat();achShow('saisie')}
   if(b.dataset.h==='print')preview(pageAchat(a));if(b.dataset.h==='xls')xlsAchat(a);
   if(b.dataset.h==='del'&&await ask('Supprimer ce bon de courses ?')){S.achatsHist.splice(+b.dataset.i,1);if(A().id===a.id)A().id=null;save();renderAchat()}};
 function pageAchat(a,blank){
   const ls=blank?a.lignes.filter(l=>!l.autre).concat([0,1,2,3].map(()=>({nom:'Autre :'}))):a.lignes.filter(l=>mt(l)||num(l.qte));
-  return`<div class="sheet recap"><div style="display:flex;justify-content:space-between;align-items:flex-start"><div><img src="assets/logo.jpg" style="height:22mm" alt=""><div style="font-size:8pt;margin-top:1mm">${esc(C.adresseVue)} · ${esc(C.ville)} · ${esc(C.telephone)}</div></div>
+  return`<div class="sheet recap${blank?' vierge':''}"><div style="display:flex;justify-content:space-between;align-items:flex-start"><div><img src="assets/logo.jpg" style="height:22mm" alt=""><div style="font-size:8pt;margin-top:1mm">${esc(C.adresseVue)} · ${esc(C.ville)} · ${esc(C.telephone)}</div></div>
    <div style="text-align:right;font-size:10.5pt;line-height:1.8">Pointe-à-Pitre, le ${blank?'____________':frDate(a.le)}<br>Facture n° : ${blank?'____________':esc(a.num)}<br>Date de livraison : ${blank?'____________':frDate(a.liv)}</div></div>
    <h2 style="text-align:center;margin:6mm 0 4mm">« ACHATS SUR LE MARCHÉ »</h2>
    <table><thead><tr><th style="width:46%">Désignation</th><th class="n">Quantité</th><th class="n">Prix unitaire</th><th class="n">Montant</th></tr></thead>
-   <tbody>${ls.map(l=>`<tr style="${blank?'height:6.5mm':''}"><td>${esc(l.nom||'Autre')}</td><td class="n">${blank?'':esc(l.qte)}</td><td class="n">${blank||!l.pu?'':eur(num(l.pu))}</td><td class="n">${blank?'':eur(mt(l))}</td></tr>`).join('')}</tbody>
-   <tfoot><tr><td colspan="3" class="n">TOTAL</td><td class="n">${blank?'':eur(totA(a))}</td></tr></tfoot></table></div>`;
+   <tbody>${ls.map(l=>`<tr style="${blank?'height:6.1mm':''}"><td>${esc(l.nom||'Autre')}</td><td class="n">${blank?'':esc(l.qte)}</td><td class="n">${blank||!l.pu?'':eur(num(l.pu))}</td><td class="n">${blank?'':eur(mt(l))}</td></tr>`).join('')}</tbody>
+   <tfoot>${[['Montant HT','ht'],['TVA 2,10 %','tva'],['TOTAL','ttc']].map(([t,k])=>`<tr><td colspan="3" class="n">${t}</td><td class="n">${blank?'':eur(calcA(a)[k])}</td></tr>`).join('')}</tfoot></table></div>`;
 }
 function xlsAchat(a){
   if(!window.XLSX){toast('Excel se charge encore, réessayez',1);return}
   const rows=[["RESTAURANT L'EXPRESS"],['"ACHATS SUR LE MARCHÉ"'],['Pointe-à-Pitre, le',frDate(a.le)],['Facture n° :',a.num],['Date de livraison :',frDate(a.liv)],[],['Désignation','Quantité','Prix unitaire','Montant']];
   const ls=a.lignes.filter(l=>l.nom||mt(l));const start=rows.length+1;
   ls.forEach((l,i)=>rows.push([l.nom||'Autre',num(l.qte)||null,num(l.pu)||null,{f:`B${start+i}*C${start+i}`,v:mt(l)}]));
-  rows.push(['TOTAL',null,null,{f:`SUM(D${start}:D${start+ls.length-1})`,v:totA(a)}]);
+  const c=calcA(a),z=start+ls.length,som=`SUM(D${start}:D${z-1})`,tx=TVA_MARCHE/100;
+  rows.push(['Montant HT',null,null,{f:MARCHE_TTC?`ROUND(${som}/${1+tx},2)`:som,v:c.ht}],['TVA 2,10 %',null,null,{f:MARCHE_TTC?`D${z+2}-D${z}`:`ROUND(D${z}*${tx},2)`,v:c.tva}],['TOTAL',null,null,{f:MARCHE_TTC?som:`D${z}+D${z+1}`,v:c.ttc}]);
   const ws=XLSX.utils.aoa_to_sheet(rows);ws['!cols']=[{wch:28},{wch:12},{wch:14},{wch:14}];
-  for(let r=start;r<=start+ls.length;r++){['C','D'].forEach(c=>{const x=ws[c+r];if(x)x.z='#,##0.00 €'})}
+  for(let r=start;r<=z+2;r++){['C','D'].forEach(c=>{const x=ws[c+r];if(x)x.z='#,##0.00 €'})}
   const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Achats');XLSX.writeFile(wb,`Achats_marche_${a.le}.xlsx`);toast('Fichier Excel créé (Téléchargements)');
 }
 
 /* ================= FACTURES ================= */
 let fm=new Date(new Date().getFullYear(),new Date().getMonth(),1), editId=null;
-$('#f-cat').innerHTML=CATS.map(c=>`<option>${esc(c)}</option>`).join('');
+/* deux types : Achats (destinés à la revente) et Dépenses (charges). Les anciennes factures sans type sont classées d'après leur catégorie. */
+const TYPES={achat:{nom:'Achats',txt:'destinés à la revente'},depense:{nom:'Dépenses',txt:'charges, non destinées à la revente'}};
+const CATS_ACHAT=CATS.slice(0,3);
+const typeF=f=>TYPES[f.type]?f.type:CATS_ACHAT.includes(f.cat)?'achat':'depense';
+const catsDe=t=>t?CATS.filter(c=>c==='Autre'||CATS_ACHAT.includes(c)===(t==='achat')):CATS;
+let fType=null;
+function setFType(t){fType=t;$$('#f-type button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t));const v=$('#f-cat').value,L=catsDe(t);$('#f-cat').innerHTML=L.map(c=>`<option>${esc(c)}</option>`).join('');if(L.includes(v))$('#f-cat').value=v}
+$('#f-type').onclick=e=>{const b=e.target.closest('[data-t]');if(b)setFType(b.dataset.t)};
+const sumF=L=>L.reduce((t,f)=>{const c=fCalc(f);return{ht:t.ht+c.ht,tva:t.tva+c.tva,ttc:t.ttc+c.ttc}},{ht:0,tva:0,ttc:0});
 const fCalc=f=>{const ttc=num(f.ttc),ht=ttc/(1+num(f.tva)/100);return{ttc,ht,tva:ttc-ht}};
 const inMonth=(f,m)=>f.date&&f.date.slice(0,7)===iso(m).slice(0,7);
 function monthF(){return S.factures.filter(f=>inMonth(f,fm)).sort((a,b)=>a.date.localeCompare(b.date))}
 let fView='saisie';
 function fShow(v){fView=v;$$('#f-tabs .subtab').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));$('#f-saisie').hidden=v!=='saisie';$('#f-liste').hidden=v!=='liste';renderBar()}
 $('#f-tabs').onclick=e=>{const b=e.target.closest('[data-v]');if(b)fShow(b.dataset.v)};
-function resetForm(){editId=null;$('#f-date').value=iso(new Date());['f-four','f-ttc','f-num'].forEach(id=>$('#'+id).value='');$('#f-tva').value='8.5';$('#f-title').textContent='Nouvelle facture';$('#f-save').textContent='Enregistrer la facture';$('#f-cancel').hidden=true}
+function resetForm(){editId=null;setFType(null);$('#f-date').value=iso(new Date());['f-four','f-ttc','f-num'].forEach(id=>$('#'+id).value='');$('#f-tva').value='8.5';$('#f-title').textContent='Nouvelle facture';$('#f-save').textContent='Enregistrer la facture';$('#f-cancel').hidden=true}
 function renderF(){
   $('#m-label').textContent=MOIS[fm.getMonth()].replace(/^./,c=>c.toUpperCase())+' '+fm.getFullYear();
-  const L=monthF();let T={ttc:0,ht:0,tva:0};const cats={};
-  L.forEach(f=>{const c=fCalc(f);T.ttc+=c.ttc;T.ht+=c.ht;T.tva+=c.tva;cats[f.cat]=(cats[f.cat]||0)+c.ttc});
+  const L=monthF();const T=sumF(L),cats={};
+  L.forEach(f=>{const c=fCalc(f);cats[f.cat]=(cats[f.cat]||0)+c.ttc});
   $('#t-nb').textContent=L.length;$('#t-ttc').textContent=eur(T.ttc);$('#t-tva').textContent=eur(T.tva);$('#t-ht').textContent=eur(T.ht);
-  $('#f-body').innerHTML=L.length?L.map(f=>{const c=fCalc(f);return`<tr><td>${frDate(f.date)}</td><td><b>${esc(f.four)}</b></td><td>${esc(f.cat)}</td><td>${esc(f.num)}</td><td>${esc(f.pay)}</td><td class="num">${eur(c.ht)}</td><td class="num">${eur(c.tva)}</td><td class="num"><b>${eur(c.ttc)}</b></td>
-    <td style="white-space:nowrap;text-align:right"><button class="btn small ghost" data-e="${f.id}">Modifier</button> <button class="btn small danger" data-d="${f.id}" aria-label="Supprimer">✕</button></td></tr>`}).join(''):`<tr><td colspan="9" class="empty">Aucune facture pour ce mois. Changez de mois avec les flèches, ou saisissez une facture.</td></tr>`;
+  $('#f-body').innerHTML=Object.keys(TYPES).map(t=>{const P=L.filter(f=>typeF(f)===t),s=sumF(P);return`<div class="card scroll" data-type="${t}"><h2>${TYPES[t].nom} <small style="font-weight:400;font-size:16px;color:var(--ink2)">${TYPES[t].txt}</small></h2>${P.length?`<table class="tbl"><thead><tr><th>Date</th><th>Fournisseur</th><th>Catégorie</th><th>N°</th><th>Paiement</th><th class="num">HT</th><th class="num">TVA</th><th class="num">TTC</th><th></th></tr></thead><tbody>${P.map(f=>{const c=fCalc(f);return`<tr><td>${frDate(f.date)}</td><td><b>${esc(f.four)}</b></td><td>${esc(f.cat)}</td><td>${esc(f.num)}</td><td>${esc(f.pay)}</td><td class="num">${eur(c.ht)}</td><td class="num">${eur(c.tva)}</td><td class="num"><b>${eur(c.ttc)}</b></td>
+    <td style="white-space:nowrap;text-align:right"><button class="btn small ghost" data-e="${f.id}">Modifier</button> <button class="btn small danger" data-d="${f.id}" aria-label="Supprimer">✕</button></td></tr>`}).join('')}</tbody><tfoot><tr><td colspan="5">Total ${TYPES[t].nom}</td><td class="num">${eur(s.ht)}</td><td class="num">${eur(s.tva)}</td><td class="num">${eur(s.ttc)}</td><td></td></tr></tfoot></table>`:'<div class="empty">Aucune facture de ce type pour ce mois.</div>'}</div>`}).join('');
   const ent=Object.entries(cats).sort((a,b)=>b[1]-a[1]),mx=ent[0]?.[1]||1;
   $('#f-cats').innerHTML=ent.length?ent.map(([c,v])=>`<div class="catrow"><span>${esc(c)}</span><div class="catbar"><i style="width:${(v/mx*100).toFixed(1)}%"></i></div><b class="num">${eur(v)}</b></div>`).join(''):'<div class="empty">Rien pour ce mois.</div>';
   $('#f-count').textContent=S.factures.length?'('+S.factures.length+')':'';
   const last=[...S.factures].slice(-5).reverse();
-  $('#f-last').innerHTML=last.length?`<table class="tbl"><tbody>${last.map(f=>`<tr><td>${frDate(f.date)}</td><td><b>${esc(f.four)}</b></td><td>${esc(f.cat)}</td><td class="num"><b>${eur(fCalc(f).ttc)}</b></td></tr>`).join('')}</tbody></table><p style="margin:10px 0 0"><button class="btn small" data-golist>Voir toutes les factures</button></p>`:'<div class="empty">Aucune facture saisie pour l\'instant.</div>';
+  $('#f-last').innerHTML=last.length?`<table class="tbl"><tbody>${last.map(f=>`<tr><td>${frDate(f.date)}</td><td><b>${esc(f.four)}</b></td><td>${TYPES[typeF(f)].nom}</td><td>${esc(f.cat)}</td><td class="num"><b>${eur(fCalc(f).ttc)}</b></td></tr>`).join('')}</tbody></table><p style="margin:10px 0 0"><button class="btn small" data-golist>Voir toutes les factures</button></p>`:'<div class="empty">Aucune facture saisie pour l\'instant.</div>';
 }
-$('#f-four').addEventListener('change',e=>{const last=[...S.factures].reverse().find(f=>f.four===e.target.value);if(last&&!editId){$('#f-cat').value=last.cat;$('#f-tva').value=last.tva;$('#f-pay').value=last.pay}});
+$('#f-four').addEventListener('change',e=>{const last=[...S.factures].reverse().find(f=>f.four===e.target.value);if(last&&!editId){setFType(typeF(last));$('#f-cat').value=last.cat;$('#f-tva').value=last.tva;$('#f-pay').value=last.pay}});
 $('#f-save').onclick=()=>{
-  const f={date:$('#f-date').value,four:$('#f-four').value.trim(),cat:$('#f-cat').value,ttc:$('#f-ttc').value.trim(),tva:$('#f-tva').value,num:$('#f-num').value.trim(),pay:$('#f-pay').value};
+  if(!fType){toast('Choisissez d’abord : Achats ou Dépenses',1);return}
+  const f={type:fType,date:$('#f-date').value,four:$('#f-four').value.trim(),cat:$('#f-cat').value,ttc:$('#f-ttc').value.trim(),tva:$('#f-tva').value,num:$('#f-num').value.trim(),pay:$('#f-pay').value};
   if(!f.date||!f.four||!num(f.ttc)){toast('Indiquez au moins la date, le fournisseur et le montant',1);return}
   const wasEdit=!!editId;
   if(editId){Object.assign(S.factures.find(x=>x.id===editId),f);toast('✓ Facture modifiée')}else{S.factures.push({id:uid(),...f});toast('✓ Facture enregistrée')}
@@ -1157,34 +1224,40 @@ $('#f-save').onclick=()=>{
 $('#f-last').onclick=e=>{if(e.target.closest('[data-golist]'))fShow('liste')};
 $('#f-cancel').onclick=()=>{const w=!!editId;resetForm();if(w)fShow('liste')};
 $('#f-body').onclick=async e=>{const ed=e.target.closest('[data-e]'),dl=e.target.closest('[data-d]');
-  if(ed){const f=S.factures.find(x=>x.id===ed.dataset.e);editId=f.id;['date','four','cat','ttc','tva','num','pay'].forEach(k=>$('#f-'+k).value=f[k]);$('#f-title').textContent='Modifier la facture';$('#f-save').textContent='Enregistrer les modifications';$('#f-cancel').hidden=false;fShow('saisie');window.scrollTo(0,0)}
+  if(ed){const f=S.factures.find(x=>x.id===ed.dataset.e);editId=f.id;setFType(typeF(f));['date','four','cat','ttc','tva','num','pay'].forEach(k=>$('#f-'+k).value=f[k]);$('#f-title').textContent='Modifier la facture';$('#f-save').textContent='Enregistrer les modifications';$('#f-cancel').hidden=false;fShow('saisie');window.scrollTo(0,0)}
   if(dl&&await ask('Supprimer cette facture ?')){S.factures=S.factures.filter(x=>x.id!==dl.dataset.d);save();renderF()}};
 $('#m-prev').onclick=()=>{fm=new Date(fm.getFullYear(),fm.getMonth()-1,1);renderF()};
 $('#m-next').onclick=()=>{fm=new Date(fm.getFullYear(),fm.getMonth()+1,1);renderF()};
 const mLabel=()=>MOIS[fm.getMonth()]+' '+fm.getFullYear();
-function factRows(L){return L.map(f=>{const c=fCalc(f);return{Date:frDate(f.date),Fournisseur:f.four,'Catégorie':f.cat,'Compte':COMPTES[f.cat]||'','N° facture':f.num,'Paiement':f.pay,'HT (€)':+c.ht.toFixed(2),'TVA %':num(f.tva),'TVA (€)':+c.tva.toFixed(2),'TTC (€)':+c.ttc.toFixed(2)}})}
+function factRows(L){return L.map(f=>{const c=fCalc(f);return{Date:frDate(f.date),Type:TYPES[typeF(f)].nom,Fournisseur:f.four,'Catégorie':f.cat,'Compte':COMPTES[f.cat]||'','N° facture':f.num,'Paiement':f.pay,'HT (€)':+c.ht.toFixed(2),'TVA %':num(f.tva),'TVA (€)':+c.tva.toFixed(2),'TTC (€)':+c.ttc.toFixed(2)}})}
 function xlsFact(L,label,file){
   if(!window.XLSX){toast('Excel se charge encore, réessayez',1);return}
-  const wb=XLSX.utils.book_new();const R=factRows(L);
-  const ws=XLSX.utils.json_to_sheet(R);const n=R.length+1;
-  XLSX.utils.sheet_add_aoa(ws,[['TOTAL','','','','','',{f:`SUM(G2:G${n})`},'',{f:`SUM(I2:I${n})`},{f:`SUM(J2:J${n})`}]],{origin:-1});
-  ws['!cols']=[{wch:12},{wch:24},{wch:26},{wch:8},{wch:14},{wch:14},{wch:12},{wch:7},{wch:11},{wch:12}];
-  XLSX.utils.book_append_sheet(wb,ws,'Factures');
-  const cats={};L.forEach(f=>{const c=fCalc(f);const o=cats[f.cat]||(cats[f.cat]={'Catégorie':f.cat,'Compte':COMPTES[f.cat]||'','Nb':0,'HT (€)':0,'TVA (€)':0,'TTC (€)':0});o.Nb++;o['HT (€)']+=c.ht;o['TVA (€)']+=c.tva;o['TTC (€)']+=c.ttc});
+  if(!L.length){toast('Aucune facture à exporter',1);return}
+  const wb=XLSX.utils.book_new();
+  const feuille=(P,nom)=>{if(!P.length)return;const ws=XLSX.utils.json_to_sheet(factRows(P)),n=P.length+1,t=sumF(P),som=(c,v)=>({t:'n',f:`SUM(${c}2:${c}${n})`,v:r2(v)});
+    XLSX.utils.sheet_add_aoa(ws,[['TOTAL','','','','','','',som('H',t.ht),'',som('J',t.tva),som('K',t.ttc)]],{origin:-1});
+    ws['!cols']=[{wch:12},{wch:10},{wch:24},{wch:26},{wch:8},{wch:14},{wch:14},{wch:12},{wch:7},{wch:11},{wch:12}];XLSX.utils.book_append_sheet(wb,ws,nom)};
+  feuille(L,'Factures');Object.keys(TYPES).forEach(t=>feuille(L.filter(f=>typeF(f)===t),TYPES[t].nom));
+  const cats={};L.forEach(f=>{const c=fCalc(f);const k=typeF(f)+f.cat,o=cats[k]||(cats[k]={Type:TYPES[typeF(f)].nom,'Catégorie':f.cat,'Compte':COMPTES[f.cat]||'','Nb':0,'HT (€)':0,'TVA (€)':0,'TTC (€)':0});o.Nb++;o['HT (€)']+=c.ht;o['TVA (€)']+=c.tva;o['TTC (€)']+=c.ttc});
   const cs=Object.values(cats).map(o=>({...o,'HT (€)':+o['HT (€)'].toFixed(2),'TVA (€)':+o['TVA (€)'].toFixed(2),'TTC (€)':+o['TTC (€)'].toFixed(2)}));
-  const ws2=XLSX.utils.json_to_sheet(cs);ws2['!cols']=[{wch:28},{wch:8},{wch:6},{wch:12},{wch:12},{wch:12}];XLSX.utils.book_append_sheet(wb,ws2,'Par catégorie');
+  const ws2=XLSX.utils.json_to_sheet(cs);ws2['!cols']=[{wch:10},{wch:28},{wch:8},{wch:6},{wch:12},{wch:12},{wch:12}];XLSX.utils.book_append_sheet(wb,ws2,'Par catégorie');
   XLSX.writeFile(wb,file);toast('Fichier Excel créé (Téléchargements)');
 }
 function pageFact(){
-  const L=monthF();let T={ttc:0,ht:0,tva:0};L.forEach(f=>{const c=fCalc(f);T.ttc+=c.ttc;T.ht+=c.ht;T.tva+=c.tva});
-  const cats={};L.forEach(f=>cats[f.cat]=(cats[f.cat]||0)+fCalc(f).ttc);
-  const chunk=[];for(let i=0;i<Math.max(L.length,1);i+=32)chunk.push(L.slice(i,i+32));
-  return chunk.map((part,pi)=>`<div class="sheet recap"><div style="display:flex;justify-content:space-between;align-items:center"><img src="assets/logo.jpg" style="height:18mm" alt=""><div style="text-align:right;font-size:9pt">${esc(C.adresseVue)}<br>${esc(C.ville)} · ${esc(C.telephone)}</div></div>
-   <h2 style="margin-top:5mm">Relevé des factures — ${esc(mLabel())}</h2><p style="margin:0 0 3mm;font-size:9pt">${L.length} facture(s) · page ${pi+1}/${chunk.length}</p>
-   <table><thead><tr><th>Date</th><th>Fournisseur</th><th>Catégorie</th><th>N°</th><th>Paiement</th><th class="n">HT</th><th class="n">TVA</th><th class="n">TTC</th></tr></thead>
-   <tbody>${part.map(f=>{const c=fCalc(f);return`<tr><td>${frDate(f.date)}</td><td>${esc(f.four)}</td><td>${esc(f.cat)}</td><td>${esc(f.num)}</td><td>${esc(f.pay)}</td><td class="n">${eur(c.ht)}</td><td class="n">${eur(c.tva)}</td><td class="n">${eur(c.ttc)}</td></tr>`}).join('')}</tbody>
-   ${pi===chunk.length-1?`<tfoot><tr><td colspan="5" class="n">TOTAUX</td><td class="n">${eur(T.ht)}</td><td class="n">${eur(T.tva)}</td><td class="n">${eur(T.ttc)}</td></tr></tfoot></table>
-   <h2 style="margin-top:6mm;font-size:12pt">Par catégorie</h2><table><tbody>${Object.entries(cats).map(([c,v])=>`<tr><td>${esc(c)}</td><td class="n">${eur(v)}</td></tr>`).join('')}</tbody></table>`:'</table>'}</div>`).join('');
+  const L=monthF(),T=sumF(L),cats={};L.forEach(f=>cats[f.cat]=(cats[f.cat]||0)+fCalc(f).ttc);
+  const tot=(lib,t,st)=>`<tr style="font-weight:700;background:${st}"><td colspan="5" class="n">${lib}</td><td class="n">${eur(t.ht)}</td><td class="n">${eur(t.tva)}</td><td class="n">${eur(t.ttc)}</td></tr>`;
+  const rows=[];
+  Object.keys(TYPES).forEach(t=>{const P=L.filter(f=>typeF(f)===t);if(!P.length)return;
+    rows.push(`<tr style="font-weight:700;background:#dfe7f3"><td colspan="8">${TYPES[t].nom.toUpperCase()} (${TYPES[t].txt})</td></tr>`);
+    P.forEach(f=>{const c=fCalc(f);rows.push(`<tr><td>${frDate(f.date)}</td><td>${esc(f.four)}</td><td>${esc(f.cat)}</td><td>${esc(f.num)}</td><td>${esc(f.pay)}</td><td class="n">${eur(c.ht)}</td><td class="n">${eur(c.tva)}</td><td class="n">${eur(c.ttc)}</td></tr>`)});
+    rows.push(tot('Total '+TYPES[t].nom,sumF(P),'#f4f4f4'))});
+  rows.push(tot('TOTAUX DU MOIS',T,'#e6e6e6'));
+  const chunk=[];for(let i=0;i<rows.length;i+=30)chunk.push(rows.slice(i,i+30));
+  const parCat=`<h2 style="margin-top:6mm;font-size:12pt">Par catégorie</h2><table><tbody>${Object.entries(cats).map(([c,v])=>`<tr><td>${esc(c)}</td><td class="n">${eur(v)}</td></tr>`).join('')}</tbody></table>`;
+  const aPart=chunk[chunk.length-1].length+Object.keys(cats).length>26,nb=chunk.length+(aPart?1:0); // répartition sur une page à part si la dernière est trop remplie
+  const feuille=(corps,n)=>`<div class="sheet recap"><div style="display:flex;justify-content:space-between;align-items:center"><img src="assets/logo.jpg" style="height:18mm" alt=""><div style="text-align:right;font-size:9pt">${esc(C.adresseVue)}<br>${esc(C.ville)} · ${esc(C.telephone)}</div></div>
+   <h2 style="margin-top:5mm">Relevé des factures — ${esc(mLabel())}</h2><p style="margin:0 0 3mm;font-size:9pt">${L.length} facture(s) · page ${n}/${nb}</p>${corps}</div>`;
+  return chunk.map((p,pi)=>feuille(`<table><thead><tr><th>Date</th><th>Fournisseur</th><th>Catégorie</th><th>N°</th><th>Paiement</th><th class="n">HT</th><th class="n">TVA</th><th class="n">TTC</th></tr></thead><tbody>${p.join('')}</tbody></table>${pi===chunk.length-1&&!aPart?parCat:''}`,pi+1)).join('')+(aPart?feuille(parCat,nb):'');
 }
 
 /* ================= SITE ================= */
@@ -1541,6 +1614,8 @@ const ACT={
   'ap-today':()=>{awk=monday(new Date());renderAppro()},
   'a-blank':()=>preview(pageAchat(newAchat(),true)),
   'a-xls':()=>xlsAchat(A()),
+  'am-print':()=>preview(pageMoisA()),
+  'am-xls':xlsMoisA,
   'a-save':saveAchat,
   'a-new':newBon,
   'f-golist':()=>fShow('liste'),
